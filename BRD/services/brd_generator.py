@@ -10,8 +10,10 @@ import os
 import re
 import subprocess
 import shutil
+import datetime
+import json
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .source_analyzer import extract_project_facts
@@ -49,7 +51,6 @@ def convert_html_to_pdf(html_path: Path, pdf_path: Path) -> bool:
             str(browser),
             "--headless",
             "--disable-gpu",
-            "--run-all-compositor-stages-before-draw",
             f"--print-to-pdf={pdf_path.resolve()}",
             html_uri,
         ]
@@ -64,6 +65,7 @@ async def generate_brd_for_job(
     job_id: str,
     session: Optional[AsyncSession] = None,
     facts: Optional[Dict[str, Any]] = None,
+    progress_callback: Optional[Callable[[str, str], None]] = None,
 ) -> Dict[str, Any]:
     """Generate BRD HTML report for an analyzed job.
     
@@ -71,6 +73,23 @@ async def generate_brd_for_job(
     before calling the LLM to prevent SQLite transaction locking.
     """
     logger.info("Starting BRD generation for job ID: %s", job_id)
+    if progress_callback:
+        progress_callback("extracting", "Extracting schema and project facts...")
+
+    # Clean up any stale artifacts for this job_id so failure won't serve stale outputs
+    job_output_dir = OUTPUT_DIR / job_id
+    if job_output_dir.exists():
+        for old_file in job_output_dir.glob("BRD.*"):
+            try:
+                old_file.unlink()
+            except Exception as e:
+                logger.warning("Could not delete stale BRD artifact %s: %s", old_file, e)
+        old_meta = job_output_dir / "metadata.json"
+        if old_meta.exists():
+            try:
+                old_meta.unlink()
+            except Exception:
+                pass
 
     # 1. Extract Project Facts from Job & Database Models (if not already provided)
     if facts is None:
@@ -84,6 +103,8 @@ async def generate_brd_for_job(
     project_name = sanitize_project_name(facts.get("project_name", "ConvertedApplication"))
 
     # 2. Compute Static Metrics
+    if progress_callback:
+        progress_callback("analyzing", "Computing static complexity and schema metrics...")
     metrics = compute_static_metrics(facts)
 
     # 3. Read Prompts
@@ -154,6 +175,8 @@ async def generate_brd_for_job(
     )
 
     # 4. Call Ollama (deepseek-r1:1.5b) or use factual baseline narratives
+    if progress_callback:
+        progress_callback("synthesizing", "Synthesizing executive summary and target architecture narratives...")
     ollama_client = OllamaClient()
     narratives = {}
     try:
@@ -238,6 +261,8 @@ async def generate_brd_for_job(
         }
 
     # 5. Render HTML Template
+    if progress_callback:
+        progress_callback("rendering", "Rendering 48-section BRD document structure and data models...")
     rendered_html = render_brd_template(facts, metrics, narratives)
 
     # 6. Save to BRD/output/<project-name>/BRD.html AND BRD/output/<job_id>/BRD.html
@@ -251,18 +276,39 @@ async def generate_brd_for_job(
     job_output_file = job_output_dir / "BRD.html"
     job_output_file.write_text(rendered_html, encoding="utf-8")
 
-    # 7. Render PDF outputs
-    output_pdf = project_output_dir / "BRD.pdf"
-    job_output_pdf = job_output_dir / "BRD.pdf"
-    convert_html_to_pdf(output_file, output_pdf)
-    convert_html_to_pdf(job_output_file, job_output_pdf)
+    # Persist metadata for instant scope validation and status inspection
+    metadata = {
+        "job_id": job_id,
+        "project_name": project_name,
+        "output_targets": sorted(list(facts.get("output_targets", []))),
+        "status": "completed",
+        "generated_at": datetime.datetime.utcnow().isoformat(),
+        "preview_url": f"/api/brd/{job_id}/preview",
+        "download_url": f"/api/brd/{job_id}/download",
+        "download_pdf_url": f"/api/brd/{job_id}/download-pdf",
+        "relative_path": f"BRD/output/{project_name}/BRD.html",
+    }
+    try:
+        (job_output_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+    except Exception as e:
+        logger.warning("Could not persist BRD metadata.json for job %s: %s", job_id, e)
 
-    logger.info("BRD report successfully written to %s and %s (PDF generated: %s)", output_file, job_output_file, job_output_pdf.exists())
+    # 7. PDF output note
+    # NOTE: PDF conversion is decoupled from the primary BRD generation flow to avoid
+    # blocking synchronous HTTP requests on large databases (e.g. 100 tables with 4700+ relationships).
+    # PDF generation remains accessible on-demand via the /api/brd/{job_id}/download-pdf route.
+    job_output_pdf = job_output_dir / "BRD.pdf"
+
+    if progress_callback:
+        progress_callback("completed", "BRD report successfully generated.")
+
+    logger.info("BRD report successfully written to %s and %s", output_file, job_output_file)
 
     return {
         "success": True,
         "job_id": job_id,
         "project_name": project_name,
+        "status": "completed",
         "output_file": str(output_file.resolve()),
         "output_pdf": str(job_output_pdf.resolve()) if job_output_pdf.exists() else None,
         "relative_path": f"BRD/output/{project_name}/BRD.html",

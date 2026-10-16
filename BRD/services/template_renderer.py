@@ -1331,6 +1331,45 @@ def render_brd_template(
             f'  </table>\n'
             f'</div>\n'
         )
+    elif has_backend:
+        app_b_rows = ""
+        for v in vba_sorted:
+            vname = v.get("name", "Module")
+            vloc = v.get("loc", 0)
+            vdesc = v.get("description") or "VBA Business Logic Module mapped to Spring Boot Service."
+            app_b_rows += (
+                f'<tr>'
+                f'<td><code>{esc(vname)}</code></td>'
+                f'<td>{vloc} LOC</td>'
+                f'<td>Spring Boot Service</td>'
+                f'<td>{esc(vdesc)}</td>'
+                f'</tr>\n'
+            )
+        for m in macros:
+            mname = m.get("name", "Macro")
+            mdesc = m.get("description") or "Event Procedure Macro mapped to Spring Boot Workflow."
+            app_b_rows += (
+                f'<tr>'
+                f'<td><code>{esc(mname)}</code></td>'
+                f'<td>Macro Action</td>'
+                f'<td>Spring Boot Workflow</td>'
+                f'<td>{esc(mdesc)}</td>'
+                f'</tr>\n'
+            )
+        if not app_b_rows:
+            app_b_rows = '<tr><td colspan="4">No VBA modules or macros discovered in source file.</td></tr>'
+        app_b_html = (
+            f'<h2 class="sub-title">Appendix B — Backend Module & Automation Inventory</h2>\n'
+            f'<p>Inventory of all {vba_count} VBA code modules and {macros_count} macros in scope for Spring Boot service modernization.</p>\n'
+            f'<div class="table-wrapper">\n'
+            f'  <table>\n'
+            f'    <thead><tr>'
+            f'      <th>Module / Object Name</th><th>Complexity / LOC</th><th>Target Classification</th><th>Functional Description</th>'
+            f'    </tr></thead>\n'
+            f'    <tbody>{app_b_rows}</tbody>\n'
+            f'  </table>\n'
+            f'</div>\n'
+        )
 
     c48 = (
         f'<h2 class="sub-title">Appendix A — Database Object Inventory</h2>\n'

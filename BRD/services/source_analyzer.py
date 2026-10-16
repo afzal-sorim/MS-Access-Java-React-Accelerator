@@ -568,7 +568,16 @@ async def extract_project_facts(job_id: str, session: AsyncSession) -> Dict[str,
         raise ValueError(f"Job with ID {job_id} not found.")
 
     project_name = job.project_name or "ConvertedApplication"
-    output_targets = job.get_output_targets() if hasattr(job, "get_output_targets") else ["frontend", "backend", "database"]
+    # Derive output_targets from the persisted migration_scope JSON column
+    scope = job.migration_scope if hasattr(job, "migration_scope") and job.migration_scope else {"frontend": True, "backend": True, "database": True}
+    if isinstance(scope, str):
+        try:
+            scope = json.loads(scope)
+        except Exception:
+            scope = {"frontend": True, "backend": True, "database": True}
+    output_targets = [k for k in ("frontend", "backend", "database") if bool(scope.get(k, False))]
+    if not output_targets:
+        output_targets = ["frontend", "backend", "database"]
     has_frontend = "frontend" in output_targets
     has_backend = "backend" in output_targets
     has_database = "database" in output_targets

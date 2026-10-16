@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useWizard } from '../../../context/WizardContext';
-import { createJob, createLocalJob, connectProgressWebSocket, getJob, getJobDiscovery, generateBrdReport, getBrdPreviewUrl, getBrdDownloadUrl } from '../../../services/api';
+import { createJob, createLocalJob, connectProgressWebSocket, getJob, getJobDiscovery, generateBrdReport, getBrdPreviewUrl, getBrdDownloadUrl, getBrdStatus } from '../../../services/api';
 import { parseAccessFile } from '../../../utils/accessParser';
 import Access2JavaLoader from '../Access2JavaLoader';
 // import DiscoverySidebar from './discovery/DiscoverySidebar';
@@ -46,9 +46,24 @@ export default function Step2Analyze() {
     const [analysisError, setAnalysisError] = useState(null);
     const [brdLoading, setBrdLoading] = useState(false);
     const [brdError, setBrdError] = useState(null);
+    const [brdReadyUrl, setBrdReadyUrl] = useState(null);
     const [liveStatusText, setLiveStatusText] = useState('Connecting to backend analysis engine...');
     const [dynamicTimeDisplay, setDynamicTimeDisplay] = useState('');
     const analysisStartTimestampRef = useRef(state.analysisStartTime || Date.now());
+
+    // Check initial BRD status on job change and resume if already generated or running
+    useEffect(() => {
+        setBrdReadyUrl(null);
+        setBrdError(null);
+
+        if (state.analysisJobId) {
+            getBrdStatus(state.analysisJobId).then((data) => {
+                if (data && data.status === 'completed') {
+                    setBrdReadyUrl(data.preview_url || getBrdPreviewUrl(state.analysisJobId));
+                }
+            }).catch((e) => console.debug('Initial BRD status check notice:', e));
+        }
+    }, [state.analysisJobId]);
 
     const getDbName = () => {
         if (selectedFile?.name) return selectedFile.name;
@@ -62,37 +77,164 @@ export default function Step2Analyze() {
 
     const dbName = getDbName();
 
+    // Bounded status monitoring with real-time feedback to pre-opened tab
+    const pollBrdStatusUntilDone = async (jobId, newTab) => {
+        const POLL_INTERVAL_MS = 1500;
+        const MAX_MONITOR_MS = 180000; // 3 minutes bounded monitoring
+        const startTimestamp = Date.now();
+
+        while (Date.now() - startTimestamp < MAX_MONITOR_MS) {
+            await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+            try {
+                const statusData = await getBrdStatus(jobId);
+
+                // Keep pre-opened tab informed of live progress
+                if (newTab && !newTab.closed) {
+                    try {
+                        const statusEl = newTab.document.getElementById('brd-status-text');
+                        if (statusEl && statusData.stage_message) {
+                            statusEl.innerText = statusData.stage_message;
+                        }
+                    } catch {}
+                }
+
+                if (statusData.status === 'completed') {
+                    const previewUrl = statusData.preview_url || getBrdPreviewUrl(jobId);
+                    setBrdReadyUrl(previewUrl);
+
+                    if (newTab && !newTab.closed) {
+                        try {
+                            newTab.location.href = previewUrl;
+                        } catch {}
+                    } else {
+                        setBrdError('BRD generated successfully! Pop-up was blocked or the preview tab was closed. Use the "Open BRD Document" link below.');
+                    }
+                    return { success: true, previewUrl, downloadUrl: statusData.download_url };
+                }
+
+                if (statusData.status === 'failed') {
+                    if (newTab && !newTab.closed) {
+                        try { newTab.close(); } catch {}
+                    }
+                    const errorMsg = statusData.error || 'Unable to generate the BRD report. Please retry.';
+                    setBrdError(errorMsg);
+                    return { success: false, error: errorMsg };
+                }
+            } catch (err) {
+                console.warn('BRD status polling warning:', err);
+            }
+        }
+
+        // Monitoring timeout reached without failure: server is still actively working
+        const monitorTimeoutMsg = 'BRD generation is still running on the server. Please check back shortly or retry.';
+        setBrdError(monitorTimeoutMsg);
+        if (newTab && !newTab.closed) {
+            try {
+                const statusEl = newTab.document.getElementById('brd-status-text');
+                if (statusEl) {
+                    statusEl.innerText = 'Synthesis still processing on server. Please check back shortly...';
+                }
+            } catch {}
+        }
+        return { success: false, error: monitorTimeoutMsg, timedOut: true };
+    };
+
     const handleGenerateBrd = async () => {
+        // Prevent duplicate concurrent requests
         if (brdLoading) return;
         if (!state.analysisJobId) {
             setBrdError('Complete the analysis before opening the BRD.');
             return;
         }
+
+        // Fast path: if artifact already verified and ready for this job, open immediately
+        if (brdReadyUrl) {
+            window.open(brdReadyUrl, '_blank');
+            return;
+        }
+
         setBrdLoading(true);
         setBrdError(null);
+
+        // Pre-open a blank tab synchronously within user click event to prevent browser popup blocking
+        let newTab = null;
         try {
-            await generateBrdReport(state.analysisJobId);
-            window.open(getBrdPreviewUrl(state.analysisJobId), '_blank', 'noopener,noreferrer');
+            newTab = window.open('about:blank', '_blank');
+            if (newTab) {
+                newTab.document.title = 'Generating BRD…';
+                newTab.document.body.innerHTML = `
+                    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:system-ui,-apple-system,sans-serif;color:#3730A3;background:#F8FAFC;text-align:center;padding:2rem;">
+                        <div style="width:36px;height:36px;border:3px solid #C7D2FE;border-top-color:#4F46E5;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:1rem;"></div>
+                        <h2 style="margin:0 0 0.5rem;font-size:1.2rem;font-weight:700;">Generating BRD Report…</h2>
+                        <p id="brd-status-text" style="margin:0;color:#6B7280;font-size:0.875rem;">Synthesizing project facts and active target specifications.</p>
+                        <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+                    </div>`;
+            }
+        } catch (e) {
+            console.warn('Popup window.open failed:', e);
+        }
+
+        try {
+            const genRes = await generateBrdReport(state.analysisJobId);
+            if (genRes.status === 'completed') {
+                const previewUrl = genRes.preview_url || getBrdPreviewUrl(state.analysisJobId);
+                setBrdReadyUrl(previewUrl);
+
+                if (newTab && !newTab.closed) {
+                    try {
+                        newTab.location.href = previewUrl;
+                    } catch {}
+                } else {
+                    setBrdError('BRD generated successfully! Pop-up was blocked or the preview tab was closed. Use the "Open BRD Document" link below.');
+                }
+            } else if (genRes.status === 'generating') {
+                await pollBrdStatusUntilDone(state.analysisJobId, newTab);
+            } else {
+                throw new Error(genRes.detail || 'Unable to generate the BRD report. Please retry.');
+            }
         } catch (error) {
-            setBrdError(error.message || 'Unable to generate the BRD report.');
+            if (newTab && !newTab.closed) {
+                try { newTab.close(); } catch {}
+            }
+            setBrdError(error.message || 'Unable to generate the BRD report. Please retry.');
         } finally {
             setBrdLoading(false);
         }
     };
 
     const handleDownloadBrd = async () => {
+        // Prevent duplicate concurrent requests
         if (brdLoading) return;
         if (!state.analysisJobId) {
             setBrdError('Complete the analysis before downloading the BRD.');
             return;
         }
+
+        // Fast path: if artifact already verified and ready, download immediately
+        if (brdReadyUrl) {
+            window.open(getBrdDownloadUrl(state.analysisJobId), '_blank');
+            return;
+        }
+
         setBrdLoading(true);
         setBrdError(null);
+
         try {
-            await generateBrdReport(state.analysisJobId);
-            window.open(getBrdDownloadUrl(state.analysisJobId), '_blank');
+            const genRes = await generateBrdReport(state.analysisJobId);
+            if (genRes.status === 'completed') {
+                const previewUrl = genRes.preview_url || getBrdPreviewUrl(state.analysisJobId);
+                setBrdReadyUrl(previewUrl);
+                window.open(getBrdDownloadUrl(state.analysisJobId), '_blank');
+            } else if (genRes.status === 'generating') {
+                const pollRes = await pollBrdStatusUntilDone(state.analysisJobId, null);
+                if (pollRes.success) {
+                    window.open(getBrdDownloadUrl(state.analysisJobId), '_blank');
+                }
+            } else {
+                throw new Error(genRes.detail || 'Unable to generate the BRD report. Please retry.');
+            }
         } catch (error) {
-            setBrdError(error.message || 'Unable to download the BRD report.');
+            setBrdError(error.message || 'Unable to download the BRD report. Please retry.');
         } finally {
             setBrdLoading(false);
         }
@@ -556,6 +698,71 @@ export default function Step2Analyze() {
                                 </div>
                             </div>
                         </div>
+
+                        {/* BRD Ready Visible Link Banner */}
+                        {brdReadyUrl && (
+                            <div style={{
+                                padding: '0.625rem 1rem',
+                                background: '#ecfdf5',
+                                border: '1px solid #a7f3d0',
+                                borderRadius: '10px',
+                                color: '#065f46',
+                                fontSize: '0.8125rem',
+                                fontWeight: 500,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                width: '100%',
+                                boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                            }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                    <span>📄 <strong>BRD Document Ready:</strong></span>
+                                    <a
+                                        href={brdReadyUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        style={{
+                                            color: '#047857',
+                                            fontWeight: 700,
+                                            textDecoration: 'underline',
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '0.25rem',
+                                        }}
+                                    >
+                                        Open BRD Document ↗
+                                    </a>
+                                </div>
+                                <button
+                                    onClick={() => setBrdReadyUrl(null)}
+                                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#065f46', fontWeight: 700, fontSize: '1rem', lineHeight: 1, padding: '0 0.25rem' }}
+                                    title="Dismiss"
+                                >×</button>
+                            </div>
+                        )}
+
+                        {/* BRD Error Display */}
+                        {brdError && (
+                            <div style={{
+                                padding: '0.625rem 1rem',
+                                background: '#fef2f2',
+                                border: '1px solid #fecaca',
+                                borderRadius: '10px',
+                                color: '#b91c1c',
+                                fontSize: '0.8125rem',
+                                fontWeight: 500,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                width: '100%',
+                            }}>
+                                <span>⚠️ {brdError}</span>
+                                <button
+                                    onClick={() => setBrdError(null)}
+                                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#b91c1c', fontWeight: 700, fontSize: '1rem', lineHeight: 1, padding: '0 0.25rem' }}
+                                >×</button>
+                            </div>
+                        )}
 
                         {/* Stat Cards Grid - 100% Dynamic */}
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: isAutoFit ? '0.625rem' : '0.875rem', width: '100%' }}>

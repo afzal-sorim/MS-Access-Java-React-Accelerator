@@ -338,3 +338,9 @@ export function getBrdDownloadUrl(jobId) {
     const token = getToken();
     return `${API_BASE}/brd/${jobId}/download${token ? `?token=${token}` : ''}`;
 }
+
+export async function getBrdStatus(jobId) {
+    const response = await authFetch(`/brd/${jobId}/status`);
+    return response.json();
+}
+
