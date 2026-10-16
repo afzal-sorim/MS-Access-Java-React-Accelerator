@@ -9,7 +9,10 @@ Total Forms: {forms_count} ({forms_list})
 Total Reports: {reports_count} ({reports_list})
 Total Macros: {macros_count} ({macros_list})
 Total VBA Modules: {vba_modules_count} ({vba_list})
-Target Tech Stack: Spring Boot {spring_boot_version} (Java {java_version}), React {react_version}, PostgreSQL {postgres_version}
+Target Tech Stack: {target_tech_stack}
+Selected Output Targets: {selected_targets}
+
+{target_instructions}
 
 Based on these actual verified project facts, generate detailed, professional business and technical descriptions for the Business Requirements Document (BRD).
 Ensure descriptions accurately reference the extracted objects (forms, reports, queries, and tables) and explain their business purpose and modernization path.

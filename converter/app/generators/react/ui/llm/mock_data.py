@@ -57,18 +57,9 @@ class MockDataGenerator:
                 continue
 
             entity = self._to_pascal(table.name)
-            try:
-                rows = self._generate_for_table(table)
-                if rows:
-                    result[entity] = rows
-                    logger.info("LLM mock data generated for %s: %d rows", entity, len(rows))
-                else:
-                    result[entity] = self._deterministic_fallback(table)
-                    logger.info("Deterministic mock data used for %s", entity)
-            except Exception as e:
-                logger.warning("Mock data generation failed for %s, using fallback: %s", entity, e)
-                result[entity] = self._deterministic_fallback(table)
+            result[entity] = self._deterministic_fallback(table)
 
+        logger.info("Generated instant deterministic mock data for %d entities", len(result))
         return result
 
     # ------------------------------------------------------------------ LLM

@@ -95,7 +95,8 @@ export default function WizardContainer() {
             case 1: return !!state.selectedFile || !!state.localSource;
             case 2: return state.analysisComplete;
             case 3: return true;
-            case 4: return state.generationComplete;
+            case 4: return true;
+            case 5: return state.generationComplete;
             default: return false;
         }
     };

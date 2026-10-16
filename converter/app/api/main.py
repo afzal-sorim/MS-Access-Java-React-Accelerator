@@ -48,7 +48,7 @@ def load_dotenv():
             pass
 
 load_dotenv()
-from typing import Any, Optional
+from typing import Any, Dict, Optional
 
 from fastapi import (
     FastAPI, File, UploadFile, HTTPException, BackgroundTasks,
@@ -89,7 +89,7 @@ from converter.app.access.local_source import (
 from converter.app.ir.builder import build_ir
 from converter.app.graph.builder import build_dependency_graph, DependencyGraph
 from converter.app.supportability.engine import analyze_supportability, SupportabilityEngine
-from converter.app.generators.database.postgres import generate_schema
+from converter.app.generators.database.postgres import generate_schema, PostgresSchemaGenerator
 from converter.app.generators.spring import generate_spring_boot
 from converter.app.generators.react import generate_react
 from converter.app.analyzers.business_rules import extract_business_rules
@@ -158,6 +158,7 @@ class ConversionConfig(BaseModel):
     migration_strategy: str = "flyway"
     ui_style: str = "classic"
     ui_reasoning: str = "automatic"
+    migration_scope: Optional[Dict[str, bool]] = {"frontend": True, "backend": True, "database": True}
 
 
 class JobCreateRequest(BaseModel):
@@ -478,67 +479,91 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
         await update_build_log(func_log.id, "completed", f"Generated {len(functionality_summaries)} functionality summaries")
         await db.commit()
 
-        # Step 5: Generate database
-        await update_state(JobState.GENERATING_DATABASE, "generating_database", 60.0, f"Generating PostgreSQL DDL schema and seed data SQL ({len(app_ir.tables)} tables)...")
-        db_log = await log_build("database", "generate_schema")
+        schema_path = job_dir / "database" / "schema.sql"
+        spring_gen = {}
+        react_gen = {}
 
-        db_dir = job_dir / "database"
-        db_dir.mkdir(exist_ok=True)
-        app_ir._raw_data = extraction
-        schema_path = db_dir / "schema.sql"
-        await asyncio.to_thread(generate_schema, app_ir, schema_path)
-        await update_build_log(db_log.id, "completed", f"Schema: {schema_path}")
-        await db.commit()
+        # Step 5: Generate database
+        migration_scope = job.migration_scope or {"frontend": True, "backend": True, "database": True}
+        if migration_scope.get("database", True):
+            await update_state(JobState.GENERATING_DATABASE, "generating_database", 60.0, f"Generating PostgreSQL DDL schema and seed data SQL ({len(app_ir.tables)} tables)...")
+            db_log = await log_build("database", "generate_schema")
+
+            db_dir = job_dir / "database"
+            db_dir.mkdir(exist_ok=True)
+            app_ir._raw_data = extraction
+
+            def generate_db_files():
+                generator = PostgresSchemaGenerator(app_ir)
+                schema_data_sql = generator.generate()
+                (db_dir / "schema_data.sql").write_text(schema_data_sql, encoding="utf-8")
+                (db_dir / "schema_with_data.sql").write_text(schema_data_sql, encoding="utf-8")
+
+                data_sql = generator.generate_data_only()
+                (db_dir / "data.sql").write_text(data_sql, encoding="utf-8")
+
+                schema_only_sql = generator.generate_schema_only()
+                (db_dir / "schema.sql").write_text(schema_only_sql, encoding="utf-8")
+
+            await asyncio.to_thread(generate_db_files)
+            await update_build_log(db_log.id, "completed", f"Database SQL files generated: schema.sql, data.sql, schema_data.sql")
+            await db.commit()
+        else:
+            logger.info("Skipping database generation as per migration_scope.")
 
         # Step 6: Generate backend
-        await update_state(JobState.GENERATING_BACKEND, "generating_backend", 75.0, f"Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...")
-        backend_log = await log_build("backend", "generate_spring_boot")
+        if migration_scope.get("backend", True):
+            await update_state(JobState.GENERATING_BACKEND, "generating_backend", 75.0, f"Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...")
+            backend_log = await log_build("backend", "generate_spring_boot")
 
-        backend_dir = job_dir / "backend"
-        spring_gen = await asyncio.to_thread(
-            generate_spring_boot,
-            app_ir, backend_dir,
-            base_package=job.base_package,
-            app_name=job.project_name,
-        )
-        # Write generated backend files to disk
-        def write_backend():
-            for file_path, content in spring_gen.items():
-                p = Path(file_path)
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_text(content, encoding="utf-8")
-        await asyncio.to_thread(write_backend)
-        await update_build_log(backend_log.id, "completed", f"Generated {len(spring_gen)} backend files")
-        await db.commit()
+            backend_dir = job_dir / "backend"
+            spring_gen = await asyncio.to_thread(
+                generate_spring_boot,
+                app_ir, backend_dir,
+                base_package=job.base_package,
+                app_name=job.project_name,
+            )
+            def write_backend():
+                for file_path, content in spring_gen.items():
+                    p = Path(file_path)
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_text(content, encoding="utf-8")
+            await asyncio.to_thread(write_backend)
+            await update_build_log(backend_log.id, "completed", f"Generated {len(spring_gen)} backend files")
+            await db.commit()
+        else:
+            logger.info("Skipping backend generation as per migration_scope.")
 
         # Step 7: Generate frontend
-        await update_state(JobState.GENERATING_FRONTEND, "generating_frontend", 88.0, f"Generating React frontend: Pages, Components, Router, and API Client...")
-        frontend_log = await log_build("frontend", "generate_react")
+        if migration_scope.get("frontend", True):
+            await update_state(JobState.GENERATING_FRONTEND, "generating_frontend", 88.0, f"Generating React frontend: Pages, Components, Router, and API Client...")
+            frontend_log = await log_build("frontend", "generate_react")
 
-        frontend_dir = job_dir / "frontend"
-        form_conversions = {
-            result.object: result.conversion
-            for result in support_results
-            if result.category == "FORM"
-        }
-        react_gen = await asyncio.to_thread(
-            generate_react,
-            app_ir,
-            frontend_dir,
-            form_conversions=form_conversions,
-            ui_style=getattr(job, "ui_style", "classic"),
-            ui_reasoning=getattr(job, "ui_reasoning", "automatic"),
-            ui_debug=True,
-        )
-        # Write generated frontend files to disk
-        def write_frontend():
-            for file_path, content in react_gen.items():
-                p = Path(file_path)
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_text(content, encoding="utf-8")
-        await asyncio.to_thread(write_frontend)
-        await update_build_log(frontend_log.id, "completed", f"Generated {len(react_gen)} frontend files")
-        await db.commit()
+            frontend_dir = job_dir / "frontend"
+            form_conversions = {
+                result.object: result.conversion
+                for result in support_results
+                if result.category == "FORM"
+            }
+            react_gen = await asyncio.to_thread(
+                generate_react,
+                app_ir,
+                frontend_dir,
+                form_conversions=form_conversions,
+                ui_style=getattr(job, "ui_style", "classic"),
+                ui_reasoning=getattr(job, "ui_reasoning", "automatic"),
+                ui_debug=True,
+            )
+            def write_frontend():
+                for file_path, content in react_gen.items():
+                    p = Path(file_path)
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_text(content, encoding="utf-8")
+            await asyncio.to_thread(write_frontend)
+            await update_build_log(frontend_log.id, "completed", f"Generated {len(react_gen)} frontend files")
+            await db.commit()
+        else:
+            logger.info("Skipping frontend generation as per migration_scope.")
 
         # Step 8: Generate migration report
         await update_state(JobState.GENERATING_FRONTEND, "generating_reports", 92.0, "Generating migration summary and transparent coverage reports...")
@@ -980,6 +1005,7 @@ async def _start_job(
         postgres_version=config.postgres_version,
         ui_style=getattr(config, "ui_style", "classic"),
         ui_reasoning=getattr(config, "ui_reasoning", "automatic"),
+        migration_scope=config.migration_scope or {"frontend": True, "backend": True, "database": True},
     )
     logger.info(
         "Job %s created with config: ui_style=%s, ui_reasoning=%s, project=%s",
@@ -1269,23 +1295,33 @@ async def get_job_discovery(job_id: str, db: AsyncSession = Depends(get_db)):
 
     relationships = ir_data.get("relationships") or extraction.get("relationships", [])
 
+    migration_scope = job.migration_scope or {"frontend": True, "backend": True, "database": True}
+    
+    tables = tables if migration_scope.get("database", True) else []
+    queries = extraction.get("queries", []) if migration_scope.get("database", True) else []
+    forms = extraction.get("forms", []) if migration_scope.get("frontend", True) else []
+    reports = extraction.get("reports", []) if migration_scope.get("frontend", True) else []
+    macros = extraction.get("macros", []) if migration_scope.get("backend", True) else []
+    modules = extraction.get("modules", []) if migration_scope.get("backend", True) else []
+    relationships = relationships if migration_scope.get("database", True) else []
+
     return {
         "job_id": job.id,
         "tables": tables,
-        "queries": extraction.get("queries", []),
-        "forms": extraction.get("forms", []),
-        "reports": extraction.get("reports", []),
-        "macros": extraction.get("macros", []),
-        "modules": extraction.get("modules", []),
+        "queries": queries,
+        "forms": forms,
+        "reports": reports,
+        "macros": macros,
+        "modules": modules,
         "relationships": relationships,
         "statistics": {
-            "tables": job.tables_count if job.tables_count is not None else len(tables),
-            "queries": job.queries_count if job.queries_count is not None else len(extraction.get("queries", [])),
-            "forms": job.forms_count if job.forms_count is not None else len(extraction.get("forms", [])),
-            "reports": job.reports_count if job.reports_count is not None else len(extraction.get("reports", [])),
-            "macros": job.macros_count if job.macros_count is not None else len(extraction.get("macros", [])),
-            "vba_modules": job.vba_modules_count if job.vba_modules_count is not None else len(extraction.get("modules", [])),
-            "dependencies": getattr(job, "dependencies_count", 0) or 0,
+            "tables": (job.tables_count if job.tables_count is not None else len(tables)) if migration_scope.get("database", True) else 0,
+            "queries": (job.queries_count if job.queries_count is not None else len(queries)) if migration_scope.get("database", True) else 0,
+            "forms": (job.forms_count if job.forms_count is not None else len(forms)) if migration_scope.get("frontend", True) else 0,
+            "reports": (job.reports_count if job.reports_count is not None else len(reports)) if migration_scope.get("frontend", True) else 0,
+            "macros": (job.macros_count if job.macros_count is not None else len(macros)) if migration_scope.get("backend", True) else 0,
+            "vba_modules": (job.vba_modules_count if job.vba_modules_count is not None else len(modules)) if migration_scope.get("backend", True) else 0,
+            "dependencies": (getattr(job, "dependencies_count", 0) or 0) if migration_scope.get("backend", True) else 0,
         }
     }
 

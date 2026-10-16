@@ -10,9 +10,12 @@ Must run on Windows with MS Access installed. COM is apartment-threaded, so
 from __future__ import annotations
 
 import json
+import logging
 import re
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, Set, List, Dict
+
+logger = logging.getLogger("converter.extractor")
 
 # ---------------------------------------------------------------- manifest
 
@@ -463,7 +466,7 @@ class AccessExtractor:
             "source_dumps": {},
         }
 
-        for table in self._extract_tables(db):
+        for table in self._extract_tables(db, app):
             payload["tables"].append(table)
             self.manifest["tables"].append(_manifest_entry(
                 table["name"], "TABLE", "SUCCESS", True))
@@ -520,40 +523,124 @@ class AccessExtractor:
         return info
 
     # ------------------------------------------------------------ tables
-    def _extract_tables(self, db) -> list[dict]:
+    def _extract_tables(self, db, app=None) -> list[dict]:
         tables = []
-        for i in range(db.TableDefs.Count):
-            tdef = db.TableDefs(i)
-            name = tdef.Name
-            if name.startswith("MSys") or name.startswith("~"):
-                continue
-            connect = sanitize_connect(_safe(lambda: tdef.Connect, "") or None)
-            table = {
-                "name": name,
-                "is_linked": bool(connect),
-                "connect": connect,
-                "source_table_name": _safe(lambda: tdef.SourceTableName),
-                "row_count": _safe(lambda: tdef.RecordCount, None),
-                "description": _prop(tdef, "Description"),
-                "columns": [],
-                "indexes": [],
-            }
-            for j in range(tdef.Fields.Count):
-                field = tdef.Fields(j)
-                table["columns"].append(self._column(field, name))
-            for j in range(tdef.Indexes.Count):
-                index = tdef.Indexes(j)
-                table["indexes"].append({
-                    "name": index.Name,
-                    "primary": bool(index.Primary),
-                    "unique": bool(index.Unique),
-                    "columns": [
-                        index.Fields(k).Name for k in range(index.Fields.Count)
-                    ],
-                })
-            tables.append(table)
-            if self.extract_data and not table["is_linked"]:
-                self._extract_table_data(db, name, table)
+        extracted_names = set()
+
+        if db is not None:
+            try:
+                table_defs_count = db.TableDefs.Count
+                for i in range(table_defs_count):
+                    try:
+                        tdef = db.TableDefs(i)
+                        name = tdef.Name
+                        if name.startswith("MSys") or name.startswith("~"):
+                            continue
+                        connect = sanitize_connect(_safe(lambda: tdef.Connect, "") or None)
+                        table = {
+                            "name": name,
+                            "is_linked": bool(connect),
+                            "connect": connect,
+                            "source_table_name": _safe(lambda: tdef.SourceTableName),
+                            "row_count": _safe(lambda: tdef.RecordCount, None),
+                            "description": _prop(tdef, "Description"),
+                            "columns": [],
+                            "indexes": [],
+                        }
+
+                        # Fields
+                        try:
+                            fields_count = tdef.Fields.Count
+                            for j in range(fields_count):
+                                try:
+                                    field = tdef.Fields(j)
+                                    table["columns"].append(self._column(field, name))
+                                except Exception as f_exc:
+                                    logger.warning("Could not extract field %d for table %s: %s", j, name, f_exc)
+                        except Exception as fields_exc:
+                            logger.warning("Could not read Fields for table %s: %s", name, fields_exc)
+
+                        # Indexes
+                        try:
+                            indexes_count = tdef.Indexes.Count
+                            for j in range(indexes_count):
+                                try:
+                                    index = tdef.Indexes(j)
+                                    idx_fields = []
+                                    try:
+                                        for k in range(index.Fields.Count):
+                                            idx_fields.append(index.Fields(k).Name)
+                                    except Exception:
+                                        pass
+
+                                    table["indexes"].append({
+                                        "name": _safe(lambda: index.Name, "Index"),
+                                        "primary": bool(_safe(lambda: index.Primary, False)),
+                                        "unique": bool(_safe(lambda: index.Unique, False)),
+                                        "columns": idx_fields,
+                                    })
+                                except Exception as idx_exc:
+                                    logger.warning("Could not extract index %d for table %s: %s", j, name, idx_exc)
+                        except Exception as indexes_exc:
+                            logger.warning("Could not read Indexes for table %s: %s", name, indexes_exc)
+
+                        tables.append(table)
+                        extracted_names.add(name)
+                        if self.extract_data and not table["is_linked"]:
+                            try:
+                                self._extract_table_data(db, name, table)
+                            except Exception as data_exc:
+                                logger.warning("Could not extract data for table %s: %s", name, data_exc)
+                    except Exception as tbl_exc:
+                        logger.warning("Could not extract TableDef %d: %s", i, tbl_exc)
+            except Exception as exc:
+                logger.warning("DAO TableDefs extraction encountered error: %s", exc)
+
+        # Fallback Strategy: CurrentProject.AllTables
+        if app is not None and len(tables) == 0:
+            try:
+                all_tables = app.CurrentProject.AllTables
+                for i in range(all_tables.Count):
+                    try:
+                        item = all_tables.Item(i)
+                        name = item.Name
+                        if name.startswith("MSys") or name.startswith("~") or name in extracted_names:
+                            continue
+                        table = {
+                            "name": name,
+                            "is_linked": False,
+                            "connect": None,
+                            "source_table_name": name,
+                            "row_count": None,
+                            "description": None,
+                            "columns": [],
+                            "indexes": [],
+                        }
+                        if db is not None:
+                            try:
+                                rs = db.OpenRecordset(f"SELECT TOP 1 * FROM [{name}]")
+                                for k in range(rs.Fields.Count):
+                                    field = rs.Fields(k)
+                                    table["columns"].append({
+                                        "name": field.Name,
+                                        "dao_type_code": int(_safe(lambda: field.Type, 12)),
+                                        "access_type": DAO_FIELD_TYPES.get(int(_safe(lambda: field.Type, 12)), "Short Text"),
+                                        "size": _safe(lambda: field.Size, None),
+                                        "required": False,
+                                        "allow_null": True,
+                                        "auto_number": False,
+                                    })
+                                rs.Close()
+                            except Exception as rs_exc:
+                                logger.warning("OpenRecordset fallback failed for %s: %s", name, rs_exc)
+
+                        tables.append(table)
+                        extracted_names.add(name)
+                    except Exception as item_exc:
+                        logger.warning("CurrentProject.AllTables item %d failed: %s", i, item_exc)
+            except Exception as proj_exc:
+                logger.warning("CurrentProject.AllTables fallback failed: %s", proj_exc)
+
         return tables
 
     def _column(self, field, table_name: str) -> dict:

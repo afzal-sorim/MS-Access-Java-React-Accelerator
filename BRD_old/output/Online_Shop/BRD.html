@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Online_Shop - Detailed Business Requirements Document</title>
+
+<style>
+/* =========================================================
+   BRD TEMPLATE — Detailed 48-Section Specifications
+   A4 Paper Report Layout
+   ========================================================= */
+
+@page {
+    size: A4;
+    margin: 0;
+}
+
+:root {
+    --primary: #0faaa3;
+    --primary-dark: #0b6865;
+    --primary-light: #e2f5f3;
+    --text: #172033;
+    --muted: #667085;
+    --border: #d9e1ec;
+    --white: #ffffff;
+    --background: #e5e9e8;
+    --success: #16803c;
+    --warning: #b7791f;
+    --danger: #c53030;
+    --page-width: 210mm;
+    --page-height: 297mm;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; width: 100%; }
+body {
+    margin: 0;
+    padding: 34px;
+    background: linear-gradient(135deg, #e7e9e8 0%, #dfe5e3 100%);
+    color: var(--text);
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    align-items: center;
+}
+
+.page {
+    width: min(var(--page-width), 100%);
+    min-height: 0;
+    margin: 0;
+    background: var(--white);
+    border: 1px solid #d4dcda;
+    border-radius: 2px;
+    box-shadow: 0 12px 28px rgba(25, 45, 43, 0.16);
+    position: relative;
+    overflow: visible;
+    box-sizing: border-box;
+}
+
+.page::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 28px;
+    height: 28px;
+    border-top: 4px solid var(--primary);
+    border-left: 4px solid var(--primary);
+    pointer-events: none;
+}
+
+.page::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 28px;
+    height: 28px;
+    border-right: 4px solid var(--primary);
+    border-bottom: 4px solid var(--primary);
+    pointer-events: none;
+}
+
+.page-inner {
+    padding: 38px 42px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.cover {
+    min-height: var(--page-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #ffffff 0%, #ffffff 72%, #eef5ff 100%);
+}
+
+.cover {
+    break-after: page;
+    page-break-after: always;
+}
+
+.cover-top {
+    border-left: 6px solid var(--primary);
+    padding-left: 24px;
+    margin-top: 42px;
+}
+
+.cover-label {
+    display: inline-block;
+    padding: 7px 14px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.cover h1 {
+    font-size: 34px;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    color: var(--text);
+}
+
+.cover h2 {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--muted);
+    margin: 0;
+}
+
+.cover-meta {
+    margin-top: 35px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.meta-card {
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.meta-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.meta-value {
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.cover-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+    border-bottom: 2px solid var(--primary-light);
+}
+
+.report-logo {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.report-name {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.report-page-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.report-footer {
+    margin-top: 35px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    width: 100%;
+}
+
+h1, h2, h3, h4 { margin-top: 0; }
+
+.section-number {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+}
+
+.section-title {
+    font-size: 24px;
+    color: var(--primary-dark);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.sub-title {
+    font-size: 16px;
+    color: var(--text);
+    margin: 24px 0 12px;
+    font-weight: 700;
+}
+
+.sub-sub-title {
+    font-size: 14px;
+    color: #1e3a8a;
+    margin: 18px 0 10px;
+    font-weight: 700;
+}
+
+p { margin-top: 0; margin-bottom: 14px; font-size: 13px; }
+ul, ol { margin-top: 0; margin-bottom: 16px; padding-left: 22px; font-size: 13px; }
+li { margin-bottom: 6px; }
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin: 16px 0 22px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #ffffff;
+}
+
+table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+th {
+    background: #edf4ff;
+    color: var(--primary-dark);
+    font-weight: 700;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    letter-spacing: 0.3px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+td {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+    font-size: 11px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+tr:nth-child(even) td { background: #fafcff; }
+
+td code, th code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 10.5px;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 5px;
+    border-radius: 4px;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    display: inline-block;
+    max-width: 100%;
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+}
+.badge-success { color: var(--success); background: #eaf7ef; }
+.badge-warning { color: var(--warning); background: #fff7e6; }
+.badge-danger { color: var(--danger); background: #fff0f0; }
+.badge-info { color: var(--primary); background: var(--primary-light); }
+
+.info-callout {
+    padding: 14px 18px;
+    background: #f8fafc;
+    border-left: 4px solid var(--primary);
+    border-radius: 4px;
+    margin: 16px 0;
+    font-size: 12.5px;
+}
+
+/* ERD & Connection Styles */
+.erd-container { width: 100%; margin: 15px 0 25px; }
+.erd-visual-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 12px 18px;
+    border-radius: 8px 8px 0 0;
+    font-weight: 700;
+    font-size: 13px;
+}
+.erd-legend { font-size: 11px; color: #93c5fd; display: flex; gap: 8px; }
+.erd-flows-wrapper {
+    border: 1.5px solid #cbd5e1;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 16px;
+    background: #f8fbff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+.erd-connection-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1.5px solid #dbeafe;
+    border-radius: 8px;
+    padding: 12px 16px;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06);
+}
+.erd-box { flex: 0 0 170px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; }
+.erd-box.erd-parent { border-left: 4px solid #ef4444; }
+.erd-box.erd-child { border-left: 4px solid #2563eb; }
+.erd-box-title { font-weight: 700; font-size: 12px; color: #1e293b; margin-bottom: 4px; display: flex; gap: 5px; }
+.erd-box-field { font-size: 11px; display: flex; gap: 6px; }
+.erd-connector { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 15px; }
+.erd-cardinality-left, .erd-cardinality-right { font-size: 13px; font-weight: 800; color: #1e3a8a; display: flex; flex-direction: column; align-items: center; }
+.conn-symbol-dot { font-size: 10px; color: #2563eb; }
+.conn-symbol-crow { font-size: 15px; color: #2563eb; font-weight: 900; }
+.erd-line-container { flex: 1; margin: 0 10px; display: flex; flex-direction: column; align-items: center; }
+.erd-line-label { font-size: 10px; font-weight: 700; color: #1e40af; background: #e0edff; padding: 2px 8px; border-radius: 12px; margin-bottom: 2px; }
+.erd-svg-wrap { width: 100%; height: 24px; }
+.erd-line-criteria { font-size: 9.5px; color: #64748b; margin-top: 2px; }
+.er-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 18px 0; }
+.er-table { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
+.er-table-head { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; font-weight: 700; font-size: 13px; padding: 9px 12px; display: flex; justify-content: space-between; }
+.er-field { display: flex; justify-content: space-between; padding: 7px 12px; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
+.er-field:nth-child(even) { background: #f8fafc; }
+.fname { font-weight: 600; color: #334155; display: flex; gap: 4px; align-items: center; }
+.ftype { font-family: monospace; font-size: 10.5px; color: #475569; background: #e2e8f0; padding: 1px 5px; border-radius: 3px; }
+.badge-pk { background: #ef4444; color: #fff; font-size: 9.5px; font-weight: 800; padding: 1px 4px; border-radius: 3px; }
+.badge-fk { background: #3b82f6; color: #fff; font-size: 9.5px; font-weight: 800; padding: 1px 4px; border-radius: 3px; }
+.fk-target-badge { font-size: 9px; color: #2563eb; background: #eff6ff; border: 1px solid #bfdbfe; padding: 1px 4px; border-radius: 3px; margin-left: 4px; font-family: monospace; }
+.er-card-rel-section { border-top: 1px solid #e2e8f0; background: #f8fafc; padding: 6px 10px; display: flex; flex-direction: column; gap: 3px; }
+.er-card-rel-tag { font-size: 9.5px; color: #334155; }
+
+/* Chen-style ER Diagram Styles */
+.chen-er-container {
+    width: 100%;
+    margin: 20px 0;
+    padding: 30px;
+    background: #fdfdfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    align-items: center;
+    overflow-x: auto;
+}
+.chen-diagram-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 60px;
+    width: 100%;
+}
+.chen-entity {
+    border: 2px solid #1e3a8a;
+    padding: 12px 24px;
+    background: #fff;
+    font-weight: bold;
+    color: #1e3a8a;
+    min-width: 140px;
+    text-align: center;
+    box-shadow: 4px 4px 0px rgba(30, 58, 138, 0.1);
+    position: relative;
+}
+.chen-relationship {
+    width: 80px;
+    height: 80px;
+    background: #f8fafc;
+    border: 2px solid #64748b;
+    transform: rotate(45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+.chen-relationship span {
+    transform: rotate(-45deg);
+    font-size: 10px;
+    font-weight: 700;
+    color: #475569;
+    text-align: center;
+}
+.chen-attribute {
+    border: 1px solid #94a3b8;
+    border-radius: 50%;
+    padding: 6px 12px;
+    background: #fff;
+    font-size: 10px;
+    min-width: 80px;
+    text-align: center;
+    color: #64748b;
+}
+.chen-line {
+    position: absolute;
+    background: #94a3b8;
+    z-index: -1;
+}
+.chen-cardinality {
+    position: absolute;
+    font-size: 12px;
+    font-weight: bold;
+    color: #1e3a8a;
+}
+
+/* Technical architecture flow */
+.arch-diagram {
+    width: 100%;
+    max-width: 700px;
+    margin: 24px auto 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.arch-node {
+    width: min(100%, 560px);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary);
+    border-radius: 6px;
+    background: #f8fbfb;
+    overflow: hidden;
+    break-inside: avoid;
+}
+.arch-node:nth-of-type(4n + 1) { border-left-color: #0faaa3; }
+.arch-node:nth-of-type(4n + 2) { border-left-color: #2563eb; }
+.arch-node:nth-of-type(4n + 3) { border-left-color: #7c3aed; }
+.arch-node:nth-of-type(4n + 4) { border-left-color: #c2410c; }
+.arch-node-title {
+    padding: 11px 16px 4px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+}
+.arch-node-detail {
+    padding: 0 16px 11px;
+    color: var(--muted);
+    font-size: 12px;
+}
+.arch-connector {
+    position: relative;
+    width: 2px;
+    height: 30px;
+    background: var(--primary);
+}
+.arch-connector::after {
+    content: "";
+    position: absolute;
+    left: -4px;
+    bottom: 0;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--primary);
+    border-bottom: 2px solid var(--primary);
+    transform: rotate(45deg);
+}
+
+/* Table of Contents Styling */
+.toc-container { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 22px 28px; margin: 20px 0 30px; width: 100%; box-sizing: border-box; }
+.toc-title { font-size: 18px; font-weight: 700; color: var(--primary-dark); margin-bottom: 16px; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
+.toc-list { list-style: none; padding-left: 0; margin: 0; column-count: 3; column-gap: 24px; width: 100%; }
+.toc-item { margin-bottom: 8px; font-size: 12px; break-inside: avoid; }
+.toc-item a { color: var(--primary-dark); text-decoration: none; font-weight: 600; }
+.toc-item a:hover { text-decoration: underline; color: var(--primary); }
+
+/* Responsive Media Queries for 100% Width Fit-to-Screen */
+@media (max-width: 1200px) {
+    .toc-list { column-count: 2; }
+    .cover-meta { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 18px 10px;
+        gap: 22px;
+    }
+    .page {
+        width: 100%;
+        min-height: auto;
+    }
+    .page-inner { padding: 28px 22px; }
+    .toc-list { column-count: 1; }
+    .cover-meta { grid-template-columns: 1fr; }
+    .erd-connection-item { flex-direction: column; gap: 8px; align-items: stretch; }
+    .erd-box { flex: 1 1 auto; width: 100%; }
+}
+
+@media print {
+    html, body {
+        width: auto;
+        background: #ffffff;
+    }
+
+    body {
+        display: block;
+        padding: 0;
+    }
+
+    .page {
+        width: 210mm;
+        min-height: 0;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .page::before,
+    .page::after {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ======================================================
+     COVER PAGE
+     ====================================================== -->
+<section class="page cover">
+<div class="page-inner">
+  <div class="cover-top">
+    <span class="cover-label">BUSINESS REQUIREMENTS DOCUMENT</span>
+    <h1>Online_Shop</h1>
+    <h2>Comprehensive Business Specifications & Data Architecture</h2>
+  </div>
+
+  <div class="cover-meta">
+    <div class="meta-card"><div class="meta-label">Document Name</div><div class="meta-value">Online_Shop - Business Requirements Document</div></div>
+    <div class="meta-card"><div class="meta-label">Document Version</div><div class="meta-value">1.0</div></div>
+    <div class="meta-card"><div class="meta-label">Source Database File</div><div class="meta-value">Online Shop.accdb</div></div>
+    <div class="meta-card"><div class="meta-label">Publication Date</div><div class="meta-value">September 08, 2026</div></div>
+    <div class="meta-card"><div class="meta-label">Organization</div><div class="meta-value">Enterprise Systems Architecture</div></div>
+    <div class="meta-card"><div class="meta-label">Document Status</div><div class="meta-value">Final / Extracted Specification</div></div>
+  </div>
+
+  <div class="cover-footer">
+    <span>Prepared by: Access2Java Universal Accelerator</span> &bull; 
+    <span>Approved by: Technical Architecture Board</span>
+  </div>
+</div>
+</section>
+
+<!-- ======================================================
+     TABLE OF CONTENTS
+     ====================================================== -->
+<section class="page" id="sec_toc">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">Table of Contents</span>
+    <span class="report-page-num">TOC</span>
+  </div>
+
+  <div class="toc-container">
+    <div class="toc-title">Table of Contents</div>
+    <ul class="toc-list">
+      <li class="toc-item"><a href="#sec_1">1. Document Control</a></li>
+<li class="toc-item"><a href="#sec_2">2. Executive Summary</a></li>
+<li class="toc-item"><a href="#sec_3">3. Existing System Overview</a></li>
+<li class="toc-item"><a href="#sec_4">4. Business Context and Objectives</a></li>
+<li class="toc-item"><a href="#sec_5">5. Stakeholder Analysis</a></li>
+<li class="toc-item"><a href="#sec_6">6. User Roles and Access Requirements</a></li>
+<li class="toc-item"><a href="#sec_7">7. Overall Functional Scope</a></li>
+<li class="toc-item"><a href="#sec_8">8. Reporting Requirements</a></li>
+<li class="toc-item"><a href="#sec_9">9. Data Export and Import</a></li>
+<li class="toc-item"><a href="#sec_10">10. VBA Automation Requirements</a></li>
+<li class="toc-item"><a href="#sec_11">11. Query Requirements</a></li>
+<li class="toc-item"><a href="#sec_12">12. Data Model Requirements</a></li>
+<li class="toc-item"><a href="#sec_13">13. Core Business Tables</a></li>
+<li class="toc-item"><a href="#sec_14">14. Business Rules</a></li>
+<li class="toc-item"><a href="#sec_15">15. Individual Form Inventory</a></li>
+<li class="toc-item"><a href="#sec_16">16. Detailed Report Requirements</a></li>
+<li class="toc-item"><a href="#sec_17">17. Data Architecture and Specifications</a></li>
+<li class="toc-item"><a href="#sec_18">18. Requirements Traceability Matrix</a></li>
+<li class="toc-item"><a href="#sec_19">19. Acceptance Criteria</a></li>
+<li class="toc-item"><a href="#sec_20">20. Appendices</a></li>
+    </ul>
+  </div>
+
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Table of Contents</span>
+  </div>
+</div>
+</section>
+
+<!-- ======================================================
+     SECTIONS 1 TO 48 & APPENDICES
+     ====================================================== -->
+<section class="page" id="sec_1">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">1. Document Control</span>
+    <span class="report-page-num">Section Page 1</span>
+  </div>
+  <div class="section-number">SECTION 1</div>
+  <h1 class="section-title">Document Control</h1>
+  
+<h2 class="sub-title">1.1 Document Purpose</h2>
+<p>This Business Requirements Document (BRD) specifies the comprehensive technical, functional, and data specifications extracted directly from the uploaded application file <code>Online Shop.accdb</code>. It serves as the primary technical specification document for <strong>Online_Shop</strong>, covering the full architecture of 14 tables, 19 queries, 13 forms, 8 reports, 0 macros, and 9 VBA modules. This document defines the schema fidelity, business rules, user interface workflows, and data processing logic required for successful migration.</p>
+<h2 class="sub-title">1.2 Document Version History</h2>
+<div class="table-wrapper"><table class="table-doc-history"><colgroup><col style="width:15%;"><col style="width:20%;"><col style="width:30%;"><col style="width:35%;"></colgroup><thead><tr><th>Version</th><th>Date</th><th>Author</th><th>Changes / Description</th></tr></thead><tbody><tr><td>1.0</td><td>September 08, 2026</td><td>Access2Java Universal Accelerator</td><td>Initial automated BRD extraction derived from source analysis of Online Shop.accdb</td></tr></tbody></table></div>
+<h2 class="sub-title">1.3 Document Ownership</h2><p>Enterprise Architecture & Application Management Team.</p>
+<h2 class="sub-title">1.4 Authors and Contributors</h2><p>Extracted via Access2Java Static & Behavioral Code Analyzer.</p>
+<h2 class="sub-title">1.5 Reviewers and Approvers</h2><p>Technical Architecture Review Board.</p>
+<h2 class="sub-title">1.6 Document Status</h2><p><span class="badge badge-success">Final / Extracted Specification</span></p>
+<h2 class="sub-title">1.7 Confidentiality and Distribution</h2><p>Internal Enterprise Use Only — Contains proprietary data models and application logic for <code>Online Shop.accdb</code>.</p>
+<h2 class="sub-title">1.8 Reference Documents</h2><p>Source File: <code>Online Shop.accdb</code> (3,145,728 bytes)<br/>Format: MS Access 2007-2016 (ACE)<br/>Created: Unknown<br/>Last Modified: Unknown<br/>Description: Primary relational database container and application frontend for Online_Shop.</p>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 1 &bull; Document Control</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_2">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">2. Executive Summary</span>
+    <span class="report-page-num">Section Page 2</span>
+  </div>
+  <div class="section-number">SECTION 2</div>
+  <h1 class="section-title">Executive Summary</h1>
+  <h2 class="sub-title">2.1 Application Overview</h2><p>The Online_Shop application is a legacy Microsoft Access solution managing 14 tables and 13 forms. The legacy system contains 14 tables, 19 queries, 13 forms, 8 reports, 0 macros, and 9 VBA modules.</p>
+<h2 class="sub-title">2.2 Business Need</h2><p>To eliminate file-locking bottlenecks and provide a scalable, modern web-based architecture.</p>
+<h2 class="sub-title">2.3 Functional Scope</h2><p>The extraction process has identified and cataloged the following components:</p><ul><li><strong>14 Tables:</strong> <code>Adresy</code>, <code>imiona_damskie</code>, <code>imiona_meskie</code>, <code>Kategorie</code>, <code>Klienci</code>, <code>Koszyk</code>, <code>nazwiska_damskie</code>, <code>nazwiska_meskie</code>, <code>Produkty</code>, <code>Produkty_Kategorie</code>, <code>Produkty_zamowienia</code>, <code>przykladowe_adresy</code>, <code>Stan_Magazynu</code>, <code>Zamowienia</code></li><li><strong>19 Queries:</strong> <code>Ilosc klientów wg płci</code>, <code>Ilosc produktów wg dostepnosci</code>, <code>Kategorie wg lat zamówień</code>, <code>Kategorie wg lat zamówień ceny</code>, <code>Kategorie wg lat zamówień ceny_Krzyżowa</code>, <code>Kategorie wg lat zamówień_Krzyżowa</code>, <code>Klienci wydający najwięcej</code>, <code>Miasta z największą ilością zamówień</code>, <code>NieuzywaneKategorie</code>, <code>Produkty generujące największe przychody</code>, <code>Produkty w koszyku</code>, <code>Produkty w przedziale cenowym</code>, <code>Produkty z niskim stanem</code>, <code>Usuń nieużywane kategorie</code>, <code>Utwórz kategorię</code>, <code>Utwórz tabelę wieku klientów</code>, <code>Wydatki wg wieku</code>, <code>Zamowienia klientow</code>, <code>Zmień dostępność produktów</code></li><li><strong>13 Forms:</strong> <code>Raporty</code>, <code>Produkty</code>, <code>Formularze</code>, <code>Klienci</code>, <code>Narzędzia</code>, <code>Adresy podformularz</code>, <code>Produkty w koszyku podformularz</code>, <code>Produkty_Kategorie podformularz</code>, <code>Obniżka Ceny</code>, <code>BazaDanych</code>, <code>Generator</code>, <code>Magazyn</code>, <code>Menu</code></li><li><strong>8 Reports:</strong> <code>Produkty z niskim stanem</code>, <code>Miasta z największą ilością zamówień</code>, <code>Wydatki wg wieku</code>, <code>Ilosc klientów wg płci</code>, <code>Diagram relacji</code>, <code>Klienci wydający najwięcej</code>, <code>Produkty generujące największe przychody</code>, <code>Zamówienia</code></li><li><strong>0 Macros:</strong> None</li><li><strong>9 VBA Modules:</strong> <code>Form_Formularze</code>, <code>Form_Klienci</code>, <code>Form_Narzędzia</code>, <code>Form_Produkty w koszyku podformularz</code>, <code>Form_Obniżka Ceny</code>, <code>Form_BazaDanych</code>, <code>Form_Generator</code>, <code>Form_Magazyn</code>, <code>Form_Menu</code></li></ul><h2 class="sub-title">2.4 Key Stakeholders</h2><ul><li><strong>Database Administrators:</strong> Manage 14 relational tables.</li><li><strong>Data Engineers:</strong> Maintain 19 SQL query definitions.</li><li><strong>Business Operations:</strong> Primary users of 13 form screens.</li><li><strong>Management:</strong> Consumers of 8 operational reports.</li><li><strong>Automation Leads:</strong> Oversee 0 macros and 9 modules.</li></ul><h2 class="sub-title">2.5 Success Criteria</h2><ul><li><strong>Tables:</strong> 100% mapping of 14 tables.</li><li><strong>Queries:</strong> 100% translation of 19 SQL objects.</li><li><strong>Forms:</strong> 100% replication of 13 form workflows.</li><li><strong>Reports:</strong> 100% preservation of 8 report definitions.</li><li><strong>Macros:</strong> 100% cataloging of 0 macros.</li><li><strong>VBA:</strong> 100% documentation of 9 modules.</li></ul>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 2 &bull; Executive Summary</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_3">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">3. Existing System Overview</span>
+    <span class="report-page-num">Section Page 3</span>
+  </div>
+  <div class="section-number">SECTION 3</div>
+  <h1 class="section-title">Existing System Overview</h1>
+  <h2 class="sub-title">3.1 Current Application Overview</h2>
+<p>The Online_Shop system is a monolithic Access application encapsulated in <code>Online Shop.accdb</code>. The architecture is centered on a relational schema comprising 14 tables, 19 queries, 13 forms, 8 reports, 0 macros, and 9 VBA modules, providing a unified environment for data storage and management.</p>
+<h2 class="sub-title">3.2 Database Architecture</h2><p>The database architecture consists of 14 tables, 19 queries, 13 forms, 8 reports, 0 macros, and 9 VBA modules. Relational entities and SQL logic are detailed below:</p><h3 class="sub-sub-title">Relational Tables</h3><ul><li><code>Adresy</code>: Business data entity.</li><li><code>imiona_damskie</code>: Business data entity.</li><li><code>imiona_meskie</code>: Business data entity.</li><li><code>Kategorie</code>: Business data entity.</li><li><code>Klienci</code>: Business data entity.</li><li><code>Koszyk</code>: Business data entity.</li><li><code>nazwiska_damskie</code>: Business data entity.</li><li><code>nazwiska_meskie</code>: Business data entity.</li><li><code>Produkty</code>: Business data entity.</li><li><code>Produkty_Kategorie</code>: Business data entity.</li><li><code>Produkty_zamowienia</code>: Business data entity.</li><li><code>przykladowe_adresy</code>: Business data entity.</li><li><code>Stan_Magazynu</code>: Business data entity.</li><li><code>Zamowienia</code>: Business data entity.</li></ul><h3 class="sub-sub-title">SQL Queries</h3><ul><li><code>Ilosc klientów wg płci</code>: SELECT query object.</li><li><code>Ilosc produktów wg dostepnosci</code>: SELECT query object.</li><li><code>Kategorie wg lat zamówień</code>: SELECT query object.</li><li><code>Kategorie wg lat zamówień ceny</code>: SELECT query object.</li><li><code>Kategorie wg lat zamówień ceny_Krzyżowa</code>: CROSSTAB query object.</li><li><code>Kategorie wg lat zamówień_Krzyżowa</code>: CROSSTAB query object.</li><li><code>Klienci wydający najwięcej</code>: SELECT query object.</li><li><code>Miasta z największą ilością zamówień</code>: SELECT query object.</li><li><code>NieuzywaneKategorie</code>: SELECT query object.</li><li><code>Produkty generujące największe przychody</code>: SELECT query object.</li><li><code>Produkty w koszyku</code>: SELECT query object.</li><li><code>Produkty w przedziale cenowym</code>: SELECT query object.</li><li><code>Produkty z niskim stanem</code>: SELECT query object.</li><li><code>Usuń nieużywane kategorie</code>: DELETE query object.</li><li><code>Utwórz kategorię</code>: INSERT query object.</li><li><code>Utwórz tabelę wieku klientów</code>: SELECT query object.</li><li><code>Wydatki wg wieku</code>: SELECT query object.</li><li><code>Zamowienia klientow</code>: SELECT query object.</li><li><code>Zmień dostępność produktów</code>: UPDATE query object.</li></ul><h2 class="sub-title">3.3 Business Processes</h2><p>The application enables core business workflows via its 13 form screens (part of 14 tables, 19 queries, 13 forms, 8 reports, 0 macros, and 9 VBA modules):</p><ul><li><code>Raporty</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>Produkty</code>: Bound to <code>Produkty</code>.</li><li><code>Formularze</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>Klienci</code>: Bound to <code>Klienci</code>.</li><li><code>Narzędzia</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>Adresy podformularz</code>: Bound to <code>Adresy</code>.</li><li><code>Produkty w koszyku podformularz</code>: Bound to <code>SELECT [Produkty w koszyku].[id_klienta], [Produkty w koszyku].[nazwa], [Produkty w koszyku].[opis], [Produkty w koszyku].[cena] FROM [Produkty w koszyku]; </code>.</li><li><code>Produkty_Kategorie podformularz</code>: Bound to <code>SELECT [Produkty_Kategorie].[id_produktu], [Produkty_Kategorie].[id_kategorii] FROM Produkty_Kategorie; </code>.</li><li><code>Obniżka Ceny</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>BazaDanych</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>Generator</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>Magazyn</code>: Bound to <code>Stan_Magazynu</code>.</li><li><code>Menu</code>: Bound to <code>Unbound Dialog</code>.</li></ul><h2 class="sub-title">3.4 User Interaction Model</h2><p>Desktop interaction driven by Access forms and VBA event handlers. The system manages navigation between 13 forms using a central menu structure.</p>
+<h2 class="sub-title">3.5 Data Management Approach</h2><p>Relational storage with 14 business tables. Key enforcement analysis (distinguishing between Enforced and Inferred PKs):</p><ul><li><code>Adresy</code>: id_adresu (Enforced)</li><li><code>imiona_damskie</code>: id (Enforced)</li><li><code>imiona_meskie</code>: id (Enforced)</li><li><code>Kategorie</code>: id_kategorii (Enforced)</li><li><code>Klienci</code>: id_klienta (Enforced)</li><li><code>Koszyk</code>: None Defined (Heap Table)</li><li><code>nazwiska_damskie</code>: id (Enforced)</li><li><code>nazwiska_meskie</code>: id (Enforced)</li><li><code>Produkty</code>: id_produktu (Enforced)</li><li><code>Produkty_Kategorie</code>: None Defined (Heap Table)</li><li><code>Produkty_zamowienia</code>: None Defined (Heap Table)</li><li><code>przykladowe_adresy</code>: id_adresu (Enforced)</li><li><code>Stan_Magazynu</code>: id_produktu (Enforced)</li><li><code>Zamowienia</code>: id_zamowienia (Enforced)</li></ul><h2 class="sub-title">3.6 Reporting Approach</h2><p>The system generates 8 reports (within the total 14 tables, 19 queries, 13 forms, 8 reports, 0 macros, and 9 VBA modules):</p><ul><li><code>Produkty z niskim stanem</code>: Report on <code>Produkty z niskim stanem</code>.</li><li><code>Miasta z największą ilością zamówień</code>: Report on <code>Miasta z największą ilością zamówień</code>.</li><li><code>Wydatki wg wieku</code>: Report on <code>Wydatki wg wieku</code>.</li><li><code>Ilosc klientów wg płci</code>: Report on <code>Ilosc klientów wg płci</code>.</li><li><code>Diagram relacji</code>: Report on <code>Unbound Report</code>.</li><li><code>Klienci wydający najwięcej</code>: Report on <code>Klienci wydający najwięcej</code>.</li><li><code>Produkty generujące największe przychody</code>: Report on <code>Produkty generujące największe przychody</code>.</li><li><code>Zamówienia</code>: Report on <code>Zamowienia klientow</code>.</li></ul><h2 class="sub-title">3.7 VBA Automation</h2><p>Automation logic is distributed across 9 VBA modules and 0 macros (total discovery: 14 tables, 19 queries, 13 forms, 8 reports, 0 macros, and 9 VBA modules):</p><ul><li><code>Form_Formularze</code>: Contains 1 procedures.</li><li><code>Form_Klienci</code>: Contains 1 procedures.</li><li><code>Form_Narzędzia</code>: Contains 4 procedures.</li><li><code>Form_Produkty w koszyku podformularz</code>: Contains 0 procedures.</li><li><code>Form_Obniżka Ceny</code>: Contains 5 procedures.</li><li><code>Form_BazaDanych</code>: Contains 1 procedures.</li><li><code>Form_Generator</code>: Contains 12 procedures.</li><li><code>Form_Magazyn</code>: Contains 4 procedures.</li><li><code>Form_Menu</code>: Contains 1 procedures.</li></ul><h2 class="sub-title">3.8 Administrative Functions</h2><p>Includes database maintenance tools, relationship management, and property configurations native to MS Access.</p>
+<h2 class="sub-title">3.9 Security Model</h2><p>Standard desktop file security</p>
+<h2 class="sub-title">3.10 Integration Points</h2><p>Data export/import discovered via 19 queries and automated file operations.</p>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 3 &bull; Existing System Overview</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_4">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">4. Business Context and Objectives</span>
+    <span class="report-page-num">Section Page 4</span>
+  </div>
+  <div class="section-number">SECTION 4</div>
+  <h1 class="section-title">Business Context and Objectives</h1>
+  <h2 class="sub-title">4.1 Business Context</h2><p>This application serves the <strong>General Business Operations</strong> domain, supporting real-world processes extracted from <code>Online Shop.accdb</code>.</p>
+<h2 class="sub-title">4.2 Operational Objectives</h2><p>The system aims to support the following specific data workflows:</p><ul><li>Managing Adresy via the <code>Adresy podformularz</code> interface</li><li>Managing Unbound Dialog via the <code>BazaDanych</code> interface</li><li>Managing Unbound Dialog via the <code>Formularze</code> interface</li></ul>
+<h2 class="sub-title">4.3 Data Management Objectives</h2><p>Document 14 relational tables. Analysis shows 11 tables with enforced PKs and 0 tables using inferred naming conventions (to be enforced in target).</p>
+<h2 class="sub-title">4.4 Reporting Objectives</h2><p>Maintain reporting fidelity for 8 reports, including <code>Diagram relacji</code>, <code>Ilosc klientów wg płci</code>, <code>Klienci wydający najwięcej</code>, <code>Miasta z największą ilością zamówień</code>, <code>Produkty generujące największe przychody</code>.</p>
+<h2 class="sub-title">4.5 Automation Objectives</h2><p>Document all subroutines across 9 VBA modules (<code>Form_BazaDanych</code>, <code>Form_Formularze</code>, <code>Form_Generator</code>).</p>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 4 &bull; Business Context and Objectives</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_5">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">5. Stakeholder Analysis</span>
+    <span class="report-page-num">Section Page 5</span>
+  </div>
+  <div class="section-number">SECTION 5</div>
+  <h1 class="section-title">Stakeholder Analysis</h1>
+  <div class="table-wrapper"><table class="table-stakeholders"><colgroup><col style="width:25%;"><col style="width:25%;"><col style="width:50%;"></colgroup><thead><tr><th>Stakeholder Group</th><th>Role</th><th>Primary Expectations & Requirements</th></tr></thead><tbody><tr><td>Business Users</td><td>End Users</td><td>Form UI workflows and data entry functionality across 13 screens</td></tr><tr><td>Database Admins</td><td>DBA</td><td>Data dictionary accuracy, primary/foreign keys, and referential integrity</td></tr><tr><td>Application Admins</td><td>App Admin</td><td>Role-based permission assignment and user administration</td></tr><tr><td>Developers / Support</td><td>Engineering</td><td>Maintainable specification of all 9 VBA modules and 19 queries</td></tr><tr><td>Management Users</td><td>Leadership</td><td>Reliable reporting, operational stability, and complete data documentation</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 5 &bull; Stakeholder Analysis</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_6">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">6. User Roles and Access Requirements</span>
+    <span class="report-page-num">Section Page 6</span>
+  </div>
+  <div class="section-number">SECTION 6</div>
+  <h1 class="section-title">User Roles and Access Requirements</h1>
+  <h2 class="sub-title">6.1 User Role Definition</h2><p>Role-Based Access Control (RBAC) definitions for application security.</p>
+<div class="table-wrapper"><table class="table-roles"><colgroup><col style="width:20%;"><col style="width:30%;"><col style="width:50%;"></colgroup><thead><tr><th>Role Name</th><th>Scope</th><th>Permissions & Access Level</th></tr></thead><tbody><tr><td>System Administrator</td><td>Full System Access</td><td>Manage users, database administration, system configuration</td></tr><tr><td>Standard Business User</td><td>Operational Functions</td><td>Read/write data entry across 13 form screens</td></tr><tr><td>Reporting User</td><td>Read-Only Analytics</td><td>Execute queries and view 8 reports</td></tr><tr><td>Developer / Support</td><td>Technical Maintenance</td><td>API access, audit logs, and system diagnostics</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 6 &bull; User Roles and Access Requirements</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_7">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">7. Overall Functional Scope</span>
+    <span class="report-page-num">Section Page 7</span>
+  </div>
+  <div class="section-number">SECTION 7</div>
+  <h1 class="section-title">Overall Functional Scope</h1>
+  <h2 class="sub-title">7.1 Application Startup and Initialization</h2><p>Detected Startup: Startup Form (<code>Menu</code>).</p>
+<h2 class="sub-title">7.2 Main Menu and Navigation</h2><p>Navigation between 13 screens.</p>
+<h2 class="sub-title">7.3 Database Administration</h2><p>Administrative functions are handled via standard Access property configurations.</p>
+<h2 class="sub-title">7.4 Record Management</h2><p>Custom CRUD operations wired to VBA event handlers for data validation and consistency.</p>
+<h2 class="sub-title">7.5 Search and Filtering</h2><p>Search functionality implemented on 13 forms (e.g. <code>Raporty</code>, <code>Produkty</code>).</p>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 7 &bull; Overall Functional Scope</span>
+  </div>
+</div>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+<section class="page" id="sec_8">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">8. Reporting Requirements</span>
+    <span class="report-page-num">Section Page 8</span>
+  </div>
+  <div class="section-number">SECTION 8</div>
+  <h1 class="section-title">Reporting Requirements</h1>
+  <p>Reporting requirements covering 8 Access reports. Includes report parameters, filtering, sorting, grouping, print preview, and export.</p>
+<div class="table-wrapper"><table class="table-reports"><colgroup><col style="width:25%;"><col style="width:45%;"><col style="width:30%;"></colgroup><thead><tr><th>Report Name</th><th>Source & Filtering Scope</th><th>Target Render Format</th></tr></thead><tbody><tr><td><code>Diagram relacji</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>Ilosc klientów wg płci</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>Klienci wydający najwięcej</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>Miasta z największą ilością zamówień</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>Produkty generujące największe przychody</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>Produkty z niskim stanem</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>Wydatki wg wieku</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>Zamówienia</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+</tbody></table></div>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 8 &bull; Reporting Requirements</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_9">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">9. Data Export and Import</span>
+    <span class="report-page-num">Section Page 9</span>
+  </div>
+  <div class="section-number">SECTION 9</div>
+  <h1 class="section-title">Data Export and Import</h1>
+  <p>Data export/import requirements derived from 14 business table(s), 19 query object(s), 8 report(s), and 16 relationship(s) discovered by backend analysis.</p>
+<div class="table-wrapper"><table class="table-export-import"><thead><tr><th>Channel</th><th>Detected source data</th><th>Validation requirement</th></tr></thead><tbody><tr><td>Excel / spreadsheet</td><td>8 report(s), 19 query object(s), and 14 business table(s) are available as export sources.</td><td>Validate columns, data types, and duplicate keys before import.</td></tr><tr><td>Delimited text</td><td>Backend analysis identified 14 business table(s) and 19 query object(s) suitable for delimited export.</td><td>Validate encoding, delimiters, nulls, and required fields.</td></tr><tr><td>Duplicate handling</td><td>16 relationship(s) were extracted for referential consistency checks.</td><td>Reject or report duplicate keys before persistence.</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 9 &bull; Data Export and Import</span>
+  </div>
+</div>
+</section>
+
+
+<section class="page" id="sec_10">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">10. VBA Automation Requirements</span>
+    <span class="report-page-num">Section Page 10</span>
+  </div>
+  <div class="section-number">SECTION 10</div>
+  <h1 class="section-title">VBA Automation Requirements</h1>
+  <p>VBA code automation requirements covering 9 code modules (426 LOC).</p>
+<div class="table-wrapper"><table class="table-vba"><colgroup><col style="width:25%;"><col style="width:45%;"><col style="width:30%;"></colgroup><thead><tr><th>VBA Module Name</th><th>Behavioral Description & Routine Logic</th><th>Target Java Service Class</th></tr></thead><tbody><tr><td><code>Form_BazaDanych</code></td><td>Business logic service providing routines: Form_Activate<br/><ul style='margin:4px 0 0; padding-left:16px;'><li><code>Form_Activate()</code>: Executes Sub Form_Activate. Routine interacts with UI controls (Requery, Tekst28).</li></ul></td><td><code>FormBazaDanychService.java</code></td></tr>
+<tr><td><code>Form_Formularze</code></td><td>Business logic service providing routines: Form_Activate<br/><ul style='margin:4px 0 0; padding-left:16px;'><li><code>Form_Activate()</code>: Executes Sub Form_Activate. Routine interacts with UI controls (Requery, Tekst28).</li></ul></td><td><code>FormFormularzeService.java</code></td></tr>
+<tr><td><code>Form_Generator</code></td><td>Business logic service providing routines: RandomDate, RandomGender, RandomName, RandomSurname, RandomNumber, RandomPESEL<br/><ul style='margin:4px 0 0; padding-left:16px;'><li><code>RandomDate()</code>: Executes Function RandomDate.</li><li><code>RandomGender()</code>: Executes Function RandomGender.</li><li><code>RandomName()</code>: Executes Function RandomName. Routine touches tables (imiona_damskie, imiona_meskie).</li><li><code>RandomSurname()</code>: return the random name. Routine touches tables (nazwiska_damskie, nazwiska_meskie).</li><li><code>RandomNumber()</code>: return the random surname.</li><li><code>RandomPESEL()</code>: return the random surname.</li><li><code>debug_del_Click()</code>: Executes Sub debug_del_Click. Routine touches tables (Adresy, Klienci, Produkty_zamowienia, Zamowienia).</li><li><code>Form_Activate()</code>: Executes Sub Form_Activate. Routine interacts with UI controls (Requery, Tekst28).</li></ul></td><td><code>FormGeneratorService.java</code></td></tr>
+<tr><td><code>Form_Klienci</code></td><td>clear the cart<br/><ul style='margin:4px 0 0; padding-left:16px;'><li><code>Polecenie58_Click()</code>: clear the cart. Routine touches tables (Koszyk), interacts with UI controls (Produkty_w_koszyku_podformularz, id_klienta).</li></ul></td><td><code>FormKlienciService.java</code></td></tr>
+<tr><td><code>Form_Magazyn</code></td><td>System logging, error handling, and diagnostic audit trail utilities (error_Click, kwerenda_niedostepn_Click, lista_AfterUpdate, ustaw_Click)<br/><ul style='margin:4px 0 0; padding-left:16px;'><li><code>error_Click()</code>: Executes Sub error_Click. Routine touches tables (End, Stan_Magazynu), interacts with UI controls (Requery, lista).</li><li><code>kwerenda_niedostepn_Click()</code>: Executes Sub kwerenda_niedostepn_Click.</li><li><code>lista_AfterUpdate()</code>: Executes Sub lista_AfterUpdate. Routine touches tables (Stan_Magazynu), interacts with UI controls (error, ilosc, lista, ustaw).</li><li><code>ustaw_Click()</code>: Executes Sub ustaw_Click. Routine touches tables (End, Stan_Magazynu), interacts with UI controls (Requery, ilosc, lista).</li></ul></td><td><code>FormMagazynService.java</code></td></tr>
+<tr><td><code>Form_Menu</code></td><td>Business logic service providing routines: Form_Activate<br/><ul style='margin:4px 0 0; padding-left:16px;'><li><code>Form_Activate()</code>: Executes Sub Form_Activate. Routine interacts with UI controls (Requery, Tekst28).</li></ul></td><td><code>FormMenuService.java</code></td></tr>
+<tr><td><code>Form_Narzędzia</code></td><td>check the local number separator<br/><ul style='margin:4px 0 0; padding-left:16px;'><li><code>Form_Activate()</code>: Executes Sub Form_Activate. Routine interacts with UI controls (Requery, Tekst28, separator_label).</li><li><code>displayValues()</code>: check the local number separator. Routine interacts with UI controls (euro, pln).</li><li><code>Polecenie45_Click()</code>: Executes Sub Polecenie45_Click. Routine interacts with UI controls (pln).</li><li><code>Polecenie46_Click()</code>: Executes Sub Polecenie46_Click. Routine interacts with UI controls (euro).</li></ul></td><td><code>FormNarzdziaService.java</code></td></tr>
+<tr><td><code>Form_Obniżka Ceny</code></td><td>Business logic service providing routines: CenaProduktu, resetInput, Lista35_AfterUpdate, obnizka_AfterUpdate, zastosuj_Click<br/><ul style='margin:4px 0 0; padding-left:16px;'><li><code>CenaProduktu()</code>: Executes Function CenaProduktu. Routine touches tables (Produkty), interacts with UI controls (Lista35).</li><li><code>resetInput()</code>: Executes Sub resetInput. Routine interacts with UI controls (obnizka, ost_cena, pierw_cena).</li><li><code>Lista35_AfterUpdate()</code>: Executes Sub Lista35_AfterUpdate. Routine interacts with UI controls (wybierz_produkt).</li><li><code>obnizka_AfterUpdate()</code>: Executes Sub obnizka_AfterUpdate. Routine interacts with UI controls (Lista35, obnizka, ost_cena).</li><li><code>zastosuj_Click()</code>: Executes Sub zastosuj_Click. Routine touches tables (Produkty), interacts with UI controls (Lista35, Requery, ost_cena).</li></ul></td><td><code>FormObnikaCenyService.java</code></td></tr>
+<tr><td><code>Form_Produkty w koszyku podformularz</code></td><td>Module contents could not be summarized beyond object name — manual review recommended.</td><td><code>FormProduktywkoszykupodformularzService.java</code></td></tr>
+</tbody></table></div>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 10 &bull; VBA Automation Requirements</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_11">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">11. Query Requirements</span>
+    <span class="report-page-num">Section Page 11</span>
+  </div>
+  <div class="section-number">SECTION 11</div>
+  <h1 class="section-title">Query Requirements</h1>
+  <h2 class="sub-title">23.1 Read-Only Data Retrieval Queries</h2>
+<div class="table-wrapper"><table class="table-queries"><thead><tr><th>Query Name</th><th>Full SQL Text / Purpose</th><th>Target Method</th></tr></thead><tbody><tr><td><code>Ilosc klientów wg płci</code></td><td><code>SELECT IIf([plec]=&quot;K&quot;,&quot;Female&quot;,&quot;Male&quot;) AS Płeć, Count(Klienci.id_klienta) AS Ilość
+FROM Klienci
+GROUP BY IIf([plec]=&quot;K&quot;,&quot;Female&quot;,&quot;Male&quot;);
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Ilosc produktów wg dostepnosci</code></td><td><code>SELECT IIf([dostepny],&quot;Dostępny&quot;,&quot;Niedostępny&quot;) AS Dostępność, Count(Produkty.id_produktu) AS Ilość
+FROM Produkty
+GROUP BY IIf([dostepny],&quot;Dostępny&quot;,&quot;Niedostępny&quot;);
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Kategorie wg lat zamówień</code></td><td><code>SELECT Year([data]) AS rok, Kategorie.nazwa, Sum(Produkty_zamowienia.ilosc) AS [Ilosc produktów]
+FROM Zamowienia INNER JOIN ((Produkty INNER JOIN (Kategorie INNER JOIN Produkty_Kategorie ON Kategorie.id_kategorii = Produkty_Kategorie.id_kategorii) ON Produkty.id_produktu = Produkty_Kategorie.id_produktu) INNER JOIN Produkty_zamowienia ON Produkty.id_produktu = Produkty_zamowienia.id_produktu) ON Zamowienia.id_zamowienia = Produkty_zamowienia.id_zamowienia
+GROUP BY Year([data]), Kategorie.nazwa;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Kategorie wg lat zamówień ceny</code></td><td><code>SELECT Year([data]) AS rok, Kategorie.nazwa, Sum([ilosc]*[cena_jednostkowa]) AS [Wartość zamówień]
+FROM Zamowienia INNER JOIN ((Produkty INNER JOIN (Kategorie INNER JOIN Produkty_Kategorie ON Kategorie.id_kategorii = Produkty_Kategorie.id_kategorii) ON Produkty.id_produktu = Produkty_Kategorie.id_produktu) INNER JOIN Produkty_zamowienia ON Produkty.id_produktu = Produkty_zamowienia.id_produktu) ON Zamowienia.id_zamowienia = Produkty_zamowienia.id_zamowienia
+GROUP BY Year([data]), Kategorie.nazwa;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Kategorie wg lat zamówień ceny_Krzyżowa</code></td><td><code>TRANSFORM Sum([Kategorie wg lat zamówień ceny].[Wartość zamówień]) AS [SumaOfWartość zamówień]
+SELECT [Kategorie wg lat zamówień ceny].rok AS Rok, Sum([Kategorie wg lat zamówień ceny].[Wartość zamówień]) AS [Suma wartości zamówień]
+FROM [Kategorie wg lat zamówień ceny]
+GROUP BY [Kategorie wg lat zamówień ceny].rok
+PIVOT [Kategorie wg lat zamówień ceny].nazwa;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Kategorie wg lat zamówień_Krzyżowa</code></td><td><code>TRANSFORM Sum([Kategorie wg lat zamówień].[Ilosc produktów]) AS Ilość
+SELECT [Kategorie wg lat zamówień].rok AS Rok, Sum([Kategorie wg lat zamówień].[Ilosc produktów]) AS [Łączna ilość produktów]
+FROM [Kategorie wg lat zamówień]
+GROUP BY [Kategorie wg lat zamówień].rok
+ORDER BY [Kategorie wg lat zamówień].rok
+PIVOT [Kategorie wg lat zamówień].nazwa;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Klienci wydający najwięcej</code></td><td><code>SELECT TOP 10 [imie]+&quot; &quot;+[nazwisko] AS [Imię i nazwisko], Sum(Zamowienia.cena) AS [Suma wydatków]
+FROM Klienci INNER JOIN Zamowienia ON Klienci.id_klienta = Zamowienia.id_klienta
+GROUP BY [imie]+&quot; &quot;+[nazwisko], Klienci.id_klienta
+ORDER BY Sum(Zamowienia.cena) DESC;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Miasta z największą ilością zamówień</code></td><td><code>SELECT TOP 15 Adresy.miasto AS Miasto, Count(Zamowienia.id_zamowienia) AS [Ilosc zamowien]
+FROM (Klienci INNER JOIN Adresy ON Klienci.id_klienta = Adresy.id_klienta) INNER JOIN (Zamowienia INNER JOIN (Produkty INNER JOIN Produkty_zamowienia ON Produkty.id_produktu = Produkty_zamowienia.id_produktu) ON Zamowienia.id_zamowienia = Produkty_zamowienia.id_zamowienia) ON Klienci.id_klienta = Zamowienia.id_klienta
+GROUP BY Adresy.miasto
+ORDER BY Count(Zamowienia.id_zamowienia) DESC;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>NieuzywaneKategorie</code></td><td><code>SELECT Kategorie.id_kategorii, Kategorie.nazwa, Count(Produkty.id_produktu) AS Uzycia
+FROM Produkty RIGHT JOIN (Kategorie LEFT JOIN Produkty_Kategorie ON Kategorie.id_kategorii = Produkty_Kategorie.id_kategorii) ON Produkty.id_produktu = Produkty_Kategorie.id_produktu
+GROUP BY Kategorie.id_kategorii, Kategorie.nazwa
+HAVING (((Count(Produkty.id_produktu))=0))
+ORDER BY Kategorie.id_kategorii;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Produkty generujące największe przychody</code></td><td><code>SELECT Produkty.nazwa, Sum([ilosc]*[Zamowienia.cena]) AS Przychody
+FROM Zamowienia INNER JOIN (Produkty INNER JOIN Produkty_zamowienia ON Produkty.id_produktu = Produkty_zamowienia.id_produktu) ON Zamowienia.id_zamowienia = Produkty_zamowienia.id_zamowienia
+GROUP BY Produkty.id_produktu, Produkty.nazwa
+ORDER BY Sum([ilosc]*[Zamowienia.cena]) DESC;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Produkty w koszyku</code></td><td><code>SELECT Koszyk.id_klienta, Produkty.nazwa, Produkty.opis, Produkty.cena
+FROM Produkty INNER JOIN Koszyk ON Produkty.id_produktu = Koszyk.id_produktu;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Produkty w przedziale cenowym</code></td><td><code>SELECT Produkty.nazwa, Produkty.opis, Produkty.cena AS Cena, Produkty.dostepny AS Dostępny, Stan_Magazynu.ilosc AS [Ilość sztuk]
+FROM Produkty INNER JOIN Stan_Magazynu ON Produkty.id_produktu = Stan_Magazynu.id_produktu
+WHERE (((Produkty.cena)&gt;=[Cena OD] And (Produkty.cena)&lt;=[Cena DO]) AND ((Produkty.dostepny)=True)) OR ((2=2));
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Produkty z niskim stanem</code></td><td><code>SELECT Produkty.nazwa AS [Nazwa produktu], Stan_Magazynu.ilosc AS Ilość
+FROM Produkty INNER JOIN Stan_Magazynu ON Produkty.id_produktu = Stan_Magazynu.id_produktu
+WHERE (((Stan_Magazynu.ilosc)&lt;10))
+ORDER BY Stan_Magazynu.ilosc;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Wydatki wg wieku</code></td><td><code>SELECT Year(Now())-Year([data_urodzenia]) AS wiek, Avg(Zamowienia.cena) AS [Średnia wartość zamówienia]
+FROM Zamowienia INNER JOIN Klienci ON Zamowienia.id_klienta = Klienci.id_klienta
+GROUP BY Year(Now())-Year([data_urodzenia])
+ORDER BY Year(Now())-Year([data_urodzenia]);
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Zamowienia klientow</code></td><td><code>SELECT Zamowienia.id_zamowienia, Zamowienia.data, [imie]+&quot; &quot;+[nazwisko] AS Klient, Produkty.nazwa, Produkty_zamowienia.ilosc, Produkty_zamowienia.cena_jednostkowa
+FROM Klienci INNER JOIN (Zamowienia INNER JOIN (Produkty INNER JOIN Produkty_zamowienia ON Produkty.id_produktu = Produkty_zamowienia.id_produktu) ON Zamowienia.id_zamowienia = Produkty_zamowienia.id_zamowienia) ON Klienci.id_klienta = Zamowienia.id_klienta;
+</code></td><td>Spring Data Repository Query</td></tr>
+</tbody></table></div>
+<h2 class="sub-title">23.2 Data Mutation & Action Queries</h2>
+<div class="table-wrapper"><table class="table-queries"><thead><tr><th>Query Name</th><th>Full SQL Text / Action Type</th><th>Target Service</th></tr></thead><tbody><tr><td><code>Usuń nieużywane kategorie</code></td><td><code>DELETE Kategorie.[id_kategorii], *
+FROM Kategorie
+WHERE (((Kategorie.[id_kategorii]) In (SELECT id_kategorii FROM NieuzywaneKategorie)));
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Utwórz kategorię</code></td><td><code>INSERT INTO Kategorie ( nazwa )
+SELECT [Nazwa nowej kategorii] AS Wyr1;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Utwórz tabelę wieku klientów</code></td><td><code>SELECT Klienci.id_klienta, Year(Now())-Year([data_urodzenia]) AS wiek INTO Wiek
+FROM Klienci;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>Zmień dostępność produktów</code></td><td><code>UPDATE Produkty INNER JOIN Stan_Magazynu ON Produkty.id_produktu = Stan_Magazynu.id_produktu SET Produkty.dostepny = False
+WHERE (((Produkty.dostepny)=True) AND ((Stan_Magazynu.ilosc)&lt;[Mark products unavailable if their warehouse count is lower than:]));
+</code></td><td>Spring Data Repository Query</td></tr>
+</tbody></table></div>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 11 &bull; Query Requirements</span>
+  </div>
+</div>
+</section>
+
+
+<section class="page" id="sec_12">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">12. Data Model Requirements</span>
+    <span class="report-page-num">Section Page 12</span>
+  </div>
+  <div class="section-number">SECTION 12</div>
+  <h1 class="section-title">Data Model Requirements</h1>
+  <p>Conceptual and logical data model specifications for 15 business and system tables and 16 referential relationships.</p>
+<div style="display:flex; gap:10px; margin-bottom:20px; align-items:center;"><span style="font-size:12px; font-weight:700; color:var(--muted);">MODEL VIEWS:</span><span class="badge badge-info" style="padding:6px 12px; border-radius:4px;">ER Diagram (Chen)</span><span class="badge" style="padding:6px 12px; border:1px solid var(--primary); color:var(--primary); border-radius:4px;">Relational Schema Card</span></div>
+<h2 class="sub-title">Detailed Entity-Relationship Diagram (Chen Notation)</h2>
+<div class="chen-er-container">
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_kategorii</div>
+      <div class="chen-attribute">nazwa</div>
+      <div class="chen-entity">Kategorie</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">id_kategorii</div>
+      <div class="chen-entity">Produkty_Kategorie</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-attribute">imie</div>
+      <div class="chen-entity">Klienci</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_adresu</div>
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-entity">Adresy</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-attribute">imie</div>
+      <div class="chen-entity">Klienci</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-entity">Koszyk</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">nazwa</div>
+      <div class="chen-entity">Produkty</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-entity">Koszyk</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">nazwa</div>
+      <div class="chen-entity">Produkty</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">id_kategorii</div>
+      <div class="chen-entity">Produkty_Kategorie</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">nazwa</div>
+      <div class="chen-entity">Produkty</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_zamowienia</div>
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-entity">Produkty_zamowienia</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">nazwa</div>
+      <div class="chen-entity">Produkty</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">ilosc</div>
+      <div class="chen-entity">Stan_Magazynu</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_zamowienia</div>
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-entity">Zamowienia</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_zamowienia</div>
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-entity">Produkty_zamowienia</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_adresu</div>
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-entity">Adresy</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_adresu</div>
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-entity">przykladowe_adresy</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-attribute">imie</div>
+      <div class="chen-entity">Klienci</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_adresu</div>
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-entity">przykladowe_adresy</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-attribute">imie</div>
+      <div class="chen-entity">Klienci</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_zamowienia</div>
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-entity">Zamowienia</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_adresu</div>
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-entity">przykladowe_adresy</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_adresu</div>
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-entity">Adresy</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">ilosc</div>
+      <div class="chen-entity">Stan_Magazynu</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_klienta</div>
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-entity">Koszyk</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">ilosc</div>
+      <div class="chen-entity">Stan_Magazynu</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">nazwa</div>
+      <div class="chen-entity">Produkty</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">ilosc</div>
+      <div class="chen-entity">Stan_Magazynu</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">id_kategorii</div>
+      <div class="chen-entity">Produkty_Kategorie</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-attribute">ilosc</div>
+      <div class="chen-entity">Stan_Magazynu</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">id_zamowienia</div>
+      <div class="chen-attribute">id_produktu</div>
+      <div class="chen-entity">Produkty_zamowienia</div>
+    </div>
+  </div>
+</div>
+<div style="margin:40px 0; border-top:1px dashed var(--border);"></div>
+<h2 class="sub-title">Relational Data Model & Logical Schema</h2>
+<div class="erd-container">
+  <div class="erd-visual-header">
+    <span>15 tables &bull; 16 relationships</span>
+    <div class="erd-legend">
+      <span>1 = One (PK) &nbsp; <span style="color:#2563eb;">&mdash;&mdash;●&mdash;&mdash;&raquo;</span> &nbsp; &infin; = Many (FK)</span>
+    </div>
+  </div>
+  <div class="erd-flows-wrapper">
+    <div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Kategorie</div>
+    <div class="erd-box-field">id_kategorii</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Kategorie.id_kategorii &rarr; Produkty_Kategorie.id_kategorii</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Produkty_Kategorie</div>
+    <div class="erd-box-field">id_kategorii</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Klienci</div>
+    <div class="erd-box-field">id_klienta</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Klienci.id_klienta &rarr; Adresy.id_klienta</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Adresy</div>
+    <div class="erd-box-field">id_klienta</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Klienci</div>
+    <div class="erd-box-field">id_klienta</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Klienci.id_klienta &rarr; Koszyk.id_klienta</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Koszyk</div>
+    <div class="erd-box-field">id_klienta</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Produkty</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Produkty.id_produktu &rarr; Koszyk.id_produktu</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Koszyk</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Produkty</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Produkty.id_produktu &rarr; Produkty_Kategorie.id_produktu</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Produkty_Kategorie</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Produkty</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Produkty.id_produktu &rarr; Produkty_zamowienia.id_produktu</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Produkty_zamowienia</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Produkty</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Produkty.id_produktu &rarr; Stan_Magazynu.id_produktu</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Stan_Magazynu</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Zamowienia</div>
+    <div class="erd-box-field">id_zamowienia</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Zamowienia.id_zamowienia &rarr; Produkty_zamowienia.id_zamowienia</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Produkty_zamowienia</div>
+    <div class="erd-box-field">id_zamowienia</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Adresy</div>
+    <div class="erd-box-field">id_adresu</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Adresy.id_adresu &rarr; przykladowe_adresy.id_adresu</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> przykladowe_adresy</div>
+    <div class="erd-box-field">id_adresu</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Klienci</div>
+    <div class="erd-box-field">id_klienta</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Klienci.id_klienta &rarr; przykladowe_adresy.id_klienta</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> przykladowe_adresy</div>
+    <div class="erd-box-field">id_klienta</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Klienci</div>
+    <div class="erd-box-field">id_klienta</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Klienci.id_klienta &rarr; Zamowienia.id_klienta</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Zamowienia</div>
+    <div class="erd-box-field">id_klienta</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> przykladowe_adresy</div>
+    <div class="erd-box-field">id_adresu</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">przykladowe_adresy.id_adresu &rarr; Adresy.id_adresu</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Adresy</div>
+    <div class="erd-box-field">id_adresu</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Stan_Magazynu</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Stan_Magazynu.id_produktu &rarr; Koszyk.id_produktu</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Koszyk</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Stan_Magazynu</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Stan_Magazynu.id_produktu &rarr; Produkty.id_produktu</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Produkty</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Stan_Magazynu</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Stan_Magazynu.id_produktu &rarr; Produkty_Kategorie.id_produktu</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Produkty_Kategorie</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> Stan_Magazynu</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">Stan_Magazynu.id_produktu &rarr; Produkty_zamowienia.id_produktu</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> Produkty_zamowienia</div>
+    <div class="erd-box-field">id_produktu</div>
+  </div>
+</div>
+
+  </div>
+</div>
+<h2 class="sub-title">Relational Entity Schema Cards</h2>
+<div class="er-grid">
+  <div class="er-table">
+  <div class="er-table-head">
+    <span>Adresy</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> <span class="badge-fk">FK</span> id_adresu<span class="fk-target-badge">&rarr; przykladowe_adresy.id_adresu</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> id_klienta<span class="fk-target-badge">&rarr; Klienci.id_klienta</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">kraj</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">miasto</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">kod_pocztowy</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">ulica</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">nr_domu</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&uarr; Parent of: przykladowe_adresy</div>
+  <div class="er-card-rel-tag">&darr; Child of: Klienci</div>
+  <div class="er-card-rel-tag">&darr; Child of: przykladowe_adresy</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>Kategorie</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> id_kategorii</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">nazwa</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&uarr; Parent of: Produkty_Kategorie</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>Klienci</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> id_klienta</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">imie</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">nazwisko</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">data_urodzenia</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">plec</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">pesel</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&uarr; Parent of: Adresy</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: Koszyk</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: przykladowe_adresy</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: Zamowienia</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>Koszyk</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> id_klienta<span class="fk-target-badge">&rarr; Klienci.id_klienta</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> id_produktu<span class="fk-target-badge">&rarr; Stan_Magazynu.id_produktu</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&darr; Child of: Klienci</div>
+  <div class="er-card-rel-tag">&darr; Child of: Produkty</div>
+  <div class="er-card-rel-tag">&darr; Child of: Stan_Magazynu</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>Produkty</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> <span class="badge-fk">FK</span> id_produktu<span class="fk-target-badge">&rarr; Stan_Magazynu.id_produktu</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">nazwa</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">opis</span>
+  <span class="ftype">Long Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">cena</span>
+  <span class="ftype">Currency</span>
+</div>
+<div class="er-field">
+  <span class="fname">gwarancja</span>
+  <span class="ftype">Integer (Short)</span>
+</div>
+<div class="er-field">
+  <span class="fname">dostepny</span>
+  <span class="ftype">Yes/No</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&uarr; Parent of: Koszyk</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: Produkty_Kategorie</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: Produkty_zamowienia</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: Stan_Magazynu</div>
+  <div class="er-card-rel-tag">&darr; Child of: Stan_Magazynu</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>Produkty_Kategorie</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> id_produktu<span class="fk-target-badge">&rarr; Stan_Magazynu.id_produktu</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> id_kategorii<span class="fk-target-badge">&rarr; Kategorie.id_kategorii</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&darr; Child of: Kategorie</div>
+  <div class="er-card-rel-tag">&darr; Child of: Produkty</div>
+  <div class="er-card-rel-tag">&darr; Child of: Stan_Magazynu</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>Produkty_zamowienia</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> id_zamowienia<span class="fk-target-badge">&rarr; Zamowienia.id_zamowienia</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> id_produktu<span class="fk-target-badge">&rarr; Stan_Magazynu.id_produktu</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">ilosc</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">cena_jednostkowa</span>
+  <span class="ftype">Currency</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&darr; Child of: Produkty</div>
+  <div class="er-card-rel-tag">&darr; Child of: Zamowienia</div>
+  <div class="er-card-rel-tag">&darr; Child of: Stan_Magazynu</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>Stan_Magazynu</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> <span class="badge-fk">FK</span> id_produktu<span class="fk-target-badge">&rarr; Produkty.id_produktu</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">ilosc</span>
+  <span class="ftype">Double</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&uarr; Parent of: Koszyk</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: Produkty</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: Produkty_Kategorie</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: Produkty_zamowienia</div>
+  <div class="er-card-rel-tag">&darr; Child of: Produkty</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>Zamowienia</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> id_zamowienia</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> id_klienta<span class="fk-target-badge">&rarr; Klienci.id_klienta</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">data</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">cena</span>
+  <span class="ftype">Currency</span>
+</div>
+<div class="er-field">
+  <span class="fname">kod_promocyjny</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">notatki</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&uarr; Parent of: Produkty_zamowienia</div>
+  <div class="er-card-rel-tag">&darr; Child of: Klienci</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>imiona_damskie</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> id</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">imie</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>imiona_meskie</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> id</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">imie</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>nazwiska_damskie</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> id</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">nazwisko</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>nazwiska_meskie</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> id</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">nazwisko</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>przykladowe_adresy</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> <span class="badge-fk">FK</span> id_adresu<span class="fk-target-badge">&rarr; Adresy.id_adresu</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> id_klienta<span class="fk-target-badge">&rarr; Klienci.id_klienta</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">kraj</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">miasto</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">kod_pocztowy</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">ulica</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">nr_domu</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&uarr; Parent of: Adresy</div>
+  <div class="er-card-rel-tag">&darr; Child of: Adresy</div>
+  <div class="er-card-rel-tag">&darr; Child of: Klienci</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>USysApplicationLog</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> ID</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">SourceObject</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Data Macro Instance ID</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Error Number</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">Category</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Object Type</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Description</span>
+  <span class="ftype">Long Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Context</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Created</span>
+  <span class="ftype">Date/Time</span>
+</div>
+
+  
+</div>
+
+</div>
+<h2 class="sub-title">Referential Integrity & Foreign Key Mappings</h2>
+<div class="table-wrapper">
+  <table>
+    <thead><tr><th>Primary Entity (Parent)</th><th>Connect Symbol</th><th>Foreign Entity (Child)</th><th>Constraint Rules</th></tr></thead>
+    <tbody><tr>
+  <td><code>Kategorie.id_kategorii</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Produkty_Kategorie.id_kategorii</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Klienci.id_klienta</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Adresy.id_klienta</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Klienci.id_klienta</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Koszyk.id_klienta</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Produkty.id_produktu</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Koszyk.id_produktu</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Produkty.id_produktu</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Produkty_Kategorie.id_produktu</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Produkty.id_produktu</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Produkty_zamowienia.id_produktu</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Produkty.id_produktu</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Stan_Magazynu.id_produktu</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Zamowienia.id_zamowienia</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Produkty_zamowienia.id_zamowienia</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Adresy.id_adresu</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>przykladowe_adresy.id_adresu</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Klienci.id_klienta</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>przykladowe_adresy.id_klienta</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Klienci.id_klienta</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Zamowienia.id_klienta</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>przykladowe_adresy.id_adresu</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Adresy.id_adresu</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Stan_Magazynu.id_produktu</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Koszyk.id_produktu</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Stan_Magazynu.id_produktu</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Produkty.id_produktu</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Stan_Magazynu.id_produktu</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Produkty_Kategorie.id_produktu</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>Stan_Magazynu.id_produktu</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>Produkty_zamowienia.id_produktu</code></td>
+  <td>Restrict</td>
+</tr>
+</tbody>
+  </table>
+</div>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 12 &bull; Data Model Requirements</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_13">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">13. Core Business Tables</span>
+    <span class="report-page-num">Section Page 13</span>
+  </div>
+  <div class="section-number">SECTION 13</div>
+  <h1 class="section-title">Core Business Tables</h1>
+  <p>Primary business entities central to the application domain.</p>
+<div class="table-wrapper"><table class="table-core"><thead><tr><th>Table Name</th><th>PK Status</th><th>Field Count</th><th>Row Count</th></tr></thead><tbody><tr><td><code>Adresy</code></td><td>id_adresu (Enforced)</td><td>7</td><td>500</td></tr><tr><td><code>Kategorie</code></td><td>id_kategorii (Enforced)</td><td>2</td><td>4</td></tr><tr><td><code>Klienci</code></td><td>id_klienta (Enforced)</td><td>6</td><td>500</td></tr><tr><td><code>Koszyk</code></td><td>None Defined (Heap Table)</td><td>2</td><td>0</td></tr><tr><td><code>Produkty</code></td><td>id_produktu (Enforced)</td><td>6</td><td>7</td></tr><tr><td><code>Produkty_Kategorie</code></td><td>None Defined (Heap Table)</td><td>2</td><td>10</td></tr><tr><td><code>Produkty_zamowienia</code></td><td>None Defined (Heap Table)</td><td>4</td><td>3437</td></tr><tr><td><code>Stan_Magazynu</code></td><td>id_produktu (Enforced)</td><td>2</td><td>5</td></tr><tr><td><code>Zamowienia</code></td><td>id_zamowienia (Enforced)</td><td>6</td><td>1811</td></tr><tr><td><code>imiona_damskie</code></td><td>id (Enforced)</td><td>2</td><td>301</td></tr><tr><td><code>imiona_meskie</code></td><td>id (Enforced)</td><td>2</td><td>300</td></tr><tr><td><code>nazwiska_damskie</code></td><td>id (Enforced)</td><td>2</td><td>201</td></tr><tr><td><code>nazwiska_meskie</code></td><td>id (Enforced)</td><td>2</td><td>197</td></tr><tr><td><code>przykladowe_adresy</code></td><td>id_adresu (Enforced)</td><td>7</td><td>203</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 13 &bull; Core Business Tables</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_14">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">14. Business Rules</span>
+    <span class="report-page-num">Section Page 14</span>
+  </div>
+  <div class="section-number">SECTION 14</div>
+  <h1 class="section-title">Business Rules</h1>
+  <p>Inventory of discovered business rules, validation logic, and data mutation behaviors extracted from VBA modules and SQL action queries.</p>
+<div class="table-wrapper"><table class="table-rules"><thead><tr><th>Rule Category</th><th>Source Object</th><th>Logic Description</th><th>Implementation</th></tr></thead><tbody><tr><td>Logic Rule</td><td>Form_BazaDanych.Form_Activate</td><td>Executes Sub Form_Activate. Routine interacts with UI controls (Requery, Tekst28).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Formularze.Form_Activate</td><td>Executes Sub Form_Activate. Routine interacts with UI controls (Requery, Tekst28).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Generator.RandomDate</td><td>Executes Function RandomDate.</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Generator.RandomGender</td><td>Executes Function RandomGender.</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Generator.RandomName</td><td>Executes Function RandomName. Routine touches tables (imiona_damskie, imiona_meskie).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Generator.RandomSurname</td><td>return the random name. Routine touches tables (nazwiska_damskie, nazwiska_meskie).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Generator.RandomNumber</td><td>return the random surname.</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Generator.RandomPESEL</td><td>return the random surname.</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Generator.debug_del_Click</td><td>Executes Sub debug_del_Click. Routine touches tables (Adresy, Klienci, Produkty_zamowienia, Zamowienia).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Generator.Form_Activate</td><td>Executes Sub Form_Activate. Routine interacts with UI controls (Requery, Tekst28).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Generator.AddRandomOrders</td><td>Performs data mutation on underlying recordsets. Routine touches tables (Next, total_price).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Generator.AddRandomAddress</td><td>Performs data mutation on underlying recordsets. Routine touches tables (End, przykladowe_adresy).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Generator.AddRandomCustomer</td><td>Performs data mutation on underlying recordsets. Routine touches tables (AddRandomAddress).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Generator.Polecenie52_Click</td><td>generate customers with their data. Routine touches tables (Adresy, Klienci, Produkty, Produkty_zamowienia, Zamowienia), interacts with UI controls (Continue, Polecenie52, ilosc, loading).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Klienci.Polecenie58_Click</td><td>clear the cart. Routine touches tables (Koszyk), interacts with UI controls (Produkty_w_koszyku_podformularz, id_klienta).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Magazyn.error_Click</td><td>Executes Sub error_Click. Routine touches tables (End, Stan_Magazynu), interacts with UI controls (Requery, lista).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Magazyn.kwerenda_niedostepn_Click</td><td>Executes Sub kwerenda_niedostepn_Click.</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Magazyn.lista_AfterUpdate</td><td>Executes Sub lista_AfterUpdate. Routine touches tables (Stan_Magazynu), interacts with UI controls (error, ilosc, lista, ustaw).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Magazyn.ustaw_Click</td><td>Executes Sub ustaw_Click. Routine touches tables (End, Stan_Magazynu), interacts with UI controls (Requery, ilosc, lista).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Menu.Form_Activate</td><td>Executes Sub Form_Activate. Routine interacts with UI controls (Requery, Tekst28).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Narzędzia.Form_Activate</td><td>Executes Sub Form_Activate. Routine interacts with UI controls (Requery, Tekst28, separator_label).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Narzędzia.displayValues</td><td>check the local number separator. Routine interacts with UI controls (euro, pln).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Narzędzia.Polecenie45_Click</td><td>Executes Sub Polecenie45_Click. Routine interacts with UI controls (pln).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Narzędzia.Polecenie46_Click</td><td>Executes Sub Polecenie46_Click. Routine interacts with UI controls (euro).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Obniżka Ceny.CenaProduktu</td><td>Executes Function CenaProduktu. Routine touches tables (Produkty), interacts with UI controls (Lista35).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Obniżka Ceny.resetInput</td><td>Executes Sub resetInput. Routine interacts with UI controls (obnizka, ost_cena, pierw_cena).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Obniżka Ceny.Lista35_AfterUpdate</td><td>Executes Sub Lista35_AfterUpdate. Routine interacts with UI controls (wybierz_produkt).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Obniżka Ceny.obnizka_AfterUpdate</td><td>Executes Sub obnizka_AfterUpdate. Routine interacts with UI controls (Lista35, obnizka, ost_cena).</td><td>VBA Subroutine/Function</td></tr><tr><td>Logic Rule</td><td>Form_Obniżka Ceny.zastosuj_Click</td><td>Executes Sub zastosuj_Click. Routine touches tables (Produkty), interacts with UI controls (Lista35, Requery, ost_cena).</td><td>VBA Subroutine/Function</td></tr><tr><td>Data Rule</td><td>Usuń nieużywane kategorie</td><td>Mutation query affecting underlying recordsets. Type: DELETE</td><td>SQL Query</td></tr><tr><td>Data Rule</td><td>Utwórz kategorię</td><td>Mutation query affecting underlying recordsets. Type: INSERT</td><td>SQL Query</td></tr><tr><td>Data Rule</td><td>Utwórz tabelę wieku klientów</td><td>Mutation query affecting underlying recordsets. Type: SELECT</td><td>SQL Query</td></tr><tr><td>Data Rule</td><td>Zmień dostępność produktów</td><td>Mutation query affecting underlying recordsets. Type: UPDATE</td><td>SQL Query</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 14 &bull; Business Rules</span>
+  </div>
+</div>
+</section>
+
+
+
+
+
+<section class="page" id="sec_16">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">16. Detailed Report Requirements</span>
+    <span class="report-page-num">Section Page 16</span>
+  </div>
+  <div class="section-number">SECTION 16</div>
+  <h1 class="section-title">Detailed Report Requirements</h1>
+  <p>Detailed specifications for structured document reports and analytical outputs.</p>
+<div class="table-wrapper"><table class="table-report-req"><thead><tr><th>Report Name</th><th>Record Source</th><th>Grouping & Aggregation Behavior</th></tr></thead><tbody><tr><td><code>Diagram relacji</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>Ilosc klientów wg płci</code></td><td><code>Ilosc klientów wg płci</code></td><td>Structured document report bound to &lt;code&gt;Ilosc klientów wg płci&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>Klienci wydający najwięcej</code></td><td><code>Klienci wydający najwięcej</code></td><td>Structured document report bound to &lt;code&gt;Klienci wydający najwięcej&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>Miasta z największą ilością zamówień</code></td><td><code>Miasta z największą ilością zamówień</code></td><td>Structured document report bound to &lt;code&gt;Miasta z największą ilością zamówień&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>Produkty generujące największe przychody</code></td><td><code>Produkty generujące największe przychody</code></td><td>Structured document report bound to &lt;code&gt;Produkty generujące największe przychody&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>Produkty z niskim stanem</code></td><td><code>Produkty z niskim stanem</code></td><td>Structured document report bound to &lt;code&gt;Produkty z niskim stanem&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>Wydatki wg wieku</code></td><td><code>Wydatki wg wieku</code></td><td>Structured document report bound to &lt;code&gt;Wydatki wg wieku&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>Zamówienia</code></td><td><code>Zamowienia klientow</code></td><td>Structured document report bound to &lt;code&gt;Zamowienia klientow&lt;/code&gt;, sequential record listing with calculations (=Sum([cena_jednostkowa]*[ilosc])).</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 16 &bull; Detailed Report Requirements</span>
+  </div>
+</div>
+</section>
+
+
+
+
+
+
+
+<section class="page" id="sec_17">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">17. Data Architecture and Specifications</span>
+    <span class="report-page-num">Section Page 17</span>
+  </div>
+  <div class="section-number">SECTION 17</div>
+  <h1 class="section-title">Data Architecture and Specifications</h1>
+  <div class="info-callout"><strong>Primary Key Verification Note:</strong> Analysis of the source JET engine metadata indicates that PK constraints are often not enforced at the file level. Fields labeled "Inferred PK" are identified by naming convention (e.g. <i>ID</i> suffix) or AutoNumber type but lack a unique index. <strong>Target Recommendation:</strong> Enforce strict primary keys on all PostgreSQL tables during migration.</div>
+<h2 class="sub-title">39.1 Comprehensive Data Dictionary</h2>
+<div class="table-wrapper"><table class="table-data-architecture"><thead><tr><th>Table</th><th>Field</th><th>Access Type</th><th>PostgreSQL Type</th><th>Key Status</th><th>FK Target</th><th>Size</th><th>Validation</th></tr></thead><tbody><tr><td><code>Adresy</code></td><td><code>id_adresu</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>przykladowe_adresy.id_adresu</td><td>4</td><td>-</td></tr>
+<tr><td><code>Adresy</code></td><td><code>id_klienta</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>Klienci.id_klienta</td><td>4</td><td>-</td></tr>
+<tr><td><code>Adresy</code></td><td><code>kraj</code></td><td>Short Text</td><td><code>VARCHAR(32)</code></td><td><span class="badge ">-</span></td><td>-</td><td>32</td><td>-</td></tr>
+<tr><td><code>Adresy</code></td><td><code>miasto</code></td><td>Short Text</td><td><code>VARCHAR(64)</code></td><td><span class="badge ">-</span></td><td>-</td><td>64</td><td>-</td></tr>
+<tr><td><code>Adresy</code></td><td><code>kod_pocztowy</code></td><td>Short Text</td><td><code>VARCHAR(10)</code></td><td><span class="badge ">-</span></td><td>-</td><td>10</td><td>-</td></tr>
+<tr><td><code>Adresy</code></td><td><code>ulica</code></td><td>Short Text</td><td><code>VARCHAR(64)</code></td><td><span class="badge ">-</span></td><td>-</td><td>64</td><td>-</td></tr>
+<tr><td><code>Adresy</code></td><td><code>nr_domu</code></td><td>Short Text</td><td><code>VARCHAR(16)</code></td><td><span class="badge ">-</span></td><td>-</td><td>16</td><td>-</td></tr>
+<tr><td><code>Kategorie</code></td><td><code>id_kategorii</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>Kategorie</code></td><td><code>nazwa</code></td><td>Short Text</td><td><code>VARCHAR(128)</code></td><td><span class="badge ">-</span></td><td>-</td><td>128</td><td>-</td></tr>
+<tr><td><code>Klienci</code></td><td><code>id_klienta</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>Klienci</code></td><td><code>imie</code></td><td>Short Text</td><td><code>VARCHAR(48)</code></td><td><span class="badge ">-</span></td><td>-</td><td>48</td><td>-</td></tr>
+<tr><td><code>Klienci</code></td><td><code>nazwisko</code></td><td>Short Text</td><td><code>VARCHAR(48)</code></td><td><span class="badge ">-</span></td><td>-</td><td>48</td><td>-</td></tr>
+<tr><td><code>Klienci</code></td><td><code>data_urodzenia</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>Klienci</code></td><td><code>plec</code></td><td>Short Text</td><td><code>VARCHAR(1)</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>K lub M</td></tr>
+<tr><td><code>Klienci</code></td><td><code>pesel</code></td><td>Short Text</td><td><code>VARCHAR(11)</code></td><td><span class="badge ">-</span></td><td>-</td><td>11</td><td>-</td></tr>
+<tr><td><code>Koszyk</code></td><td><code>id_klienta</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>Klienci.id_klienta</td><td>4</td><td>-</td></tr>
+<tr><td><code>Koszyk</code></td><td><code>id_produktu</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>Stan_Magazynu.id_produktu</td><td>4</td><td>-</td></tr>
+<tr><td><code>Produkty</code></td><td><code>id_produktu</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>Stan_Magazynu.id_produktu</td><td>4</td><td>-</td></tr>
+<tr><td><code>Produkty</code></td><td><code>nazwa</code></td><td>Short Text</td><td><code>VARCHAR(128)</code></td><td><span class="badge ">-</span></td><td>-</td><td>128</td><td>-</td></tr>
+<tr><td><code>Produkty</code></td><td><code>opis</code></td><td>Long Text</td><td><code>TEXT</code></td><td><span class="badge ">-</span></td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td><code>Produkty</code></td><td><code>cena</code></td><td>Currency</td><td><code>NUMERIC(19,4)</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>Produkty</code></td><td><code>gwarancja</code></td><td>Integer (Short)</td><td><code>INTEGER</code></td><td><span class="badge ">-</span></td><td>-</td><td>2</td><td>-</td></tr>
+<tr><td><code>Produkty</code></td><td><code>dostepny</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>Produkty_Kategorie</code></td><td><code>id_produktu</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>Stan_Magazynu.id_produktu</td><td>4</td><td>-</td></tr>
+<tr><td><code>Produkty_Kategorie</code></td><td><code>id_kategorii</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>Kategorie.id_kategorii</td><td>4</td><td>-</td></tr>
+<tr><td><code>Produkty_zamowienia</code></td><td><code>id_zamowienia</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>Zamowienia.id_zamowienia</td><td>4</td><td>-</td></tr>
+<tr><td><code>Produkty_zamowienia</code></td><td><code>id_produktu</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>Stan_Magazynu.id_produktu</td><td>4</td><td>-</td></tr>
+<tr><td><code>Produkty_zamowienia</code></td><td><code>ilosc</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>Produkty_zamowienia</code></td><td><code>cena_jednostkowa</code></td><td>Currency</td><td><code>NUMERIC(19,4)</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>Stan_Magazynu</code></td><td><code>id_produktu</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>Produkty.id_produktu</td><td>4</td><td>-</td></tr>
+<tr><td><code>Stan_Magazynu</code></td><td><code>ilosc</code></td><td>Double</td><td><code>DOUBLE PRECISION</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>Zamowienia</code></td><td><code>id_zamowienia</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>Zamowienia</code></td><td><code>id_klienta</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>Klienci.id_klienta</td><td>4</td><td>-</td></tr>
+<tr><td><code>Zamowienia</code></td><td><code>data</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>Zamowienia</code></td><td><code>cena</code></td><td>Currency</td><td><code>NUMERIC(19,4)</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>Zamowienia</code></td><td><code>kod_promocyjny</code></td><td>Short Text</td><td><code>VARCHAR(16)</code></td><td><span class="badge ">-</span></td><td>-</td><td>16</td><td>-</td></tr>
+<tr><td><code>Zamowienia</code></td><td><code>notatki</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>imiona_damskie</code></td><td><code>id</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>imiona_damskie</code></td><td><code>imie</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>imiona_meskie</code></td><td><code>id</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>imiona_meskie</code></td><td><code>imie</code></td><td>Short Text</td><td><code>VARCHAR(11)</code></td><td><span class="badge ">-</span></td><td>-</td><td>11</td><td>-</td></tr>
+<tr><td><code>nazwiska_damskie</code></td><td><code>id</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>nazwiska_damskie</code></td><td><code>nazwisko</code></td><td>Short Text</td><td><code>VARCHAR(12)</code></td><td><span class="badge ">-</span></td><td>-</td><td>12</td><td>-</td></tr>
+<tr><td><code>nazwiska_meskie</code></td><td><code>id</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>nazwiska_meskie</code></td><td><code>nazwisko</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>przykladowe_adresy</code></td><td><code>id_adresu</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>Adresy.id_adresu</td><td>4</td><td>-</td></tr>
+<tr><td><code>przykladowe_adresy</code></td><td><code>id_klienta</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>Klienci.id_klienta</td><td>4</td><td>-</td></tr>
+<tr><td><code>przykladowe_adresy</code></td><td><code>kraj</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>przykladowe_adresy</code></td><td><code>miasto</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>przykladowe_adresy</code></td><td><code>kod_pocztowy</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>przykladowe_adresy</code></td><td><code>ulica</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>przykladowe_adresy</code></td><td><code>nr_domu</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+</tbody></table></div>
+<h2 class="sub-title">39.3 Representative Sample Data</h2>
+
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 17 &bull; Data Architecture and Specifications</span>
+  </div>
+</div>
+</section>
+
+
+
+
+
+
+
+<section class="page" id="sec_18">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">18. Requirements Traceability Matrix</span>
+    <span class="report-page-num">Section Page 18</span>
+  </div>
+  <div class="section-number">SECTION 18</div>
+  <h1 class="section-title">Requirements Traceability Matrix</h1>
+  <p>Complete Requirements Traceability Matrix mapping every source entity to its target application component.</p>
+<div class="table-wrapper"><table class="table-matrix"><colgroup><col style="width:15%;"><col style="width:25%;"><col style="width:25%;"><col style="width:20%;"><col style="width:15%;"></colgroup><thead><tr><th>Req ID</th><th>Functional Scope</th><th>Access Source Object</th><th>Target Component</th><th>Verification</th></tr></thead><tbody><tr><td>REQ-001</td><td>Data Entity Persistence</td><td><code>Adresy</code></td><td><code>AdresyEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-002</td><td>Data Entity Persistence</td><td><code>Kategorie</code></td><td><code>KategorieEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-003</td><td>Data Entity Persistence</td><td><code>Klienci</code></td><td><code>KlienciEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-004</td><td>Data Entity Persistence</td><td><code>Koszyk</code></td><td><code>KoszykEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-005</td><td>Data Entity Persistence</td><td><code>Produkty</code></td><td><code>ProduktyEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-006</td><td>Data Entity Persistence</td><td><code>Produkty_Kategorie</code></td><td><code>ProduktyKategorieEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-007</td><td>Data Entity Persistence</td><td><code>Produkty_zamowienia</code></td><td><code>ProduktyzamowieniaEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-008</td><td>Data Entity Persistence</td><td><code>Stan_Magazynu</code></td><td><code>StanMagazynuEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-009</td><td>Data Entity Persistence</td><td><code>Zamowienia</code></td><td><code>ZamowieniaEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-010</td><td>Data Entity Persistence</td><td><code>imiona_damskie</code></td><td><code>imionadamskieEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-011</td><td>Data Entity Persistence</td><td><code>imiona_meskie</code></td><td><code>imionameskieEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-012</td><td>Data Entity Persistence</td><td><code>nazwiska_damskie</code></td><td><code>nazwiskadamskieEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-013</td><td>Data Entity Persistence</td><td><code>nazwiska_meskie</code></td><td><code>nazwiskameskieEntity.java</code></td><td>Schema Comparison</td></tr>
+<tr><td>REQ-014</td><td>Data Entity Persistence</td><td><code>przykladowe_adresy</code></td><td><code>przykladoweadresyEntity.java</code></td><td>Schema Comparison</td></tr>
+</tbody></table></div>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 18 &bull; Requirements Traceability Matrix</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_19">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">19. Acceptance Criteria</span>
+    <span class="report-page-num">Section Page 19</span>
+  </div>
+  <div class="section-number">SECTION 19</div>
+  <h1 class="section-title">Acceptance Criteria</h1>
+  <p>The following criteria must be met for the migrated system to be accepted:</p><ul><li><strong>Data Fidelity:</strong> All 14 tables must be migrated with 100% record count match.</li><li><strong>Logic Fidelity:</strong> All 9 VBA modules must have corresponding Java service logic.</li><li><strong>UI Fidelity:</strong> All 13 forms must be accessible in the React frontend.</li><li><strong>Performance:</strong> Data retrieval queries must execute within 200ms in the target environment.</li></ul>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 19 &bull; Acceptance Criteria</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_20">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Online_Shop</span>
+    <span class="report-name">20. Appendices</span>
+    <span class="report-page-num">Section Page 20</span>
+  </div>
+  <div class="section-number">SECTION 20</div>
+  <h1 class="section-title">Appendices</h1>
+  <h2 class="sub-title">Appendix A — Database Object Inventory</h2>
+<p>Complete summary of all 64 database objects discovered in <code>Online Shop.accdb</code>.</p>
+<div class="table-wrapper">
+  <table>
+    <thead><tr>      <th>Object Category</th><th>Count</th><th>Classification</th><th>Storage Engine</th><th>Scope & Status</th>    </tr></thead>
+    <tbody><tr><td>Business Tables</td><td>14</td><td>Relational Entities</td><td>Schema Data Storage</td><td>Active / In Scope</td></tr><tr><td>System Tables</td><td>1</td><td>Access Configuration</td><td>UI Metadata / Ribbons</td><td>Excluded from Data Migration</td></tr><tr><td>SQL Queries</td><td>19</td><td>Data Views & Filters</td><td>Query Engine</td><td>Active / Translated to Repositories</td></tr><tr><td>User Forms</td><td>13</td><td>Interactive Screens</td><td>Desktop UI / Workstation UI</td><td>Active / Translated to Web Views</td></tr><tr><td>Output Reports</td><td>8</td><td>Printable Documents</td><td>Access Report Runtime</td><td>Active / Translated to Web Reports</td></tr><tr><td>Macros</td><td>0</td><td>Event Procedures</td><td>Macro Actions</td><td>Active / Translated to Workflows</td></tr><tr><td>VBA Code Modules</td><td>9</td><td>Business Logic (2,215 LOC)</td><td>VBA Engine</td><td>Active / Translated to Java Services</td></tr></tbody>
+  </table>
+</div>
+<h2 class="sub-title">Appendix B — Table Inventory</h2>
+<p>Inventory of all 14 business data tables extracted from source database.</p>
+<div class="table-wrapper">
+  <table>
+    <thead><tr>      <th>Table Name</th><th>Columns</th><th>Primary Key Status</th><th>Classification</th><th>Business Description</th>    </tr></thead>
+    <tbody><tr><td><code>Adresy</code></td><td>7 Columns</td><td><code>id_adresu</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for Adresy entity.</td></tr>
+<tr><td><code>Kategorie</code></td><td>2 Columns</td><td><code>id_kategorii</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for Kategorie entity.</td></tr>
+<tr><td><code>Klienci</code></td><td>6 Columns</td><td><code>id_klienta</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for Klienci entity.</td></tr>
+<tr><td><code>Koszyk</code></td><td>2 Columns</td><td><code>None</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for Koszyk entity.</td></tr>
+<tr><td><code>Produkty</code></td><td>6 Columns</td><td><code>id_produktu</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for Produkty entity.</td></tr>
+<tr><td><code>Produkty_Kategorie</code></td><td>2 Columns</td><td><code>None</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for Produkty_Kategorie entity.</td></tr>
+<tr><td><code>Produkty_zamowienia</code></td><td>4 Columns</td><td><code>None</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for Produkty_zamowienia entity.</td></tr>
+<tr><td><code>Stan_Magazynu</code></td><td>2 Columns</td><td><code>id_produktu</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for Stan_Magazynu entity.</td></tr>
+<tr><td><code>Zamowienia</code></td><td>6 Columns</td><td><code>id_zamowienia</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for Zamowienia entity.</td></tr>
+<tr><td><code>imiona_damskie</code></td><td>2 Columns</td><td><code>id</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for imiona_damskie entity.</td></tr>
+<tr><td><code>imiona_meskie</code></td><td>2 Columns</td><td><code>id</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for imiona_meskie entity.</td></tr>
+<tr><td><code>nazwiska_damskie</code></td><td>2 Columns</td><td><code>id</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for nazwiska_damskie entity.</td></tr>
+<tr><td><code>nazwiska_meskie</code></td><td>2 Columns</td><td><code>id</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for nazwiska_meskie entity.</td></tr>
+<tr><td><code>przykladowe_adresy</code></td><td>7 Columns</td><td><code>id_adresu</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for przykladowe_adresy entity.</td></tr>
+</tbody>
+  </table>
+</div>
+  <div class="report-footer">
+    <span>Online_Shop</span>
+    <span>Section 20 &bull; Appendices</span>
+  </div>
+</div>
+</section>
+
+
+</body>
+</html>

@@ -278,7 +278,7 @@ const XIcon = () => (
  */
 export default function Step1SelectApplication() {
     const { state, actions } = useWizard();
-    const { sourceMode, selectedFile, fileMetadata, localSource } = state;
+    const { sourceMode, selectedFile, fileMetadata, localSource, migrationScope = { frontend: true, backend: true, database: true } } = state;
     const fileInputRef = useRef(null);
     const [isDragging, setIsDragging] = useState(false);
     const [fileError, setFileError] = useState(null);
@@ -421,6 +421,42 @@ export default function Step1SelectApplication() {
                     title={capability && !capability.available ? capability.reason : undefined}>
                     <DesktopBtnIcon /> Direct from local MS Access
                 </button>
+            </div>
+
+            {/* ── Migration Scope Checkboxes ── */}
+            <div style={{ background:'#F8FAFC', border:'1.5px solid #C7D2FE', borderRadius:14, padding:'1rem 1.25rem', marginBottom:'1.25rem' }}>
+                <div style={{ fontSize:'0.85rem', fontWeight:700, color:'#15133A', marginBottom:'0.5rem' }}>
+                    Migration Scope (Select components to convert & analyze):
+                </div>
+                <div style={{ display:'flex', gap:'1.5rem', flexWrap:'wrap' }}>
+                    <label style={{ display:'flex', alignItems:'center', gap:'0.5rem', cursor:'pointer', fontWeight:600, fontSize:'0.85rem', color:'#15133A' }}>
+                        <input
+                            type="checkbox"
+                            checked={migrationScope.frontend}
+                            onChange={e => actions.setMigrationScope({ frontend: e.target.checked })}
+                            style={{ width:16, height:16, accentColor:'#4F46E5', cursor:'pointer' }}
+                        />
+                        Frontend
+                    </label>
+                    <label style={{ display:'flex', alignItems:'center', gap:'0.5rem', cursor:'pointer', fontWeight:600, fontSize:'0.85rem', color:'#15133A' }}>
+                        <input
+                            type="checkbox"
+                            checked={migrationScope.backend}
+                            onChange={e => actions.setMigrationScope({ backend: e.target.checked })}
+                            style={{ width:16, height:16, accentColor:'#4F46E5', cursor:'pointer' }}
+                        />
+                        Backend
+                    </label>
+                    <label style={{ display:'flex', alignItems:'center', gap:'0.5rem', cursor:'pointer', fontWeight:600, fontSize:'0.85rem', color:'#15133A' }}>
+                        <input
+                            type="checkbox"
+                            checked={migrationScope.database}
+                            onChange={e => actions.setMigrationScope({ database: e.target.checked })}
+                            style={{ width:16, height:16, accentColor:'#4F46E5', cursor:'pointer' }}
+                        />
+                        Database
+                    </label>
+                </div>
             </div>
 
             {/* ══════════ UPLOAD MODE ══════════ */}

@@ -63,6 +63,13 @@ const initialState = {
     analysisStartTime: savedTiming?.analysisStartedAt || null,
     discoveryTab: 'Overview',
 
+    // Migration scope selection (frontend, backend, database)
+    migrationScope: {
+        frontend: true,
+        backend: true,
+        database: true,
+    },
+
     // Step 3: Configuration
     config: {
         project_name: 'ConvertedApplication',
@@ -77,6 +84,11 @@ const initialState = {
         migration_strategy: 'flyway',
         ui_style: 'classic',
         ui_reasoning: 'automatic',
+        migration_scope: {
+            frontend: true,
+            backend: true,
+            database: true,
+        },
     },
     availableVersions: null,
 
@@ -152,6 +164,7 @@ const ActionTypes = {
     // Step 3: Configuration
     UPDATE_CONFIG: 'UPDATE_CONFIG',
     SET_VERSIONS: 'SET_VERSIONS',
+    SET_MIGRATION_SCOPE: 'SET_MIGRATION_SCOPE',
 
     // Step 4: Review
     SET_REVIEW_DATA: 'SET_REVIEW_DATA',
@@ -313,6 +326,18 @@ function wizardReducer(state, action) {
 
         case ActionTypes.SET_DISCOVERY_TAB:
             return { ...state, discoveryTab: action.payload };
+
+        case ActionTypes.SET_MIGRATION_SCOPE: {
+            const newScope = { ...state.migrationScope, ...action.payload };
+            return {
+                ...state,
+                migrationScope: newScope,
+                config: {
+                    ...state.config,
+                    migration_scope: newScope,
+                }
+            };
+        }
 
         case ActionTypes.START_ANALYSIS_TIMER: {
             const startedAt = action.payload || Date.now();
@@ -504,8 +529,67 @@ function wizardReducer(state, action) {
         case ActionTypes.CLEAR_ERROR:
             return { ...state, error: null };
 
-        case ActionTypes.RESET_WIZARD:
-            return initialState;
+        case ActionTypes.RESET_WIZARD: {
+            try {
+                if (typeof window !== 'undefined' && window.sessionStorage) {
+                    window.sessionStorage.removeItem(TIMING_STORAGE_KEY);
+                }
+            } catch (e) {}
+            return {
+                ...initialState,
+                currentStep: 1,
+                sourceMode: 'upload',
+                selectedFile: null,
+                fileMetadata: null,
+                localSource: null,
+                analysisJobId: null,
+                analysisProgress: {
+                    tables: { status: 'pending', count: 0 },
+                    queries: { status: 'pending', count: 0 },
+                    forms: { status: 'pending', count: 0 },
+                    reports: { status: 'pending', count: 0 },
+                    vba: { status: 'pending', count: 0 },
+                    macros: { status: 'pending', count: 0 },
+                    dependencies: { status: 'pending', count: 0 },
+                },
+                analysisComplete: false,
+                analysisResult: null,
+                analysisStartedAt: null,
+                analysisCompletedAt: null,
+                analysisDuration: null,
+                analysisStatus: 'IDLE',
+                analysisStartTime: null,
+                discoveryTab: 'Overview',
+                reviewData: {
+                    tables: [],
+                    queries: [],
+                    forms: [],
+                    reports: [],
+                    modules: [],
+                    macros: [],
+                    externalDependencies: [],
+                },
+                selectedObjects: new Set(),
+                generationJobId: null,
+                generationProgress: {
+                    currentStep: 'initializing',
+                    completedSteps: [],
+                    failedSteps: [],
+                    percentage: 0,
+                    details: [],
+                },
+                generationComplete: false,
+                generationResult: null,
+                summaryData: {
+                    coverage: {},
+                    buildStatus: 'pending',
+                    testStatus: 'pending',
+                    generatedPath: null,
+                },
+                error: null,
+                history: [],
+            };
+        }
 
         default:
             return state;
@@ -551,6 +635,7 @@ export function WizardProvider({ children }) {
         failAnalysisTimer: (error) => dispatch({ type: ActionTypes.FAIL_ANALYSIS_TIMER, payload: error }),
         resetAnalysisTimer: () => dispatch({ type: ActionTypes.RESET_ANALYSIS_TIMER }),
         setDiscoveryTab: (tab) => dispatch({ type: ActionTypes.SET_DISCOVERY_TAB, payload: tab }),
+        setMigrationScope: (scope) => dispatch({ type: ActionTypes.SET_MIGRATION_SCOPE, payload: scope }),
 
         updateConfig: (config) => dispatch({ type: ActionTypes.UPDATE_CONFIG, payload: config }),
         setVersions: (versions) => dispatch({ type: ActionTypes.SET_VERSIONS, payload: versions }),

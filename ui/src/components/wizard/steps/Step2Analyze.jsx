@@ -214,7 +214,18 @@ export default function Step2Analyze() {
             });
         }
 
-        if (normalizedJobState === 'supportability_analyzed' || normalizedJobState === 'completed') {
+        const isFinishedAnalyzing = [
+            'supportability_analyzed',
+            'generating_database',
+            'generating_backend',
+            'generating_frontend',
+            'generating_reports',
+            'validating_build',
+            'self_healing_repair',
+            'completed'
+        ].includes(normalizedJobState) || (message.percentage && message.percentage >= 48);
+
+        if (isFinishedAnalyzing) {
             finalizeAnalysisCompletion(message.id || state.analysisJobId);
         } else if (statistics && Object.keys(statistics).length > 0 && !state.analysisComplete) {
             // intermediate progress
@@ -258,7 +269,18 @@ export default function Step2Analyze() {
                             if (updatedJob) {
                                 processJobUpdate(updatedJob);
                                 const normalizedJobState = String(updatedJob.state || '').toLowerCase();
-                                if (normalizedJobState === 'completed' || normalizedJobState === 'supportability_analyzed') {
+                                const isFinishedAnalyzing = [
+                                    'supportability_analyzed',
+                                    'generating_database',
+                                    'generating_backend',
+                                    'generating_frontend',
+                                    'generating_reports',
+                                    'validating_build',
+                                    'self_healing_repair',
+                                    'completed'
+                                ].includes(normalizedJobState) || (updatedJob.percentage && updatedJob.percentage >= 48);
+
+                                if (isFinishedAnalyzing) {
                                     clearInterval(pollingInterval);
                                     finalizeAnalysisCompletion(job.id);
                                 } else if (normalizedJobState === 'failed') {
@@ -354,32 +376,34 @@ export default function Step2Analyze() {
         return [];
     };
 
+    const migrationScope = state.migrationScope || { frontend: true, backend: true, database: true };
+
     const effectiveProgress = {
         tables: {
-            count: getCount('tables'),
-            items: getItems('tables')
+            count: migrationScope.database ? getCount('tables') : 0,
+            items: migrationScope.database ? getItems('tables') : []
         },
         queries: {
-            count: getCount('queries'),
-            items: getItems('queries')
+            count: migrationScope.database ? getCount('queries') : 0,
+            items: migrationScope.database ? getItems('queries') : []
         },
         forms: {
-            count: getCount('forms'),
-            items: getItems('forms')
+            count: migrationScope.frontend ? getCount('forms') : 0,
+            items: migrationScope.frontend ? getItems('forms') : []
         },
         reports: {
-            count: getCount('reports'),
-            items: getItems('reports')
+            count: migrationScope.frontend ? getCount('reports') : 0,
+            items: migrationScope.frontend ? getItems('reports') : []
         },
         macros: {
-            count: getCount('macros'),
-            items: getItems('macros')
+            count: migrationScope.backend ? getCount('macros') : 0,
+            items: migrationScope.backend ? getItems('macros') : []
         },
         vba: {
-            count: getCount('vba'),
-            items: getItems('vba')
+            count: migrationScope.backend ? getCount('vba') : 0,
+            items: migrationScope.backend ? getItems('vba') : []
         },
-        relationships: analysisResult?.relationships || []
+        relationships: migrationScope.database ? (analysisResult?.relationships || []) : []
     };
 
     const totalObjectsCount = effectiveProgress.tables.count + effectiveProgress.queries.count + effectiveProgress.forms.count + effectiveProgress.reports.count + effectiveProgress.macros.count + effectiveProgress.vba.count;
@@ -535,12 +559,24 @@ export default function Step2Analyze() {
 
                         {/* Stat Cards Grid - 100% Dynamic */}
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: isAutoFit ? '0.625rem' : '0.875rem', width: '100%' }}>
-                            <StatCard title="Tables" value={effectiveProgress.tables.count} subtitle="Total Tables" icon={Database} iconColor="#6366f1" items={effectiveProgress.tables.items} onSelectTab={setActiveTab} />
-                            <StatCard title="Queries" value={effectiveProgress.queries.count} subtitle="Total Queries" icon={Database} iconColor="#10b981" items={effectiveProgress.queries.items} onSelectTab={setActiveTab} />
-                            <StatCard title="Forms" value={effectiveProgress.forms.count} subtitle="Total Forms" icon={Layout} iconColor="#f59e0b" items={effectiveProgress.forms.items} onSelectTab={setActiveTab} />
-                            <StatCard title="Reports" value={effectiveProgress.reports.count} subtitle="Total Reports" icon={FileText} iconColor="#3b82f6" items={effectiveProgress.reports.items} onSelectTab={setActiveTab} />
-                            <StatCard title="Macros" value={effectiveProgress.macros.count} subtitle="Total Macros" icon={PlaySquare} iconColor="#ec4899" items={effectiveProgress.macros.items} onSelectTab={setActiveTab} />
-                            <StatCard title="Modules" value={effectiveProgress.vba.count} subtitle="Total VBA Modules" icon={Code} iconColor="#6366f1" items={effectiveProgress.vba.items} onSelectTab={setActiveTab} />
+                            {migrationScope.database && (
+                                <>
+                                    <StatCard title="Tables" value={effectiveProgress.tables.count} subtitle="Total Tables" icon={Database} iconColor="#6366f1" items={effectiveProgress.tables.items} onSelectTab={setActiveTab} />
+                                    <StatCard title="Queries" value={effectiveProgress.queries.count} subtitle="Total Queries" icon={Database} iconColor="#10b981" items={effectiveProgress.queries.items} onSelectTab={setActiveTab} />
+                                </>
+                            )}
+                            {migrationScope.frontend && (
+                                <>
+                                    <StatCard title="Forms" value={effectiveProgress.forms.count} subtitle="Total Forms" icon={Layout} iconColor="#f59e0b" items={effectiveProgress.forms.items} onSelectTab={setActiveTab} />
+                                    <StatCard title="Reports" value={effectiveProgress.reports.count} subtitle="Total Reports" icon={FileText} iconColor="#3b82f6" items={effectiveProgress.reports.items} onSelectTab={setActiveTab} />
+                                </>
+                            )}
+                            {migrationScope.backend && (
+                                <>
+                                    <StatCard title="Macros" value={effectiveProgress.macros.count} subtitle="Total Macros" icon={PlaySquare} iconColor="#ec4899" items={effectiveProgress.macros.items} onSelectTab={setActiveTab} />
+                                    <StatCard title="Modules" value={effectiveProgress.vba.count} subtitle="Total VBA Modules" icon={Code} iconColor="#6366f1" items={effectiveProgress.vba.items} onSelectTab={setActiveTab} />
+                                </>
+                            )}
                         </div>
 
                         {/* Middle Cards Grid */}

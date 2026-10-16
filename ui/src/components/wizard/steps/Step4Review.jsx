@@ -9,7 +9,7 @@ import { FolderTree, Network } from 'lucide-react';
  * Step 4: Map & Review
  * Redesigned for maximum effectiveness and executive view.
  */
-const REVIEW_TABS = [
+const DEFAULT_REVIEW_TABS = [
     { key: 'tables', label: 'Tables', icon: '🗃️' },
     { key: 'queries', label: 'Queries', icon: '🔍' },
     { key: 'forms', label: 'Forms', icon: '📋' },
@@ -325,16 +325,48 @@ function DescriptionPopover({ object, summary, category }) {
 
 export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
     const { state, actions } = useWizard();
-    const { reviewData, reviewTab, selectedObjects, analysisJobId } = state;
+    const { reviewData, reviewTab, selectedObjects, analysisJobId, migrationScope = { frontend: true, backend: true, database: true } } = state;
+
+    const REVIEW_TABS = useMemo(() => {
+        const tabs = [];
+        if (migrationScope.database) {
+            tabs.push({ key: 'tables', label: 'Tables', icon: '🗃️' });
+            tabs.push({ key: 'queries', label: 'Queries', icon: '🔍' });
+        }
+        if (migrationScope.frontend) {
+            tabs.push({ key: 'forms', label: 'Forms', icon: '📋' });
+            tabs.push({ key: 'reports', label: 'Reports', icon: '📊' });
+        }
+        if (migrationScope.backend) {
+            tabs.push({ key: 'modules', label: 'Modules', icon: '💻' });
+            tabs.push({ key: 'macros', label: 'Macros', icon: '⚡' });
+        }
+        tabs.push({ key: 'externalDependencies', label: 'External Dependencies', icon: '🔗' });
+        return tabs;
+    }, [migrationScope]);
+
+    const filteredReviewData = useMemo(() => {
+        return {
+            tables: migrationScope.database ? (reviewData.tables || []) : [],
+            queries: migrationScope.database ? (reviewData.queries || []) : [],
+            forms: migrationScope.frontend ? (reviewData.forms || []) : [],
+            reports: migrationScope.frontend ? (reviewData.reports || []) : [],
+            modules: migrationScope.backend ? (reviewData.modules || []) : [],
+            macros: migrationScope.backend ? (reviewData.macros || []) : [],
+            externalDependencies: reviewData.externalDependencies || [],
+        };
+    }, [reviewData, migrationScope]);
     
     const [loading, setLoading] = useState(false);
     const [filterStatus, setFilterStatus] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
     const [batchActionTab, setBatchActionTab] = useState(false);
+    const loadedJobIdRef = React.useRef(null);
 
     // Initial load logic...
     useEffect(() => {
-        if (analysisJobId && (!reviewData.tables || reviewData.tables.length === 0)) {
+        if (analysisJobId && loadedJobIdRef.current !== analysisJobId) {
+            loadedJobIdRef.current = analysisJobId;
             loadReviewData();
         }
     }, [analysisJobId]);
@@ -488,8 +520,8 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
 
     const currentObjects = useMemo(() => {
         const objects = reviewTab === 'all'
-            ? Object.values(reviewData).flat()
-            : (reviewData[reviewTab] || []);
+            ? Object.values(filteredReviewData).flat()
+            : (filteredReviewData[reviewTab] || []);
 
         return objects.filter(obj => {
             const matchesSearch = !searchQuery ||
@@ -500,14 +532,14 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
 
             return matchesSearch && matchesStatus;
         });
-    }, [reviewData, reviewTab, filterStatus, searchQuery, selectedObjects]);
+    }, [filteredReviewData, reviewTab, filterStatus, searchQuery, selectedObjects]);
 
     // Summary Card Counts: filtered by current Object Type (reviewTab)
     const objectsForSummary = useMemo(() => {
         return reviewTab === 'all'
-            ? Object.values(reviewData).flat()
-            : (reviewData[reviewTab] || []);
-    }, [reviewData, reviewTab]);
+            ? Object.values(filteredReviewData).flat()
+            : (filteredReviewData[reviewTab] || []);
+    }, [filteredReviewData, reviewTab]);
 
     const totalObjectsCount = objectsForSummary.length;
     const unsupportedCount = objectsForSummary.filter(isUnsupported).length;
@@ -516,7 +548,7 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
 
     // Tab Counts: filtered by current Status (filterStatus)
     const getTabCount = (tabKey) => {
-        const objects = reviewData[tabKey] || [];
+        const objects = filteredReviewData[tabKey] || [];
         return objects.filter(obj => matchesStatusFilter(obj, filterStatus)).length;
     };
 
@@ -524,7 +556,7 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
     const categoryCounts = useMemo(() => {
         const counts = {};
         REVIEW_TABS.forEach(tab => {
-            const objects = reviewData[tab.key] || [];
+            const objects = filteredReviewData[tab.key] || [];
             counts[tab.key] = {
                 category: tab.key,
                 total: objects.length,
@@ -534,18 +566,18 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
             };
         });
         return counts;
-    }, [reviewData]);
+    }, [filteredReviewData, REVIEW_TABS]);
 
     // Calculate aggregate totals for all categories
     const globalCounts = useMemo(() => {
-        const allObjects = Object.values(reviewData).flat();
+        const allObjects = Object.values(filteredReviewData).flat();
         return {
             total: allObjects.length,
             fullySupported: allObjects.filter(isSupported).length,
             needsReview: allObjects.filter(isReview).length,
             manualSkipped: allObjects.filter(isUnsupported).length,
         };
-    }, [reviewData]);
+    }, [filteredReviewData]);
 
     // Tier 1 Summary Data: reflects current category if one is selected, else global
     const summaryData = useMemo(() => {
@@ -571,7 +603,7 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
     };
 
     const handleGlobalSelectAll = () => {
-        const allObjectsFlat = Object.values(reviewData).flat();
+        const allObjectsFlat = Object.values(filteredReviewData).flat();
         const allSelectable = allObjectsFlat.filter(o => o.status !== 'UNSUPPORTED' && o.status !== 'FAILED_EXTRACTION');
         actions.selectAllObjects(allSelectable);
     };

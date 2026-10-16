@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback, useRef, useState } from 'react';
+import React, { useEffect, useCallback, useRef, useState, useMemo } from 'react';
 import ReactDOM from 'react-dom';
 import { useWizard } from '../../../context/WizardContext';
 import { createJob, createLocalJob, connectProgressWebSocket, downloadResult, getJob, listJobFiles, getFileContent, getJobDbSchema } from '../../../services/api';
@@ -243,9 +243,9 @@ function SolutionSummary({ files, result, analysisProgress, onViewSchema }) {
         if (!Array.isArray(nodes)) return 0;
         let count = 0;
         nodes.forEach(node => {
-            if (node.type === 'file') {
+            if (node?.type === 'file') {
                 count++;
-            } else if (node.children) {
+            } else if (node?.children) {
                 count += countFiles(node.children);
             }
         });
@@ -253,12 +253,12 @@ function SolutionSummary({ files, result, analysisProgress, onViewSchema }) {
     };
 
     const treeCounts = {
-        java: countFiles(files.backend),
-        react: countFiles(files.frontend),
-        sql: countFiles(files.database),
+        java: countFiles(files?.backend),
+        react: countFiles(files?.frontend),
+        sql: countFiles(files?.database),
     };
     const generated = result?.generated || {};
-    const estimated = getGeneratedCounts(analysisProgress);
+    const estimated = getGeneratedCounts(analysisProgress || {});
     const counts = {
         java: estimated.backend || treeCounts.java || (generated.backend_files ?? generated.backendFiles ?? 0),
         react: estimated.frontend || treeCounts.react || (generated.frontend_files ?? generated.frontendFiles ?? 0),
@@ -267,10 +267,23 @@ function SolutionSummary({ files, result, analysisProgress, onViewSchema }) {
     counts.total = counts.java + counts.react + counts.sql;
 
     // Compute coverage from reviewData if result doesn't supply it
-    const allReviewObjects = Object.values(reviewData || {}).flat();
+    const migrationScope = state?.migrationScope || { frontend: true, backend: true, database: true };
+    const filteredReviewData = useMemo(() => {
+        return {
+            tables: migrationScope.database ? (reviewData?.tables || []) : [],
+            queries: migrationScope.database ? (reviewData?.queries || []) : [],
+            forms: migrationScope.frontend ? (reviewData?.forms || []) : [],
+            reports: migrationScope.frontend ? (reviewData?.reports || []) : [],
+            modules: migrationScope.backend ? (reviewData?.modules || []) : [],
+            macros: migrationScope.backend ? (reviewData?.macros || []) : [],
+            externalDependencies: reviewData?.externalDependencies || [],
+        };
+    }, [reviewData, migrationScope]);
+
+    const allReviewObjects = Object.values(filteredReviewData || {}).flat();
     const reviewTotal = allReviewObjects.length;
     const reviewSupported = allReviewObjects.filter(
-        o => o.status === 'SUPPORTED' || o.status === 'SUPPORTED_WITH_REVIEW' || o.status === 'SUPPORTED_WITH_TRANSFORMATION'
+        o => o?.status === 'SUPPORTED' || o?.status === 'SUPPORTED_WITH_REVIEW' || o?.status === 'SUPPORTED_WITH_TRANSFORMATION'
     ).length;
     const computedCoverage = reviewTotal > 0 ? Math.round((reviewSupported / reviewTotal) * 100) : 0;
     const coverage = result?.coverage?.overall
@@ -340,9 +353,9 @@ function SolutionSummary({ files, result, analysisProgress, onViewSchema }) {
 
                     {/* Component rows */}
                     {[
-                        { icon: '☕', label: 'Java (Spring Boot)', value: `${counts.java} files`, color: '#f59e0b', bg: '#fef3c7' },
-                        { icon: '⚛️', label: 'React (Frontend)', value: `${counts.react} files`, color: '#3b82f6', bg: '#dbeafe' },
-                        { icon: '🗄️', label: 'Database (SQL)', value: `${counts.sql} objects`, color: '#8b5cf6', bg: '#ede9fe' },
+                        ...(migrationScope.backend ? [{ icon: '☕', label: 'Java (Spring Boot)', value: `${counts.java} files`, color: '#f59e0b', bg: '#fef3c7' }] : []),
+                        ...(migrationScope.frontend ? [{ icon: '⚛️', label: 'React (Frontend)', value: `${counts.react} files`, color: '#3b82f6', bg: '#dbeafe' }] : []),
+                        ...(migrationScope.database ? [{ icon: '🗄️', label: 'Database (SQL)', value: `${counts.sql} objects`, color: '#8b5cf6', bg: '#ede9fe' }] : [])
                     ].map(item => (
                         <div key={item.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem 1rem', background: '#fff', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -441,10 +454,16 @@ function SolutionSummary({ files, result, analysisProgress, onViewSchema }) {
  */
 function FileExplorer({ jobId, generationComplete }) {
     const { state } = useWizard();
-    const { generationResult, analysisProgress } = state;
+    const { generationResult, analysisProgress, migrationScope = { frontend: true, backend: true, database: true } } = state;
     const [files, setFiles] = useState({});
-        const [expanded, setExpanded] = useState({ frontend: true, backend: true, database: false });
+    const [expanded, setExpanded] = useState({ frontend: true, backend: true, database: false });
     const [selectedFile, setSelectedFile] = useState(null);
+
+    const categories = [
+        ...(migrationScope.frontend ? ['frontend'] : []),
+        ...(migrationScope.backend ? ['backend'] : []),
+        ...(migrationScope.database ? ['database'] : [])
+    ];
     const [fileContent, setFileContent] = useState(null);
     const [schemaData, setSchemaData] = useState(null);
     const [loadingFiles, setLoadingFiles] = useState(false);
@@ -531,9 +550,10 @@ function FileExplorer({ jobId, generationComplete }) {
     };
 
     const renderTree = (nodes, level = 0) => {
+        if (!Array.isArray(nodes)) return null;
         return nodes.map(node => (
-            <div key={node.path} style={{ marginLeft: `${level * 16 + 12}px` }}>
-                {node.type === 'directory' ? (
+            <div key={node?.path || node?.name} style={{ marginLeft: `${level * 16 + 12}px` }}>
+                {node?.type === 'directory' ? (
                     <div>
                         <div style={{
                             display: 'flex',
@@ -546,7 +566,7 @@ function FileExplorer({ jobId, generationComplete }) {
                             <span style={{ fontSize: '0.9rem' }}>📁</span>
                             <span style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>{node.name}</span>
                         </div>
-                        {renderTree(node.children, level + 1)}
+                        {node?.children ? renderTree(node.children, level + 1) : null}
                     </div>
                 ) : (
                     <div
@@ -558,17 +578,17 @@ function FileExplorer({ jobId, generationComplete }) {
                             display: 'flex',
                             alignItems: 'center',
                             gap: '0.5rem',
-                            background: selectedFile?.path === node.path ? '#eef2ff' : 'transparent',
-                            color: selectedFile?.path === node.path ? '#4338ca' : '#64748b',
+                            background: selectedFile?.path === node?.path ? '#eef2ff' : 'transparent',
+                            color: selectedFile?.path === node?.path ? '#4338ca' : '#64748b',
                             borderRadius: '6px',
-                            borderLeft: selectedFile?.path === node.path ? '3px solid #4338ca' : '3px solid transparent',
+                            borderLeft: selectedFile?.path === node?.path ? '3px solid #4338ca' : '3px solid transparent',
                             marginBottom: '2px',
                             transition: 'all 0.15s ease',
                             whiteSpace: 'nowrap'
                         }}
                     >
                         <span style={{ opacity: 0.8, fontSize: '0.9rem' }}>📄</span>
-                        {node.name}
+                        {node?.name}
                     </div>
                 )}
             </div>
@@ -578,16 +598,16 @@ function FileExplorer({ jobId, generationComplete }) {
     return (
         <div style={{
             display: 'grid',
-                    gridTemplateColumns: 'minmax(280px, 320px) minmax(0, 1fr)',
+            gridTemplateColumns: 'minmax(280px, 320px) minmax(0, 1fr)',
             gap: '0',
-            marginTop: '1.5rem',
-            height: 'calc(100vh - 240px)',
-            minHeight: '480px',
-            border: '1px solid var(--color-border)',
-            borderRadius: '16px',
+            marginTop: '0',
+            height: '100%',
+            minHeight: '400px',
+            border: 'none',
+            borderRadius: '8px',
             overflow: 'hidden',
             background: '#fff',
-            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.05)',
+            boxShadow: 'none',
         }}>
             {/* Sidebar */}
             <div style={{
@@ -603,6 +623,7 @@ function FileExplorer({ jobId, generationComplete }) {
                         Solution Explorer
                     </h3>
                     <button
+                        type="button"
                         onClick={loadFiles}
                         style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '6px', cursor: 'pointer', padding: '4px 8px', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}
                         title="Refresh"
@@ -612,7 +633,8 @@ function FileExplorer({ jobId, generationComplete }) {
                 {/* Sidebar ER Diagram Button */}
                 <button
                     type="button"
-                    onClick={() => {
+                    onClick={(e) => {
+                        e.preventDefault();
                         if (viewMode === 'schema') {
                             setViewMode('welcome');
                         } else {
@@ -679,7 +701,7 @@ function FileExplorer({ jobId, generationComplete }) {
                     </div>
                 ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                        {['frontend', 'backend', 'database'].map(cat => (
+                        {categories.map(cat => (
                             <div key={cat} style={{ marginBottom: '0.25rem' }}>
                                 <div
                                     onClick={() => toggleExpand(cat)}
@@ -753,6 +775,7 @@ function FileExplorer({ jobId, generationComplete }) {
                                     {(selectedFile.size / 1024).toFixed(1)} KB
                                 </span>
                                 <button
+                                    type="button"
                                     onClick={() => setViewMode('welcome')}
                                     style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '1rem' }}
                                 >✕</button>
@@ -785,6 +808,7 @@ function FileExplorer({ jobId, generationComplete }) {
                 {viewMode === 'schema' && (
                     <div style={{ height: '100%', position: 'relative' }}>
                         <button
+                            type="button"
                             onClick={() => setViewMode('welcome')}
                             style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', zIndex: 100, background: '#fff', border: '1px solid #e2e8f0', borderRadius: '50%', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}
                         >✕</button>
@@ -1034,17 +1058,6 @@ export default function Step5Generate() {
                         </div>
                         
                         <div style={{ flex: 1, minHeight: 0, border: '1px solid #e2e8f0', borderRadius: '8px', overflow: 'hidden', position: 'relative' }}>
-                            {!generationComplete && (
-                                <div style={{ position: 'absolute', inset: 0, background: 'rgba(255,255,255,0.8)', zIndex: 10, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: '#fff', padding: '1rem 1.5rem', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0,0,0,0.05)' }}>
-                                        <div className="spinner" style={{ width: '20px', height: '20px', borderWidth: '2px' }} />
-                                        <span style={{ fontWeight: 600, color: '#334155' }}>
-                                            {isGenerating ? 'Generating project...' : 'Starting generation...'}
-                                        </span>
-                                    </div>
-                                </div>
-                            )}
-                            
                             {(generationJobId || analysisJobId) ? (
                                 <FileExplorer
                                     jobId={generationJobId || analysisJobId}
@@ -1060,6 +1073,7 @@ export default function Step5Generate() {
                         {generationComplete && generationResult && (
                             <div style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
                                 <button
+                                    type="button"
                                     className="btn btn-primary"
                                     onClick={() => downloadResult(generationJobId, config.project_name)}
                                 >

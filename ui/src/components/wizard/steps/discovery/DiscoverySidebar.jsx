@@ -16,13 +16,16 @@ const MsAccessLogo = ({ size = 48 }) => (
 );
 
 import React, { useState } from 'react';
-import { 
+import { useWizard } from '../../../../context/WizardContext';
+import {
     LayoutDashboard, Table, Database, Layout, FileText, 
     PlaySquare, Code, Share2, Search, Link2, Download,
     RefreshCw, Share, PanelLeftClose, PanelLeftOpen, CheckCircle2
 } from 'lucide-react';
 
 const DiscoverySidebar = ({ activeTab = 'Overview', onSelectTab, isCollapsed, onToggleCollapse, onRefresh, progress, dbName, fileSize }) => {
+    const { state } = useWizard();
+    const migrationScope = state.migrationScope || { frontend: true, backend: true, database: true };
     const [hoveredIdx, setHoveredIdx] = useState(null);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [toastMessage, setToastMessage] = useState(null);
@@ -34,15 +37,20 @@ const DiscoverySidebar = ({ activeTab = 'Overview', onSelectTab, isCollapsed, on
 
     const navItems = [
         { label: 'Overview', icon: LayoutDashboard },
-        { label: 'Tables', icon: Table },
-        { label: 'Queries', icon: Database },
-        { label: 'Forms', icon: Layout },
-        { label: 'Reports', icon: FileText },
-        { label: 'Macros', icon: PlaySquare },
-        { label: 'Modules', icon: Code },
-        // { label: 'Relationships', icon: Share2 },
-        { label: 'Dependencies', icon: Link2 },
-        { label: 'Data Dictionary', icon: Search },
+        ...(migrationScope.database ? [
+            { label: 'Tables', icon: Table },
+            { label: 'Queries', icon: Database },
+            { label: 'Data Dictionary', icon: Search }
+        ] : []),
+        ...(migrationScope.frontend ? [
+            { label: 'Forms', icon: Layout },
+            { label: 'Reports', icon: FileText }
+        ] : []),
+        ...(migrationScope.backend ? [
+            { label: 'Macros', icon: PlaySquare },
+            { label: 'Modules', icon: Code },
+            { label: 'Dependencies', icon: Link2 }
+        ] : [])
     ];
 
     const handleRefresh = () => {

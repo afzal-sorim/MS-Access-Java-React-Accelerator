@@ -568,6 +568,10 @@ async def extract_project_facts(job_id: str, session: AsyncSession) -> Dict[str,
         raise ValueError(f"Job with ID {job_id} not found.")
 
     project_name = job.project_name or "ConvertedApplication"
+    output_targets = job.get_output_targets() if hasattr(job, "get_output_targets") else ["frontend", "backend", "database"]
+    has_frontend = "frontend" in output_targets
+    has_backend = "backend" in output_targets
+    has_database = "database" in output_targets
     source_file = job.source_origin or job.source_file or "MSAccessDatabase.accdb"
     raw_name = Path(source_file).name if source_file else f"{project_name}.accdb"
     if "_" in raw_name and len(raw_name.split("_")[0]) == 8:
@@ -1007,6 +1011,10 @@ async def extract_project_facts(job_id: str, session: AsyncSession) -> Dict[str,
         "access_version": extraction_data.get("access_version", "MS Access 2007-2016 (ACE)"),
         "security_info": extraction_data.get("security_summary", "Standard desktop file security"),
         "created_at": job.created_at,
+        "output_targets": output_targets,
+        "has_frontend_target": has_frontend,
+        "has_backend_target": has_backend,
+        "has_database_target": has_database,
         "java_version": job.java_version or 25,
         "spring_boot_version": job.spring_boot_version or "4.1.0",
         "react_version": job.react_version or "19.2.8",

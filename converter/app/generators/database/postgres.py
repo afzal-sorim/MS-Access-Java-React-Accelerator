@@ -500,6 +500,53 @@ class PostgresSchemaGenerator:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(self.generate(), encoding="utf-8")
 
+    def generate_schema_only(self) -> str:
+        """Generate PostgreSQL schema DDL without seed data."""
+        self.statements = []
+        self.warnings = []
+        self._emitted_fk_cols = set()
+
+        self.statements.append("-- Generated PostgreSQL Schema (Schema Only)")
+        self.statements.append(f"-- Source: {self.app.source_file}")
+        self.statements.append(f"-- Application: {self.app.application_name}")
+        self.statements.append("")
+        self.statements.append(f"SET search_path TO {self.schema_name};")
+        self.statements.append("")
+
+        self._analyze_keys()
+
+        for table in self.app.tables:
+            if table.role == "SYSTEM":
+                continue
+            self._generate_table(table)
+
+        for table in self.app.tables:
+            if table.role == "SYSTEM":
+                continue
+            for index in table.indexes:
+                if not index.primary:
+                    self._generate_index(table.name, index)
+
+        for table in self.app.tables:
+            if table.role == "SYSTEM":
+                continue
+            for fk in self._fk_map.get(table.name, []):
+                self._generate_fk_constraint(table.name, fk)
+
+        self._generate_views()
+        return "\n".join(self.statements)
+
+    def generate_data_only(self) -> str:
+        """Generate seed data INSERT statements only (no schema)."""
+        self.statements = []
+        self.warnings = []
+        self.statements.append("-- Generated PostgreSQL Seed Data Only")
+        self.statements.append(f"-- Source: {self.app.source_file}")
+        self.statements.append(f"SET search_path TO {self.schema_name};")
+        self.statements.append("")
+        self._generate_seed_data()
+        return "\n".join(self.statements)
+
 
 def generate_schema(app_ir, output_path: Optional[str | Path] = None) -> str:
     """Entry point to generate PostgreSQL schema."""

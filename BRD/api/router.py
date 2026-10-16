@@ -33,6 +33,7 @@ class BRDGenerateResponse(BaseModel):
     project_name: str
     preview_url: str
     download_url: str
+    download_pdf_url: Optional[str] = None
     relative_path: str
 
 
@@ -164,4 +165,51 @@ async def download_brd(
         filename=f"{project_name}-BRD-Report.html",
         media_type="text/html",
     )
+
+
+def find_brd_pdf_for_job(job: JobModel) -> Path:
+    """Locate or generate the BRD.pdf file for a job."""
+    # 1. Primary check: Exact job ID output path
+    job_path = OUTPUT_DIR / job.id / "BRD.pdf"
+    if job_path.exists():
+        return job_path
+
+    # 2. Secondary check: Sanitized project name path
+    project_name = sanitize_project_name(job.project_name or "ConvertedApplication")
+    expected_path = OUTPUT_DIR / project_name / "BRD.pdf"
+    if expected_path.exists():
+        return expected_path
+
+    # 3. If HTML exists but PDF does not, attempt on-the-fly conversion
+    html_path = find_brd_html_for_job(job)
+    from BRD.services.brd_generator import convert_html_to_pdf
+    if convert_html_to_pdf(html_path, job_path):
+        return job_path
+
+    raise HTTPException(
+        status_code=status.HTTP_404_NOT_FOUND,
+        detail="BRD PDF report has not been generated yet for this project.",
+    )
+
+
+@router.get("/{job_id}/download-pdf")
+async def download_brd_pdf(
+    job_id: str,
+    session: AsyncSession = Depends(get_db_session),
+):
+    """Download the generated BRD report as '<ProjectName>-BRD-Report.pdf'."""
+    stmt = select(JobModel).where(JobModel.id == job_id)
+    res = await session.execute(stmt)
+    job = res.scalar_one_or_none()
+    if not job:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found.")
+
+    pdf_path = find_brd_pdf_for_job(job)
+    project_name = job.project_name or "ConvertedApplication"
+    return FileResponse(
+        path=str(pdf_path),
+        filename=f"{project_name}-BRD-Report.pdf",
+        media_type="application/pdf",
+    )
+
 

@@ -8,6 +8,8 @@ import asyncio
 import logging
 import os
 import re
+import subprocess
+import shutil
 from pathlib import Path
 from typing import Any, Dict, Optional
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,6 +30,34 @@ def sanitize_project_name(name: str) -> str:
     """Sanitize project name for directory creation."""
     sanitized = re.sub(r"[^a-zA-Z0-9_\-]", "_", name.strip())
     return sanitized or "ConvertedApplication"
+
+
+def convert_html_to_pdf(html_path: Path, pdf_path: Path) -> bool:
+    """Render HTML to PDF using headless Edge or Chrome."""
+    edge_paths = [
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    ]
+    browser = next((p for p in edge_paths if Path(p).exists()), shutil.which("msedge") or shutil.which("chrome"))
+    if not browser or not html_path.exists():
+        logger.warning("No browser available or HTML file missing for PDF generation.")
+        return False
+    try:
+        html_uri = html_path.resolve().as_uri()
+        cmd = [
+            str(browser),
+            "--headless",
+            "--disable-gpu",
+            "--run-all-compositor-stages-before-draw",
+            f"--print-to-pdf={pdf_path.resolve()}",
+            html_uri,
+        ]
+        res = subprocess.run(cmd, capture_output=True, timeout=60)
+        return pdf_path.exists() and pdf_path.stat().st_size > 0
+    except Exception as exc:
+        logger.warning("Failed to render PDF from HTML: %s", exc)
+        return False
 
 
 async def generate_brd_for_job(
@@ -63,34 +93,64 @@ async def generate_brd_for_job(
     system_prompt = system_prompt_path.read_text(encoding="utf-8") if system_prompt_path.exists() else None
     prompt_template = gen_prompt_path.read_text(encoding="utf-8") if gen_prompt_path.exists() else ""
 
-    # Format tables and queries for prompt
-    table_names = [t.get("name", "") for t in facts.get("tables", [])[:15]]
-    query_names = [q.get("name", "") for q in facts.get("queries", [])[:10]]
-    form_names = [f.get("name", "") for f in facts.get("forms", [])[:10]]
-    report_names = [r.get("name", "") for r in facts.get("reports", [])[:8]]
-    macro_names = [m.get("name", "") for m in facts.get("macros", [])[:8]]
-    vba_names = [v.get("name", "") for v in facts.get("vba_modules", [])[:8]]
+    # Target outputs extraction and instruction generation
+    output_targets = facts.get("output_targets") or ["frontend", "backend", "database"]
+    selected_targets_str = ", ".join(t.capitalize() for t in output_targets)
+    has_frontend = "frontend" in output_targets
+    has_backend = "backend" in output_targets
+    has_database = "database" in output_targets
+
+    # Format tables and queries for prompt based on targets
+    table_names = [t.get("name", "") for t in facts.get("tables", [])[:15]] if has_database else []
+    query_names = [q.get("name", "") for q in facts.get("queries", [])[:10]] if (has_database or has_backend) else []
+    form_names = [f.get("name", "") for f in facts.get("forms", [])[:10]] if has_frontend else []
+    report_names = [r.get("name", "") for r in facts.get("reports", [])[:8]] if has_frontend else []
+    macro_names = [m.get("name", "") for m in facts.get("macros", [])[:8]] if has_backend else []
+    vba_names = [v.get("name", "") for v in facts.get("vba_modules", [])[:8]] if has_backend else []
+
+    target_stack_parts = []
+    if has_backend:
+        target_stack_parts.append(f"Spring Boot {facts.get('spring_boot_version', '4.1.0')} (Java {facts.get('java_version', 25)})")
+    if has_frontend:
+        target_stack_parts.append(f"React {facts.get('react_version', '19.2.8')}")
+    if has_database:
+        target_stack_parts.append(f"PostgreSQL {facts.get('postgres_version', '18')}")
+    target_tech_stack_str = " | ".join(target_stack_parts) if target_stack_parts else "None"
+
+    target_instructions_parts = [
+        f"CRITICAL CONSTRAINT: You MUST only generate implementation details, modernization plans, and target architectures for the selected target outputs ({selected_targets_str}).",
+    ]
+    if not has_frontend:
+        target_instructions_parts.append("- Frontend (React) is NOT selected. Do NOT describe or invent React views, UI components, or frontend implementation details.")
+    if not has_backend:
+        target_instructions_parts.append("- Backend (Spring Boot) is NOT selected. Do NOT describe or invent Java/Spring Boot services, repositories, or backend implementation details.")
+    if not has_database:
+        target_instructions_parts.append("- Database (PostgreSQL) is NOT selected. Do NOT describe or invent PostgreSQL schema, DDL tables, or database migration details.")
+    target_instructions = "\n".join(target_instructions_parts)
 
     prompt = prompt_template.format(
         project_name=project_name,
         source_file=facts.get("source_file", "Database.accdb"),
         source_file_size=facts.get("source_file_size", 0),
-        tables_count=facts.get("tables_count", 0),
-        tables_list=", ".join(table_names) if table_names else "None",
-        queries_count=facts.get("queries_count", 0),
-        queries_list=", ".join(query_names) if query_names else "None",
-        forms_count=facts.get("forms_count", 0),
-        forms_list=", ".join(form_names) if form_names else "None",
-        reports_count=facts.get("reports_count", 0),
-        reports_list=", ".join(report_names) if report_names else "None",
-        macros_count=facts.get("macros_count", 0),
-        macros_list=", ".join(macro_names) if macro_names else "None",
-        vba_modules_count=facts.get("vba_modules_count", 0),
-        vba_list=", ".join(vba_names) if vba_names else "None",
+        tables_count=facts.get("tables_count", 0) if has_database else 0,
+        tables_list=", ".join(table_names) if table_names else "None (Database unselected)",
+        queries_count=facts.get("queries_count", 0) if (has_database or has_backend) else 0,
+        queries_list=", ".join(query_names) if query_names else "None (Queries unselected)",
+        forms_count=facts.get("forms_count", 0) if has_frontend else 0,
+        forms_list=", ".join(form_names) if form_names else "None (Frontend unselected)",
+        reports_count=facts.get("reports_count", 0) if has_frontend else 0,
+        reports_list=", ".join(report_names) if report_names else "None (Reports unselected)",
+        macros_count=facts.get("macros_count", 0) if has_backend else 0,
+        macros_list=", ".join(macro_names) if macro_names else "None (Macros unselected)",
+        vba_modules_count=facts.get("vba_modules_count", 0) if has_backend else 0,
+        vba_list=", ".join(vba_names) if vba_names else "None (VBA unselected)",
         spring_boot_version=facts.get("spring_boot_version", "4.1.0"),
         java_version=facts.get("java_version", 25),
         react_version=facts.get("react_version", "19.2.8"),
         postgres_version=facts.get("postgres_version", "18"),
+        target_tech_stack=target_tech_stack_str,
+        selected_targets=selected_targets_str,
+        target_instructions=target_instructions,
     )
 
     # 4. Call Ollama (deepseek-r1:1.5b) or use factual baseline narratives
@@ -104,10 +164,51 @@ async def generate_brd_for_job(
     except Exception as e:
         logger.warning("Ollama unavailable or error during BRD generation (%s); using factual baseline narratives.", e)
 
+        scope_parts = []
+        if has_database:
+            scope_parts.append(f"{facts.get('tables_count', 0)} relational tables to PostgreSQL")
+        if has_backend:
+            scope_parts.append(f"{facts.get('queries_count', 0)} queries and {facts.get('vba_modules_count', 0)} VBA modules to Spring Boot")
+        if has_frontend:
+            scope_parts.append(f"{facts.get('forms_count', 0)} screens and {facts.get('reports_count', 0)} reports to React")
+        scope_str = ", ".join(scope_parts) if scope_parts else "selected application artifacts"
+
+        if has_database and has_frontend:
+            overview_summary = f"The {project_name} application is a legacy Microsoft Access solution managing {facts.get('tables_count', 0)} tables and {facts.get('forms_count', 0)} forms."
+        elif has_frontend:
+            overview_summary = f"The {project_name} application is a legacy Microsoft Access solution modernizing {facts.get('forms_count', 0)} UI screens and {facts.get('reports_count', 0)} reports to React."
+        elif has_database:
+            overview_summary = f"The {project_name} application is a legacy Microsoft Access solution migrating {facts.get('tables_count', 0)} relational tables to PostgreSQL."
+        elif has_backend:
+            overview_summary = f"The {project_name} application is a legacy Microsoft Access solution modernizing {facts.get('queries_count', 0)} queries and {facts.get('vba_modules_count', 0)} VBA modules to Spring Boot."
+        else:
+            overview_summary = f"The {project_name} application is a legacy Microsoft Access solution."
+
+        db_arch_text = (
+            f"Relational schema of {facts.get('tables_count', 0)} business tables with target PostgreSQL DDL."
+            if has_database
+            else f"Analysis of source Access schema with {facts.get('tables_count', 0)} business tables (target database generation not selected)."
+        )
+        user_interaction_text = (
+            f"Legacy Access form-driven interactions modernized to responsive React views across {facts.get('forms_count', 0)} screens."
+            if has_frontend
+            else f"Legacy Access form-driven interactions across {facts.get('forms_count', 0)} screens (frontend generation not selected)."
+        )
+        data_mgmt_text = (
+            f"Relational database storage containing {facts.get('tables_count', 0)} tables migrating to PostgreSQL."
+            if has_database
+            else f"Source JET/ACE database storage containing {facts.get('tables_count', 0)} business tables."
+        )
+        vba_text = (
+            f"{facts.get('vba_modules_count', 0)} VBA code modules analyzed and mapped to Spring Boot service classes."
+            if has_backend
+            else f"{facts.get('vba_modules_count', 0)} VBA code modules in source database (backend generation not selected)."
+        )
+
         narratives = {
-            "executive_summary_overview": f"The {project_name} application is a legacy Microsoft Access solution managing {facts.get('tables_count', 0)} tables and {facts.get('forms_count', 0)} forms.",
-            "executive_summary_business_need": "To eliminate file-locking bottlenecks and provide a scalable, modern web-based architecture.",
-            "executive_summary_functional_scope": f"Migration of {facts.get('tables_count', 0)} entities, {facts.get('queries_count', 0)} queries, {facts.get('forms_count', 0)} screens, and {facts.get('vba_modules_count', 0)} VBA modules.",
+            "executive_summary_overview": overview_summary,
+            "executive_summary_business_need": "To eliminate file-locking bottlenecks and provide a modern architecture for selected components.",
+            "executive_summary_functional_scope": f"Migration scope covers {scope_str} (Target selection: {selected_targets_str}).",
             "existing_system_overview": (
                 f"The {project_name} application is a comprehensive business solution built on the Microsoft Access platform, encapsulated within the {facts.get('source_file', 'Database.accdb')} file container. "
                 f"This legacy system serves as a monolithic desktop-based environment where data storage, business logic, and user interface components are tightly integrated. "
@@ -115,12 +216,22 @@ async def generate_brd_for_job(
                 f"Users interact through {facts.get('forms_count', 0)} dedicated form screens. "
                 f"Automated business processes are driven by {facts.get('vba_modules_count', 0)} VBA modules."
             ),
-            "database_architecture": f"Monolithic desktop file containing {facts.get('tables_count', 0)} business tables, {facts.get('queries_count', 0)} queries, and relational integrity constraints.",
-            "business_processes": "Data entry via desktop forms, batch processing via SQL queries, and routine execution via VBA procedures.",
-            "user_interaction_model": "Form-driven desktop interaction using JET/ACE database bindings for real-time data updates.",
-            "data_management_approach": f"Relational database storage containing {facts.get('tables_count', 0)} business tables with primary keys, foreign key relationships, and field validation properties.",
-            "reporting_approach": f"{facts.get('reports_count', 0)} Access reports generated directly within the desktop Access runtime environment.",
-            "vba_automation": f"{facts.get('vba_modules_count', 0)} VBA code modules containing event routines and complex business logic automation.",
+            "database_architecture": db_arch_text,
+            "business_processes": (
+                "Data entry via desktop forms, batch processing via SQL queries, and routine execution via VBA procedures."
+                if (has_frontend and has_backend and has_database)
+                else "Relational schema persistence and query-driven data integrity operations."
+                if has_database and not has_frontend and not has_backend
+                else "Interactive user form navigation, client-side data entry, and report viewing."
+                if has_frontend and not has_database and not has_backend
+                else "Business rule automation and routine service execution."
+                if has_backend and not has_frontend and not has_database
+                else "User form workflows and relational database persistence."
+            ),
+            "user_interaction_model": user_interaction_text,
+            "data_management_approach": data_mgmt_text,
+            "reporting_approach": f"{facts.get('reports_count', 0)} Access reports in the legacy application.",
+            "vba_automation": vba_text,
             "administrative_functions": "Database compact/repair utilities, relationship builder, and Access property sheets for configuration.",
             "security_model": "Workstation file-level permissions and MS Access startup property configurations.",
             "integration_points": "ODBC linked tables, file system operations, and external data exports to Excel/CSV."
@@ -140,14 +251,22 @@ async def generate_brd_for_job(
     job_output_file = job_output_dir / "BRD.html"
     job_output_file.write_text(rendered_html, encoding="utf-8")
 
-    logger.info("BRD report successfully written to %s and %s", output_file, job_output_file)
+    # 7. Render PDF outputs
+    output_pdf = project_output_dir / "BRD.pdf"
+    job_output_pdf = job_output_dir / "BRD.pdf"
+    convert_html_to_pdf(output_file, output_pdf)
+    convert_html_to_pdf(job_output_file, job_output_pdf)
+
+    logger.info("BRD report successfully written to %s and %s (PDF generated: %s)", output_file, job_output_file, job_output_pdf.exists())
 
     return {
         "success": True,
         "job_id": job_id,
         "project_name": project_name,
         "output_file": str(output_file.resolve()),
+        "output_pdf": str(job_output_pdf.resolve()) if job_output_pdf.exists() else None,
         "relative_path": f"BRD/output/{project_name}/BRD.html",
         "preview_url": f"/api/brd/{job_id}/preview",
         "download_url": f"/api/brd/{job_id}/download",
+        "download_pdf_url": f"/api/brd/{job_id}/download-pdf",
     }

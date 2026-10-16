@@ -10,8 +10,6 @@ export default function Access2JavaLoader({
   customStages = null,
   estimatedTimeSeconds = null
 }) {
-  if (!isVisible) return null;
-
   const [percentage, setPercentage] = useState(estimatedTimeSeconds ? 0 : 12);
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -111,6 +109,8 @@ export default function Access2JavaLoader({
     const ss = String(secs % 60).padStart(2, '0');
     return `${mm}:${ss}`;
   };
+
+  if (!isVisible) return null;
 
   return (
     <div className="a2j-loader-overlay">

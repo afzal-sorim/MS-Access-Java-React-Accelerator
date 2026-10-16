@@ -86,6 +86,7 @@ class JobModel(Base):
     postgres_version = Column(String(50), nullable=False, default="18")
     ui_style = Column(String(50), nullable=False, default="classic")
     ui_reasoning = Column(String(50), nullable=False, default="automatic")
+    migration_scope = Column(JSONType, nullable=True, default={"frontend": True, "backend": True, "database": True})
 
     # Progress (stored as JSONB)
     progress = Column(JSONType, nullable=False, default={
@@ -340,7 +341,7 @@ async def init_database(database_url: Optional[str] = None) -> None:
             # retry/wait instead of failing instantly; WAL mode (set below)
             # lets reads proceed concurrently with a writer so contention is
             # rare in the first place.
-            engine_kwargs["connect_args"] = {"timeout": 30}
+            engine_kwargs["connect_args"] = {"timeout": 60}
 
         _engine = create_async_engine(url, **engine_kwargs)
 
@@ -379,6 +380,7 @@ _ADDITIVE_COLUMNS: list[tuple[str, str, str]] = [
     ("migration_jobs", "user_id", "VARCHAR(36)"),
     ("migration_jobs", "ui_style", "VARCHAR(50) DEFAULT 'classic'"),
     ("migration_jobs", "ui_reasoning", "VARCHAR(50) DEFAULT 'automatic'"),
+    ("migration_jobs", "migration_scope", "JSON"),
 ]
 
 
@@ -446,16 +448,16 @@ class JobRepository:
         self.session = session
 
     async def create(self, job: JobModel) -> JobModel:
-        for attempt in range(4):
+        for attempt in range(6):
             try:
                 self.session.add(job)
                 await self.session.flush()
                 return job
             except OperationalError as exc:
-                if "database is locked" not in str(exc).lower() or attempt == 3:
+                if "database is locked" not in str(exc).lower() or attempt == 5:
                     raise
                 await self.session.rollback()
-                await asyncio.sleep(0.25 * (attempt + 1))
+                await asyncio.sleep(0.35 * (attempt + 1))
         return job
 
     async def get(self, job_id: str) -> Optional[JobModel]:
@@ -481,7 +483,14 @@ class JobRepository:
 
     async def update(self, job: JobModel) -> JobModel:
         job.updated_at = datetime.utcnow()
-        await self.session.flush()
+        for attempt in range(6):
+            try:
+                await self.session.flush()
+                return job
+            except OperationalError as exc:
+                if "database is locked" not in str(exc).lower() or attempt == 5:
+                    raise
+                await asyncio.sleep(0.35 * (attempt + 1))
         return job
 
     async def delete(self, job_id: str) -> bool:
