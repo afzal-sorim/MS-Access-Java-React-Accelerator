@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useWizard } from '../../context/WizardContext';
 import { WIZARD_STEPS } from '../../utils/constants';
 import { parseAccessFile } from '../../utils/accessParser';
@@ -90,9 +90,15 @@ export default function WizardContainer() {
         }
     };
 
+    const migrationScope = state.migrationScope || { frontend: true, backend: true, database: true };
+
     const canProceed = () => {
         switch (currentStep) {
-            case 1: return !!state.selectedFile || !!state.localSource;
+            case 1: {
+                const hasSource = !!state.selectedFile || !!state.localSource;
+                const hasScope = Boolean(migrationScope.frontend || migrationScope.backend || migrationScope.database);
+                return hasSource && hasScope;
+            }
             case 2: return state.analysisComplete;
             case 3: return true;
             case 4: return true;
@@ -132,19 +138,57 @@ export default function WizardContainer() {
     const isStep2Loading = currentStep === 2 && !state.analysisComplete;
     const showNextButton = currentStep < 6 && !isStep2Loading;
 
-    // Discovery Submenu Items
-    const discoverySubItems = [
-        { label: 'Overview', icon: Layers, count: null },
-        { label: 'Tables', icon: Table, count: state.analysisProgress?.tables?.count ?? state.analysisProgress?.tables?.items?.length ?? 0 },
-        { label: 'Queries', icon: Database, count: state.analysisProgress?.queries?.count ?? state.analysisProgress?.queries?.items?.length ?? 0 },
-        { label: 'Forms', icon: Layout, count: state.analysisProgress?.forms?.count ?? state.analysisProgress?.forms?.items?.length ?? 0 },
-        { label: 'Reports', icon: FileText, count: state.analysisProgress?.reports?.count ?? state.analysisProgress?.reports?.items?.length ?? 0 },
-        { label: 'Macros', icon: PlaySquare, count: state.analysisProgress?.macros?.count ?? state.analysisProgress?.macros?.items?.length ?? 0 },
-        { label: 'Modules', icon: Code, count: state.analysisProgress?.vba?.count ?? state.analysisProgress?.vba?.items?.length ?? 0 },
-        { label: 'Relationships', icon: Share2, count: null },
-        { label: 'Dependencies', icon: GitFork, count: null },
-        { label: 'Data Dictionary', icon: BookOpen, count: null }
-    ];
+    // Discovery Submenu Items strictly aligned with active migration scope
+    const discoverySubItems = useMemo(() => {
+        const getSubItemCount = (key) => {
+            if (state.analysisResult) {
+                if (key === 'vba') {
+                    if (state.analysisResult.statistics?.vba_modules !== undefined) return state.analysisResult.statistics.vba_modules;
+                    if (state.analysisResult.statistics?.vba !== undefined) return state.analysisResult.statistics.vba;
+                    if (Array.isArray(state.analysisResult.modules)) return state.analysisResult.modules.length;
+                } else {
+                    if (state.analysisResult.statistics?.[key] !== undefined) return state.analysisResult.statistics[key];
+                    if (Array.isArray(state.analysisResult[key])) return state.analysisResult[key].length;
+                }
+            }
+            return state.analysisProgress?.[key]?.count ?? (Array.isArray(state.analysisProgress?.[key]?.items) ? state.analysisProgress[key].items.length : 0);
+        };
+
+        const items = [{ label: 'Overview', icon: Layers, count: null }];
+
+        if (migrationScope.database) {
+            items.push(
+                { label: 'Tables', icon: Table, count: getSubItemCount('tables') },
+                { label: 'Queries', icon: Database, count: getSubItemCount('queries') }
+            );
+        }
+
+        if (migrationScope.frontend) {
+            items.push(
+                { label: 'Forms', icon: Layout, count: getSubItemCount('forms') },
+                { label: 'Reports', icon: FileText, count: getSubItemCount('reports') }
+            );
+        }
+
+        if (migrationScope.backend) {
+            items.push(
+                { label: 'Macros', icon: PlaySquare, count: getSubItemCount('macros') },
+                { label: 'Modules', icon: Code, count: getSubItemCount('vba') }
+            );
+        }
+
+        if (migrationScope.database) {
+            items.push({ label: 'Relationships', icon: Share2, count: null });
+        }
+
+        items.push({ label: 'Dependencies', icon: GitFork, count: null });
+
+        if (migrationScope.database) {
+            items.push({ label: 'Data Dictionary', icon: BookOpen, count: null });
+        }
+
+        return items;
+    }, [migrationScope, state.analysisProgress, state.analysisResult]);
 
     return (
         <div className="wizard-container fade-in wizard-card-entrance" style={{ 

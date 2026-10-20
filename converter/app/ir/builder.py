@@ -255,7 +255,7 @@ class IRBuilder:
             return "ODBC"
         if "text" in conn_lower or ".txt" in conn_lower or ".csv" in conn_lower:
             return "TEXT"
-        if ".accdb" in conn_lower or ".mdb" in conn_lower:
+        if ".accdb" in conn_lower or ".mdb" in conn_lower or ".accdr" in conn_lower:
             return "ACCESS_BE"
 
         return "UNKNOWN"

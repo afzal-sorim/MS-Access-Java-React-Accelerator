@@ -11,10 +11,10 @@ const TopTablesList = ({ progress, result }) => {
 
     const tableCount = progress?.tables?.count ?? (progress?.tables?.items?.length || 0);
     
-    const rawTables = (result?.tables && Array.isArray(result.tables) && result.tables.length > 0)
-        ? result.tables
-        : (progress?.tables?.items && Array.isArray(progress.tables.items) && progress.tables.items.length > 0)
-            ? progress.tables.items
+    const rawTables = (progress?.tables?.items && Array.isArray(progress.tables.items) && progress.tables.items.length > 0)
+        ? progress.tables.items
+        : (tableCount > 0 && result?.tables && Array.isArray(result.tables) && result.tables.length > 0)
+            ? result.tables
             : [];
 
     const chartData = useMemo(() => {
@@ -62,6 +62,15 @@ const TopTablesList = ({ progress, result }) => {
             columns: cols
         };
     }, [selectedTable]);
+
+    if (tableCount === 0 || rawTables.length === 0) {
+        return (
+            <div className="card" style={{ padding: '1.25rem 1.5rem', flex: 1.5, minWidth: '340px', borderRadius: '16px', border: '1px solid #e2e8f0', backgroundColor: '#ffffff', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+                <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#15133A', marginBottom: '0.25rem' }}>Top Database Tables</h3>
+                <p style={{ fontSize: '0.75rem', color: '#64748B', margin: 0 }}>No database tables discovered</p>
+            </div>
+        );
+    }
 
     return (
         <div className="card" style={{ padding: '1.25rem 1.5rem', flex: 1.5, minWidth: '340px', borderRadius: '16px', border: '1px solid #e2e8f0', backgroundColor: '#ffffff', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>

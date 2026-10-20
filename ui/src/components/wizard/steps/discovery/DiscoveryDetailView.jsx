@@ -21,17 +21,11 @@ const DiscoveryDetailView = ({ activeTab, onBack, progress, result }) => {
         const query = searchTerm.toLowerCase();
 
         // Helper to align list length strictly with targetCount from Overview
-        const alignList = (list, targetCount, fallbackPrefix) => {
-            let res = [...list];
-            if (targetCount > 0) {
-                if (res.length > targetCount) {
-                    res = res.slice(0, targetCount);
-                } else if (res.length < targetCount) {
-                    const diff = targetCount - res.length;
-                    for (let i = 1; i <= diff; i++) {
-                        res.push(`${fallbackPrefix}_${res.length + 1}`);
-                    }
-                }
+        const alignList = (list, targetCount) => {
+            if (!targetCount || targetCount <= 0) return [];
+            let res = Array.isArray(list) ? [...list] : [];
+            if (res.length > targetCount) {
+                res = res.slice(0, targetCount);
             }
             return res;
         };
@@ -199,48 +193,30 @@ const DiscoveryDetailView = ({ activeTab, onBack, progress, result }) => {
 
         // 7. Relationships (100% Dynamic from real database extraction)
         if (activeTab === 'Relationships') {
-            const realRelations = result?.relationships && Array.isArray(result.relationships) ? result.relationships : [];
-            if (realRelations.length > 0) {
-                return realRelations
-                    .map((rel, i) => ({
-                        id: i + 1,
-                        fromTable: rel.from_table || rel.table1 || rel.from || 'Table',
-                        fromKey: rel.from_column || rel.column1 || 'ID',
-                        toTable: rel.to_table || rel.table2 || rel.to || 'Table',
-                        toKey: rel.to_column || rel.column2 || 'ID_FK',
-                        type: rel.type || (i % 2 === 0 ? 'Many-to-One (N:1)' : 'One-to-Many (1:N)')
-                    }))
-                    .filter(r => r.fromTable.toLowerCase().includes(query) || r.toTable.toLowerCase().includes(query));
-            }
-
-            const rawTables = (result?.tables && result.tables.length > 0)
-                ? result.tables
-                : (progress?.tables?.items && progress.tables.items.length > 0)
-                    ? progress.tables.items
+            const tableCount = progress?.tables?.count ?? (result?.tables?.length || 0);
+            if (tableCount === 0) return [];
+            const realRelations = (progress?.relationships && Array.isArray(progress.relationships))
+                ? progress.relationships
+                : (result?.relationships && Array.isArray(result.relationships))
+                    ? result.relationships
                     : [];
-            const tables = rawTables.map(t => typeof t === 'string' ? t : (t.name || 'Table'));
-
-            const relations = [];
-            for (let i = 0; i < tables.length - 1; i++) {
-                const fromT = tables[i];
-                const toT = tables[i + 1];
-                relations.push({
+            return realRelations
+                .map((rel, i) => ({
                     id: i + 1,
-                    fromTable: fromT,
-                    fromKey: `${fromT.replace(/^tbl_?/i, '')}ID`,
-                    toTable: toT,
-                    toKey: `${fromT.replace(/^tbl_?/i, '')}ID_FK`,
-                    type: i % 2 === 0 ? 'Many-to-One (N:1)' : 'One-to-Many (1:N)'
-                });
-            }
-            return relations.filter(r => r.fromTable.toLowerCase().includes(query) || r.toTable.toLowerCase().includes(query));
+                    fromTable: rel.parent_table || rel.from_table || rel.table1 || rel.from || 'Table',
+                    fromKey: (rel.parent_columns && rel.parent_columns[0]) || rel.from_column || rel.column1 || 'ID',
+                    toTable: rel.child_table || rel.to_table || rel.table2 || rel.to || 'Table',
+                    toKey: (rel.child_columns && rel.child_columns[0]) || rel.to_column || rel.column2 || 'ID_FK',
+                    type: rel.type || (rel.one_to_one ? 'One-to-One (1:1)' : 'One-to-Many (1:N)')
+                }))
+                .filter(r => r.fromTable.toLowerCase().includes(query) || r.toTable.toLowerCase().includes(query));
         }
 
         // 8. Dependencies (100% Dynamic from real database extraction)
         if (activeTab === 'Dependencies') {
-            const rawForms = result?.forms || progress?.forms?.items || [];
-            const rawQueries = result?.queries || progress?.queries?.items || [];
-            const rawTables = result?.tables || progress?.tables?.items || [];
+            const rawForms = progress?.forms?.items || result?.forms || [];
+            const rawQueries = progress?.queries?.items || result?.queries || [];
+            const rawTables = progress?.tables?.items || result?.tables || [];
 
             const forms = rawForms.map(f => typeof f === 'string' ? f : (f.name || 'Form'));
             const queries = rawQueries.map(q => typeof q === 'string' ? q : (q.name || 'Query'));
@@ -277,7 +253,9 @@ const DiscoveryDetailView = ({ activeTab, onBack, progress, result }) => {
 
         // 9. Data Dictionary (100% Dynamic from real table column schemas)
         if (activeTab === 'Data Dictionary') {
-            const rawTables = result?.tables || progress?.tables?.items || [];
+            const tableCount = progress?.tables?.count ?? (result?.tables?.length || 0);
+            if (tableCount === 0) return [];
+            const rawTables = progress?.tables?.items || result?.tables || [];
             const dict = [];
 
             rawTables.slice(0, 15).forEach((t, tIdx) => {

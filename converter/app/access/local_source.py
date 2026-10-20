@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 # Access database extensions we accept as a conversion source (spec section 4).
-ACCESS_EXTENSIONS = (".accdb", ".mdb")
+ACCESS_EXTENSIONS = (".accdb", ".mdb", ".accdr")
 
 # Office versions that may have registered Access. 16.0 covers 2016/2019/365.
 OFFICE_VERSIONS = ("16.0", "15.0", "14.0")
@@ -66,8 +66,13 @@ def format_file_size(size: int) -> str:
 
 def describe_format(extension: str) -> str:
     """Human-readable Access file-format label for an extension."""
-    return ("Access 2007-2016+ (.accdb)" if extension.lower() == ".accdb"
-            else "Access 2000-2003 (.mdb)")
+    ext = extension.lower()
+    if ext == ".accdb":
+        return "Access 2007-2016+ (.accdb)"
+    elif ext == ".accdr":
+        return "Access Runtime Database (.accdr)"
+    else:
+        return "Access 2000-2003 (.mdb)"
 
 
 # ---------------------------------------------------------------- capability

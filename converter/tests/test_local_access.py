@@ -81,6 +81,20 @@ class TestResolveLocalSource:
         assert info["extension"] == ".mdb"
         assert "2000-2003" in info["format"]
 
+    def test_accepts_accdr(self, tmp_path: Path):
+        path = tmp_path / "App.accdr"
+        path.write_bytes(b"runtime access db")
+        info = resolve_local_source(str(path))
+        assert info["extension"] == ".accdr"
+        assert "Access Runtime" in info["format"]
+
+    def test_accepts_uppercase_extensions(self, tmp_path: Path):
+        for ext in (".ACCDB", ".MDB", ".ACCDR"):
+            path = tmp_path / f"APP{ext}"
+            path.write_bytes(b"payload")
+            info = resolve_local_source(str(path))
+            assert info["extension"] == ext.lower()
+
     def test_strips_surrounding_quotes(self, accdb: Path):
         # Windows "Copy as path" wraps the path in double quotes.
         assert resolve_local_source(f'"{accdb}"')["path"] == str(accdb)
@@ -298,9 +312,17 @@ class TestFormatFileSize:
 @pytest_asyncio.fixture
 async def client():
     from converter.app.api.main import app
+    from converter.app.api.auth.router import get_current_user
+    from converter.app.database import UserModel
+
+    mock_user = UserModel(id="test_user_id", email="test@example.com", name="Test User")
+    app.dependency_overrides[get_current_user] = lambda: mock_user
+
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
+
+    app.dependency_overrides.pop(get_current_user, None)
 
 
 class TestLocalAccessEndpoints:

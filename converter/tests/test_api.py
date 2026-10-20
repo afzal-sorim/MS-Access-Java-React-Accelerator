@@ -11,11 +11,19 @@ import shutil
 
 @pytest_asyncio.fixture
 async def client():
-    """Create test client."""
+    """Create test client with authenticated mock user."""
     from converter.app.api.main import app
+    from converter.app.api.auth.router import get_current_user
+    from converter.app.database import UserModel
+
+    mock_user = UserModel(id="test_user_id", email="test@example.com", name="Test User")
+    app.dependency_overrides[get_current_user] = lambda: mock_user
+
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
+
+    app.dependency_overrides.pop(get_current_user, None)
 
 
 @pytest_asyncio.fixture
@@ -107,7 +115,33 @@ class TestJobCreation:
         files = {"file": ("test.txt", b"not an access file", "text/plain")}
         response = await client.post("/api/jobs", files=files)
         assert response.status_code == 400
-        assert "must be .accdb or .mdb" in response.json()["detail"]
+        assert "must be .accdb, .mdb, or .accdr" in response.json()["detail"]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("filename", [
+        "test.accdb", "test.mdb", "test.accdr",
+        "TEST.ACCDB", "TEST.MDB", "TEST.ACCDR"
+    ])
+    async def test_create_job_valid_file_extensions(self, client, monkeypatch, filename):
+        """Test that .accdb, .mdb, and .accdr (both lower and upper) pass filename validation."""
+        async def fake_start_job(**kwargs):
+            from converter.app.api.main import JobResponse
+            from converter.app.database import JobState, JobProgress
+            from datetime import datetime, timezone
+            return JobResponse(
+                id="test1234",
+                state=JobState.UPLOADED,
+                progress=JobProgress(),
+                created_at=datetime.now(timezone.utc),
+                source_file=filename,
+            )
+
+        from converter.app.api import main as main_mod
+        monkeypatch.setattr(main_mod, "_start_job", fake_start_job)
+        files = {"file": (filename, b"fake access content", "application/octet-stream")}
+        response = await client.post("/api/jobs", files=files)
+        assert response.status_code == 200
+        assert response.json()["id"] == "test1234"
 
     @pytest.mark.asyncio
     async def test_create_job_no_file(self, client):

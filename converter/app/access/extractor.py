@@ -140,14 +140,18 @@ class AccessExtractor:
 
     def __init__(self, db_path: str, workdir: Path, *, extract_data: bool = True,
                  max_rows_per_table: int = 5000,
-                 fallback_source_dir: str | Path | None = None):
+                 fallback_source_dir: str | Path | None = None,
+                 original_source_file: str | Path | None = None):
+        self.original_source_file = str(Path(original_source_file).resolve()) if original_source_file else str(Path(db_path).resolve())
         self.db_path = str(Path(db_path).resolve())
         # SaveAsText hands the path straight to the Access COM object, which
         # resolves it against Access's own CWD — a relative workdir produced
         # "Microsoft Access can't open the file 'outputs\...'" for every
         # single dump. Everything downstream must be absolute.
         self.workdir = Path(workdir).resolve()
+        self.workdir.mkdir(parents=True, exist_ok=True)
         self.source_dir = self.workdir / "source"
+        self.source_dir.mkdir(parents=True, exist_ok=True)
         self.extract_data = extract_data
         self.max_rows = max_rows_per_table
         # Optional directory of previously captured SaveAsText/VBE dumps
@@ -406,6 +410,7 @@ class AccessExtractor:
                 _safe(dismisser.stop)
             if app is not None:
                 _safe(app.Quit)
+                del app
                 app = None
             if spawned_proc is not None:
                 _safe(spawned_proc.terminate)
@@ -454,7 +459,7 @@ class AccessExtractor:
     def _extract_all(self, app) -> dict:
         db = app.CurrentDb()
         payload: dict[str, Any] = {
-            "source_file": self.db_path,
+            "source_file": self.original_source_file,
             "database": self._database_info(db, app),
             "tables": [],
             "relationships": [],
@@ -508,7 +513,7 @@ class AccessExtractor:
 
     def _database_info(self, db, app) -> dict:
         info = {
-            "name": Path(self.db_path).stem,
+            "name": Path(self.original_source_file).stem,
             "file_format": _safe(lambda: db.Properties("File Format").Value),
             "access_version": _safe(lambda: db.Properties("AccessVersion").Value),
             "connect": sanitize_connect(_safe(lambda: db.Connect, "") or None),
@@ -1131,8 +1136,24 @@ class AccessExtractor:
 def run_extraction(db_path: str, workdir: str | Path, **options) -> dict:
     """Entry point used by the pipeline. Returns the raw extraction payload."""
     workdir_path = Path(workdir).resolve()
+    workdir_path.mkdir(parents=True, exist_ok=True)
+    db_path_obj = Path(db_path).resolve()
+
+    # For Access COM automation: Microsoft Access COM's OpenCurrentDatabase rejects files
+    # with the .accdr extension (treating them as runtime/ADP files). Because .accdr is
+    # an ACE database in runtime mode, stage a copy with .accdb in the isolated job workdir
+    # so COM can open it, while keeping the original file untouched and preserving original_source_file.
+    access_db_path = str(db_path_obj)
+    if db_path_obj.suffix.lower() == ".accdr":
+        import shutil
+        staged_copy = workdir_path / "staged_database.accdb"
+        shutil.copy2(db_path_obj, staged_copy)
+        access_db_path = str(staged_copy)
+
+    options.setdefault("original_source_file", str(db_path_obj))
+
     try:
-        return AccessExtractor(db_path, workdir_path, **options).run()
+        return AccessExtractor(access_db_path, workdir_path, **options).run()
     except Exception as exc:
         # If running inside an asyncio thread pool raises COM marshaling / execution failure,
         # run in an isolated Python process with its own main STA thread.
@@ -1145,14 +1166,15 @@ def run_extraction(db_path: str, workdir: str | Path, **options) -> dict:
         this_file = Path(__file__).resolve()
         project_root = this_file.parent.parent.parent.parent  # -> MS-Access-Backend
 
-        db_path_resolved = str(Path(db_path).resolve())
+        access_db_resolved = str(Path(access_db_path).resolve())
+        original_source_resolved = str(db_path_obj)
         workdir_resolved = str(workdir_path)
 
         script = f"""import sys
 sys.path.insert(0, r'{project_root}')
 from pathlib import Path
 from converter.app.access.extractor import AccessExtractor
-ext = AccessExtractor(r'{db_path_resolved}', Path(r'{workdir_resolved}'))
+ext = AccessExtractor(r'{access_db_resolved}', Path(r'{workdir_resolved}'), original_source_file=r'{original_source_resolved}')
 ext.run()
 """
         env = os.environ.copy()

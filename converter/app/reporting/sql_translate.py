@@ -371,7 +371,7 @@ class AccessSqlTranslator:
             self.blockers.append(
                 "crosstab query (TRANSFORM/PIVOT) — needs manual pivot design"
             )
-        if re.search(r"\bIN\s+['\"][^'\"]*\.(MDB|ACCDB)['\"]", upper):
+        if re.search(r"\bIN\s+['\"][^'\"]*\.(MDB|ACCDB|ACCDR)['\"]", upper):
             self.blockers.append(
                 "query reads from an external Access file (IN '<file>') — "
                 "migrate that data source first"

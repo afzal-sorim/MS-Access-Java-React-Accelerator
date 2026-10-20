@@ -41,6 +41,7 @@ export default function Step2Analyze() {
 
     const startedRef = useRef(false);
     const hasFetchedDiscoveryRef = useRef(false);
+    const activeJobIdRef = useRef(state.analysisJobId);
     const [ws, setWs] = useState(null);
     const [isAnalyzing, setIsAnalyzing] = useState(true);
     const [analysisError, setAnalysisError] = useState(null);
@@ -51,8 +52,9 @@ export default function Step2Analyze() {
     const [dynamicTimeDisplay, setDynamicTimeDisplay] = useState('');
     const analysisStartTimestampRef = useRef(state.analysisStartTime || Date.now());
 
-    // Check initial BRD status on job change and resume if already generated or running
+    // Sync activeJobIdRef on job change and resume BRD if completed
     useEffect(() => {
+        activeJobIdRef.current = state.analysisJobId;
         setBrdReadyUrl(null);
         setBrdError(null);
 
@@ -62,6 +64,10 @@ export default function Step2Analyze() {
                     setBrdReadyUrl(data.preview_url || getBrdPreviewUrl(state.analysisJobId));
                 }
             }).catch((e) => console.debug('Initial BRD status check notice:', e));
+        } else {
+            startedRef.current = false;
+            hasFetchedDiscoveryRef.current = false;
+            setParsedData(null);
         }
     }, [state.analysisJobId]);
 
@@ -257,20 +263,41 @@ export default function Step2Analyze() {
             parseAccessFile(selectedFile).then(data => {
                 if (data) {
                     setParsedData(data);
-                    if (!state.analysisComplete) {
+                    // Only provide initial speculative baseline if backend result is not yet available
+                    if (!state.analysisComplete && !state.analysisResult) {
                         actions.updateAnalysisProgress(data);
                     }
                 }
             }).catch(e => console.warn('Binary parser notice:', e));
         }
-    }, [selectedFile, parsedData, actions, state.analysisComplete]);
+    }, [selectedFile, parsedData, actions, state.analysisComplete, state.analysisResult]);
 
     // Finalize discovery completion and freeze exact duration
-    const finalizeAnalysisCompletion = useCallback((jobId) => {
+    const finalizeAnalysisCompletion = useCallback(async (jobId) => {
+        if (!jobId) return;
         const completedAt = Date.now();
         const startedAt = state.analysisStartedAt || state.analysisStartTime || analysisStartTimestampRef.current;
-        const durationSecs = Math.max(0, Math.floor((completedAt - startedAt) / 1000));
+        const durationSecs = Math.max(1, Math.floor((completedAt - startedAt) / 1000));
         const finalDuration = formatDuration(durationSecs);
+
+        try {
+            const discovery = await getJobDiscovery(jobId);
+            if (jobId !== activeJobIdRef.current) return;
+            if (discovery) {
+                actions.setAnalysisResult(discovery);
+                actions.updateAnalysisProgress({
+                    tables: { count: discovery.statistics?.tables ?? (Array.isArray(discovery.tables) ? discovery.tables.length : 0), status: 'completed', items: discovery.tables || [] },
+                    queries: { count: discovery.statistics?.queries ?? (Array.isArray(discovery.queries) ? discovery.queries.length : 0), status: 'completed', items: discovery.queries || [] },
+                    forms: { count: discovery.statistics?.forms ?? (Array.isArray(discovery.forms) ? discovery.forms.length : 0), status: 'completed', items: discovery.forms || [] },
+                    reports: { count: discovery.statistics?.reports ?? (Array.isArray(discovery.reports) ? discovery.reports.length : 0), status: 'completed', items: discovery.reports || [] },
+                    macros: { count: discovery.statistics?.macros ?? (Array.isArray(discovery.macros) ? discovery.macros.length : 0), status: 'completed', items: discovery.macros || [] },
+                    vba: { count: discovery.statistics?.vba_modules ?? discovery.statistics?.vba ?? (Array.isArray(discovery.modules) ? discovery.modules.length : 0), status: 'completed', items: discovery.modules || [] },
+                    dependencies: { count: discovery.statistics?.dependencies ?? 0, status: 'completed' },
+                });
+            }
+        } catch (err) {
+            console.warn('Failed to fetch job discovery:', err);
+        }
 
         if (typeof actions.completeAnalysisTimer === 'function') {
             actions.completeAnalysisTimer(completedAt, finalDuration);
@@ -280,23 +307,6 @@ export default function Step2Analyze() {
         }
         setDynamicTimeDisplay(finalDuration);
         setIsAnalyzing(false);
-
-        if (jobId) {
-            getJobDiscovery(jobId).then(discovery => {
-                if (discovery) {
-                    actions.setAnalysisResult(discovery);
-                    actions.updateAnalysisProgress({
-                        tables: { count: discovery.statistics.tables, status: 'completed', items: discovery.tables },
-                        queries: { count: discovery.statistics.queries, status: 'completed', items: discovery.queries },
-                        forms: { count: discovery.statistics.forms, status: 'completed', items: discovery.forms },
-                        reports: { count: discovery.statistics.reports, status: 'completed', items: discovery.reports },
-                        macros: { count: discovery.statistics.macros, status: 'completed', items: discovery.macros },
-                        vba: { count: discovery.statistics.vba_modules, status: 'completed', items: discovery.modules },
-                        dependencies: { count: discovery.statistics.dependencies, status: 'completed' },
-                    });
-                }
-            }).catch(() => {});
-        }
     }, [state.analysisStartedAt, state.analysisStartTime, actions]);
 
     // Live ticking timer that reflects exact elapsed time from Next click to completion
@@ -336,7 +346,10 @@ export default function Step2Analyze() {
 
     // Handle WebSocket & polling progress messages from backend conversion engine
     const processJobUpdate = useCallback((message) => {
-        const { state: jobState, statistics, result, message: statusMsg, stage } = message;
+        if (!message) return;
+        if (message.id && activeJobIdRef.current && message.id !== activeJobIdRef.current) return;
+
+        const { state: jobState, statistics, message: statusMsg, stage } = message;
         const normalizedJobState = String(jobState || '').toLowerCase();
 
         if (statusMsg || stage) {
@@ -351,7 +364,7 @@ export default function Step2Analyze() {
                 forms: { count: statistics.forms ?? 0, status: 'completed', items: buildItems(statistics.form_names) },
                 reports: { count: statistics.reports ?? 0, status: 'completed', items: buildItems(statistics.report_names) },
                 macros: { count: statistics.macros ?? 0, status: 'completed', items: buildItems(statistics.macro_names) },
-                vba: { count: statistics.vba_modules ?? 0, status: 'completed', items: buildItems(statistics.module_names) },
+                vba: { count: statistics.vba_modules ?? statistics.vba ?? 0, status: 'completed', items: buildItems(statistics.module_names) },
                 dependencies: { count: statistics.dependencies ?? 0, status: 'completed' },
             });
         }
@@ -368,153 +381,198 @@ export default function Step2Analyze() {
         ].includes(normalizedJobState) || (message.percentage && message.percentage >= 48);
 
         if (isFinishedAnalyzing) {
-            finalizeAnalysisCompletion(message.id || state.analysisJobId);
-        } else if (statistics && Object.keys(statistics).length > 0 && !state.analysisComplete) {
-            // intermediate progress
+            finalizeAnalysisCompletion(message.id || activeJobIdRef.current);
         }
 
         if (normalizedJobState === 'failed') {
             setAnalysisError(message.error || 'Analysis failed');
             setIsAnalyzing(false);
         }
-    }, [actions]);
+    }, [actions, finalizeAnalysisCompletion]);
 
-    // Start the analysis job on mount and hold loader until ready
+    // Step 2 Lifecycle Part 1: Start conversion job on mount if no active job ID
     useEffect(() => {
-        let pollingInterval = null;
-
-        const startAnalysis = async () => {
+        if ((selectedFile || localSource) && !state.analysisJobId) {
             if (startedRef.current) return;
             startedRef.current = true;
             setIsAnalyzing(true);
             setAnalysisError(null);
 
-            try {
-                const config = state.config || {};
-                const job = localSource
-                    ? await createLocalJob(localSource.path, config)
-                    : selectedFile
-                        ? await createJob(selectedFile, config)
-                        : null;
+            const runCreate = async () => {
+                try {
+                    const config = state.config || {};
+                    const job = localSource
+                        ? await createLocalJob(localSource.path, config)
+                        : selectedFile
+                            ? await createJob(selectedFile, config)
+                            : null;
 
-                if (job && job.id) {
-                    actions.setAnalysisJob(job.id);
-                    
-                    // 1. WebSocket stream connection
-                    const websocket = connectProgressWebSocket(job.id, processJobUpdate);
-                    setWs(websocket);
-
-                    // 2. Reliable backup polling every 1.5s
-                    pollingInterval = setInterval(async () => {
-                        try {
-                            const updatedJob = await getJob(job.id);
-                            if (updatedJob) {
-                                processJobUpdate(updatedJob);
-                                const normalizedJobState = String(updatedJob.state || '').toLowerCase();
-                                const isFinishedAnalyzing = [
-                                    'supportability_analyzed',
-                                    'generating_database',
-                                    'generating_backend',
-                                    'generating_frontend',
-                                    'generating_reports',
-                                    'validating_build',
-                                    'self_healing_repair',
-                                    'completed'
-                                ].includes(normalizedJobState) || (updatedJob.percentage && updatedJob.percentage >= 48);
-
-                                if (isFinishedAnalyzing) {
-                                    clearInterval(pollingInterval);
-                                    finalizeAnalysisCompletion(job.id);
-                                } else if (normalizedJobState === 'failed') {
-                                    clearInterval(pollingInterval);
-                                    if (typeof actions.failAnalysisTimer === 'function') {
-                                        actions.failAnalysisTimer(updatedJob.error || 'Analysis failed');
-                                    }
-                                    setAnalysisError(updatedJob.error || 'Analysis failed');
-                                    setIsAnalyzing(false);
-                                }
-                            }
-                        } catch (e) {
-                            // ignore transient polling errors
-                        }
-                    }, 1500);
-
-                } else {
-                    // Fallback to local parsing completion if no backend is running
-                    setTimeout(() => {
-                        actions.setAnalysisComplete(true);
-                        setIsAnalyzing(false);
-                    }, 4000);
-                }
-            } catch (err) {
-                console.warn('Backend job notice (using local binary scan):', err.message);
-                setTimeout(() => {
-                    actions.setAnalysisComplete(true);
+                    if (job && job.id) {
+                        actions.setAnalysisJob(job.id);
+                    } else {
+                        setTimeout(() => {
+                            actions.setAnalysisComplete(true);
+                            setIsAnalyzing(false);
+                        }, 4000);
+                    }
+                } catch (err) {
+                    console.warn('Backend job notice (using local binary scan):', err.message);
+                    setAnalysisError(err.message || 'Failed to start conversion job');
                     setIsAnalyzing(false);
-                }, 4000);
+                }
+            };
+
+            runCreate();
+        }
+    }, [selectedFile, localSource, state.analysisJobId, state.config, actions]);
+
+    // Step 2 Lifecycle Part 2: Dedicated job monitoring (Polling + WebSocket)
+    useEffect(() => {
+        const jobId = state.analysisJobId;
+        if (!jobId) return;
+
+        // If already completed and has matching discovery, avoid duplicate monitoring
+        if (state.analysisComplete && analysisResult && analysisResult.job_id === jobId) {
+            setIsAnalyzing(false);
+            return;
+        }
+
+        let isMounted = true;
+        let pollingTimer = null;
+        let websocket = null;
+
+        const checkJobStatus = async () => {
+            try {
+                const updatedJob = await getJob(jobId);
+                if (!isMounted || !updatedJob) return;
+                processJobUpdate(updatedJob);
+                const normalizedJobState = String(updatedJob.state || '').toLowerCase();
+                const isFinishedAnalyzing = [
+                    'supportability_analyzed',
+                    'generating_database',
+                    'generating_backend',
+                    'generating_frontend',
+                    'generating_reports',
+                    'validating_build',
+                    'self_healing_repair',
+                    'completed'
+                ].includes(normalizedJobState) || (updatedJob.percentage && updatedJob.percentage >= 48);
+
+                if (isFinishedAnalyzing) {
+                    if (pollingTimer) clearInterval(pollingTimer);
+                    finalizeAnalysisCompletion(jobId);
+                } else if (normalizedJobState === 'failed') {
+                    if (pollingTimer) clearInterval(pollingTimer);
+                    if (typeof actions.failAnalysisTimer === 'function') {
+                        actions.failAnalysisTimer(updatedJob.error || 'Analysis failed');
+                    }
+                    setAnalysisError(updatedJob.error || 'Analysis failed');
+                    setIsAnalyzing(false);
+                }
+            } catch (e) {
+                // transient polling error
             }
         };
 
-        if (state.analysisJobId && state.analysisComplete && !hasFetchedDiscoveryRef.current && !analysisResult?.tables) {
-            hasFetchedDiscoveryRef.current = true;
-            getJobDiscovery(state.analysisJobId).then(discovery => {
-                if (discovery) {
-                    actions.setAnalysisResult(discovery);
-                    actions.updateAnalysisProgress({
-                        tables: { count: discovery.statistics.tables, status: 'completed', items: discovery.tables },
-                        queries: { count: discovery.statistics.queries, status: 'completed', items: discovery.queries },
-                        forms: { count: discovery.statistics.forms, status: 'completed', items: discovery.forms },
-                        reports: { count: discovery.statistics.reports, status: 'completed', items: discovery.reports },
-                        macros: { count: discovery.statistics.macros, status: 'completed', items: discovery.macros },
-                        vba: { count: discovery.statistics.vba_modules, status: 'completed', items: discovery.modules },
-                        dependencies: { count: discovery.statistics.dependencies, status: 'completed' },
-                    });
+        // Immediate poll right away
+        checkJobStatus();
+
+        // WebSocket stream connection
+        try {
+            websocket = connectProgressWebSocket(jobId, (msg) => {
+                if (isMounted) {
+                    processJobUpdate(msg);
+                    const normalizedJobState = String(msg.state || '').toLowerCase();
+                    const isFinishedAnalyzing = [
+                        'supportability_analyzed',
+                        'generating_database',
+                        'generating_backend',
+                        'generating_frontend',
+                        'generating_reports',
+                        'validating_build',
+                        'self_healing_repair',
+                        'completed'
+                    ].includes(normalizedJobState) || (msg.percentage && msg.percentage >= 48);
+
+                    if (isFinishedAnalyzing) {
+                        if (pollingTimer) clearInterval(pollingTimer);
+                        finalizeAnalysisCompletion(jobId);
+                    }
                 }
-            }).catch(() => {});
+            });
+            setWs(websocket);
+        } catch (e) {
+            console.debug('WebSocket connection notice:', e);
         }
 
-        if ((selectedFile || localSource) && !state.analysisJobId) {
-            startAnalysis();
-        } else if (state.analysisComplete) {
-            setIsAnalyzing(false);
-        }
+        // Reliable backup polling every 1.5s
+        pollingTimer = setInterval(checkJobStatus, 1500);
 
-        return () => { 
-            if (ws) ws.close(); 
-            if (pollingInterval) clearInterval(pollingInterval);
+        return () => {
+            isMounted = false;
+            if (pollingTimer) clearInterval(pollingTimer);
+            if (websocket) {
+                try { websocket.close(); } catch {}
+            }
         };
-    }, [selectedFile, localSource, processJobUpdate, state.analysisJobId, state.analysisComplete, actions]);
+    }, [state.analysisJobId, state.analysisComplete, analysisResult, processJobUpdate, finalizeAnalysisCompletion, actions]);
 
-    // Dynamic counts
+    // Authoritative dynamic counts: analysisResult is the single source of truth
     const getCount = (key) => {
+        // 1. Authoritative Backend Analysis Result (Highest Priority)
+        if (analysisResult) {
+            if (key === 'vba') {
+                if (analysisResult.statistics?.vba_modules !== undefined) return analysisResult.statistics.vba_modules;
+                if (analysisResult.statistics?.vba !== undefined) return analysisResult.statistics.vba;
+                if (Array.isArray(analysisResult.modules)) return analysisResult.modules.length;
+            } else {
+                if (analysisResult.statistics?.[key] !== undefined) return analysisResult.statistics[key];
+                if (Array.isArray(analysisResult[key])) return analysisResult[key].length;
+            }
+        }
+
+        // 2. Live progress updates from backend polling / WebSocket
         if (analysisProgress?.[key]?.count !== undefined && analysisProgress[key].count !== 0) {
             return analysisProgress[key].count;
         }
         if (analysisProgress?.[key]?.items && Array.isArray(analysisProgress[key].items) && analysisProgress[key].items.length > 0) {
             return analysisProgress[key].items.length;
         }
-        if (parsedData?.[key]?.count !== undefined) {
+
+        // 3. Fallback client-side regex binary scan ONLY if backend has not finished
+        if (parsedData?.[key]?.count !== undefined && !state.analysisComplete) {
             return parsedData[key].count;
         }
-        if (analysisResult?.[key] && Array.isArray(analysisResult[key]) && analysisResult[key].length > 0) {
-            return analysisResult[key].length;
+
+        // 4. Default to analysisProgress count
+        if (analysisProgress?.[key]?.count !== undefined) {
+            return analysisProgress[key].count;
         }
-        if (analysisResult?.statistics?.[key] !== undefined) {
-            return analysisResult.statistics[key];
-        }
+
         return 0;
     };
 
     const getItems = (key) => {
-        if (analysisResult?.[key] && Array.isArray(analysisResult[key]) && analysisResult[key].length > 0) {
-            return analysisResult[key];
+        // 1. Authoritative Backend Analysis Result (Highest Priority)
+        if (analysisResult) {
+            if (key === 'vba') {
+                if (Array.isArray(analysisResult.modules) && analysisResult.modules.length > 0) return analysisResult.modules;
+                if (Array.isArray(analysisResult.vba) && analysisResult.vba.length > 0) return analysisResult.vba;
+            } else if (Array.isArray(analysisResult[key]) && analysisResult[key].length > 0) {
+                return analysisResult[key];
+            }
         }
+
+        // 2. Live progress updates from backend polling / WebSocket
         if (analysisProgress?.[key]?.items && Array.isArray(analysisProgress[key].items) && analysisProgress[key].items.length > 0) {
             return analysisProgress[key].items;
         }
-        if (parsedData?.[key]?.items && Array.isArray(parsedData[key].items) && parsedData[key].items.length > 0) {
+
+        // 3. Fallback client-side regex scan ONLY if backend has not finished
+        if (parsedData?.[key]?.items && Array.isArray(parsedData[key].items) && parsedData[key].items.length > 0 && !state.analysisComplete) {
             return parsedData[key].items;
         }
+
         return [];
     };
 
@@ -789,14 +847,18 @@ export default function Step2Analyze() {
                         {/* Middle Cards Grid */}
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: isAutoFit ? '0.75rem' : '1rem', width: '100%' }}>
                             <ObjectDistributionChart data={effectiveProgress} />
-                            <TopTablesList progress={effectiveProgress} result={analysisResult} />
-                            <KeyInsights progress={effectiveProgress} result={analysisResult} />
+                            {migrationScope.database && (
+                                <TopTablesList progress={effectiveProgress} result={analysisResult} />
+                            )}
+                            <KeyInsights progress={effectiveProgress} result={analysisResult} scope={migrationScope} />
                         </div>
 
                         {/* Lower Middle Cards Grid */}
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: isAutoFit ? '0.75rem' : '1rem', width: '100%' }}>
-                            <RelationshipDiagram data={effectiveProgress} />
-                        </div>
+                        {migrationScope.database && (
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: isAutoFit ? '0.75rem' : '1rem', width: '100%' }}>
+                                <RelationshipDiagram data={effectiveProgress} />
+                            </div>
+                        )}
                     </>
                 )}
             </div>

@@ -123,7 +123,7 @@ async def generate_brd_for_job(
 
     # Format tables and queries for prompt based on targets
     table_names = [t.get("name", "") for t in facts.get("tables", [])[:15]] if has_database else []
-    query_names = [q.get("name", "") for q in facts.get("queries", [])[:10]] if (has_database or has_backend) else []
+    query_names = [q.get("name", "") for q in facts.get("queries", [])[:10]] if has_database else []
     form_names = [f.get("name", "") for f in facts.get("forms", [])[:10]] if has_frontend else []
     report_names = [r.get("name", "") for r in facts.get("reports", [])[:8]] if has_frontend else []
     macro_names = [m.get("name", "") for m in facts.get("macros", [])[:8]] if has_backend else []
@@ -155,7 +155,7 @@ async def generate_brd_for_job(
         source_file_size=facts.get("source_file_size", 0),
         tables_count=facts.get("tables_count", 0) if has_database else 0,
         tables_list=", ".join(table_names) if table_names else "None (Database unselected)",
-        queries_count=facts.get("queries_count", 0) if (has_database or has_backend) else 0,
+        queries_count=facts.get("queries_count", 0) if has_database else 0,
         queries_list=", ".join(query_names) if query_names else "None (Queries unselected)",
         forms_count=facts.get("forms_count", 0) if has_frontend else 0,
         forms_list=", ".join(form_names) if form_names else "None (Frontend unselected)",
@@ -189,9 +189,9 @@ async def generate_brd_for_job(
 
         scope_parts = []
         if has_database:
-            scope_parts.append(f"{facts.get('tables_count', 0)} relational tables to PostgreSQL")
+            scope_parts.append(f"{facts.get('tables_count', 0)} relational tables and {facts.get('queries_count', 0)} queries to PostgreSQL")
         if has_backend:
-            scope_parts.append(f"{facts.get('queries_count', 0)} queries and {facts.get('vba_modules_count', 0)} VBA modules to Spring Boot")
+            scope_parts.append(f"{facts.get('macros_count', 0)} macros and {facts.get('vba_modules_count', 0)} VBA modules to Spring Boot")
         if has_frontend:
             scope_parts.append(f"{facts.get('forms_count', 0)} screens and {facts.get('reports_count', 0)} reports to React")
         scope_str = ", ".join(scope_parts) if scope_parts else "selected application artifacts"
@@ -201,9 +201,9 @@ async def generate_brd_for_job(
         elif has_frontend:
             overview_summary = f"The {project_name} application is a legacy Microsoft Access solution modernizing {facts.get('forms_count', 0)} UI screens and {facts.get('reports_count', 0)} reports to React."
         elif has_database:
-            overview_summary = f"The {project_name} application is a legacy Microsoft Access solution migrating {facts.get('tables_count', 0)} relational tables to PostgreSQL."
+            overview_summary = f"The {project_name} application is a legacy Microsoft Access solution migrating {facts.get('tables_count', 0)} relational tables and {facts.get('queries_count', 0)} queries to PostgreSQL."
         elif has_backend:
-            overview_summary = f"The {project_name} application is a legacy Microsoft Access solution modernizing {facts.get('queries_count', 0)} queries and {facts.get('vba_modules_count', 0)} VBA modules to Spring Boot."
+            overview_summary = f"The {project_name} application is a legacy Microsoft Access solution modernizing {facts.get('macros_count', 0)} macros and {facts.get('vba_modules_count', 0)} VBA modules to Spring Boot."
         else:
             overview_summary = f"The {project_name} application is a legacy Microsoft Access solution."
 

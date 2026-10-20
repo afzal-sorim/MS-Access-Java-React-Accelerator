@@ -293,19 +293,29 @@ export default function Step1SelectApplication() {
     /* ── file handling ── */
     const handleFileSelect = useCallback((file) => {
         if (!file) return;
-        const validExtensions = ['.accdb', '.mdb'];
+        const validExtensions = ['.accdb', '.mdb', '.accdr'];
         const fileName = file.name.toLowerCase();
         if (!validExtensions.some(ext => fileName.endsWith(ext))) {
-            setFileError('Please select a valid Microsoft Access file (.accdb or .mdb)');
+            setFileError('Please select a valid Microsoft Access file (.accdb, .mdb, or .accdr)');
             return;
         }
         setFileError(null);
         actions.setFile(file);
+        const ext = fileName.endsWith('.accdb')
+            ? '.accdb'
+            : fileName.endsWith('.accdr')
+            ? '.accdr'
+            : '.mdb';
+        const formatLabel = ext === '.accdb'
+            ? 'Access 2007-2016+ (.accdb)'
+            : ext === '.accdr'
+            ? 'Access Runtime (.accdr)'
+            : 'Access 2000-2003 (.mdb)';
         actions.setFileMetadata({
             name: file.name, size: file.size,
             formattedSize: formatFileSize(file.size),
-            extension: fileName.endsWith('.accdb') ? '.accdb' : '.mdb',
-            format: fileName.endsWith('.accdb') ? 'Access 2007-2016+ (.accdb)' : 'Access 2000-2003 (.mdb)',
+            extension: ext,
+            format: formatLabel,
             lastModified: new Date(file.lastModified).toLocaleDateString(),
         });
     }, [actions]);
@@ -359,7 +369,7 @@ export default function Step1SelectApplication() {
     const renderSourceRow = (source, key) => (
         <button key={key} className="btn btn-secondary" onClick={() => selectLocalPath(source.path)} disabled={validating}
             style={{ display:'flex', alignItems:'center', gap:'0.75rem', width:'100%', textAlign:'left', justifyContent:'flex-start', padding:'0.75rem', marginBottom:'0.5rem', border: localSource?.path === source.path ? '2px solid var(--color-success)' : '1.5px solid #C7D2FE' }}>
-            <span style={{ fontSize:'1.5rem' }}>{source.extension === '.accdb' ? '🗃️' : '📄'}</span>
+            <span style={{ fontSize:'1.5rem' }}>{['.accdb', '.accdr'].includes(source.extension) ? '🗃️' : '📄'}</span>
             <span style={{ flex:1, minWidth:0 }}>
                 <span style={{ display:'block', fontWeight:600, fontSize:'0.9375rem' }}>{source.name}</span>
                 <span style={{ display:'block', fontSize:'0.75rem', color:'#6B6B8A', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{source.path}</span>
@@ -490,7 +500,7 @@ export default function Step1SelectApplication() {
                                 onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px) rotateX(2deg)'; e.currentTarget.style.boxShadow = '0 12px 24px rgba(55,48,163,0.12)'; }}
                                 onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0) rotateX(0)'; e.currentTarget.style.boxShadow = 'none'; }}
                             >
-                                <input ref={fileInputRef} type="file" accept=".accdb,.mdb" onChange={handleFileInputChange} style={{ display:'none' }} />
+                                <input ref={fileInputRef} type="file" accept=".accdb,.mdb,.accdr" onChange={handleFileInputChange} style={{ display:'none' }} />
 
                                 {/* Animated illustration */}
                                 <DropzoneIllustration />
@@ -507,7 +517,7 @@ export default function Step1SelectApplication() {
                                     </span>
                                 </p>
                                 <p style={{ fontSize:'0.8rem', color:'#6B6B8A' }}>
-                                    Supported formats: <strong style={{ color:'#15133A' }}>.accdb</strong> (Access 2007+) or <strong style={{ color:'#15133A' }}>.mdb</strong> (Access 2000-2003)
+                                    Supported formats: <strong style={{ color:'#15133A' }}>.accdb</strong> (Access 2007+), <strong style={{ color:'#15133A' }}>.mdb</strong> (Access 2000-2003), or <strong style={{ color:'#15133A' }}>.accdr</strong> (Access Runtime)
                                 </p>
                             </div>
 
@@ -524,7 +534,7 @@ export default function Step1SelectApplication() {
                                         </div>
                                         <div>
                                             <div style={{ fontSize:'0.8rem', fontWeight:700, color:'#15133A', lineHeight:1.2 }}>Single Access file</div>
-                                            <div style={{ fontSize:'0.7rem', color:'#6B6B8A', lineHeight:1.3 }}>(.accdb / .mdb)</div>
+                                            <div style={{ fontSize:'0.7rem', color:'#6B6B8A', lineHeight:1.3 }}>(.accdb / .mdb / .accdr)</div>
                                         </div>
                                     </div>
                                     <div style={{ width:'1.5px', height:36, background:'#C7D2FE', flexShrink:0 }}/>
@@ -643,7 +653,7 @@ export default function Step1SelectApplication() {
                             <div style={{ marginBottom:'1.5rem' }}>
                                 <h4 style={{ fontSize:'0.875rem', fontWeight:600, marginBottom:'0.75rem', color:'#15133A' }}>Or enter a full path on the converter machine</h4>
                                 <div style={{ display:'flex', gap:'0.5rem', flexWrap:'wrap' }}>
-                                    <input type="text" className="form-control" placeholder="C:\path\to\YourDatabase.accdb" value={manualPath}
+                                    <input type="text" className="form-control" placeholder="C:\path\to\YourDatabase.accdb, .accdr, or .mdb" value={manualPath}
                                         onChange={e => setManualPath(e.target.value)}
                                         onKeyDown={e => { if (e.key==='Enter' && manualPath.trim()) selectLocalPath(manualPath.trim()); }}
                                         style={{ flex:1, minWidth:260 }}/>
@@ -659,7 +669,7 @@ export default function Step1SelectApplication() {
                         <div style={{ background:'#F8FAFC', border:'1.5px solid var(--color-success)', borderRadius:16, padding:'1.5rem' }}>
                             <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:'1rem', flexWrap:'wrap' }}>
                                 <div style={{ display:'flex', alignItems:'center', gap:'1rem' }}>
-                                    <div style={{ fontSize:'3rem' }}>{localSource.extension==='.accdb' ? '🗃️' : '📄'}</div>
+                                    <div style={{ fontSize:'3rem' }}>{['.accdb', '.accdr'].includes(localSource.extension) ? '🗃️' : '📄'}</div>
                                     <div style={{ minWidth:0 }}>
                                         <h3 style={{ fontSize:'1rem', fontWeight:700, color:'#15133A' }}>{localSource.name}</h3>
                                         <p style={{ color:'#6B6B8A', fontSize:'0.85rem', marginTop:2 }}>{localSource.formatted_size} • {localSource.format}</p>

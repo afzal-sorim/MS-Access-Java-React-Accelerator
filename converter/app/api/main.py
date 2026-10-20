@@ -309,6 +309,8 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
         if not job:
             return
 
+        migration_scope = job.migration_scope or {"frontend": True, "backend": True, "database": True}
+
         job_dir = OUTPUT_DIR / job.id
         job_dir.mkdir(parents=True, exist_ok=True)
         job.output_path = str(job_dir)
@@ -319,14 +321,18 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
         async def update_state(new_state: JobState, step: str = None, percentage: float = 0.0, description: str = ""):
             job.transition_to(new_state)
             progress_dict = dict(job.progress or {})
+            current_scope = (job.migration_scope if (hasattr(job, "migration_scope") and job.migration_scope) else migration_scope) or {"frontend": True, "backend": True, "database": True}
+            has_db = bool(current_scope.get("database", False))
+            has_fe = bool(current_scope.get("frontend", False))
+            has_be = bool(current_scope.get("backend", False))
             stats = {
-                "tables": job.tables_count or 0,
-                "queries": job.queries_count or 0,
-                "forms": job.forms_count or 0,
-                "reports": job.reports_count or 0,
-                "macros": job.macros_count or 0,
-                "vba_modules": job.vba_modules_count or 0,
-                "dependencies": getattr(job, "dependencies_count", 0) or 0,
+                "tables": (job.tables_count or 0) if has_db else 0,
+                "queries": (job.queries_count or 0) if has_db else 0,
+                "forms": (job.forms_count or 0) if has_fe else 0,
+                "reports": (job.reports_count or 0) if has_fe else 0,
+                "macros": (job.macros_count or 0) if has_be else 0,
+                "vba_modules": (job.vba_modules_count or 0) if has_be else 0,
+                "dependencies": (getattr(job, "dependencies_count", 0) or 0) if has_be else 0,
             }
             progress_dict.update({
                 **stats,
@@ -367,6 +373,7 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
         extract_log = await log_build("extraction", "run_extraction")
 
         extract_dir = job_dir / ".extract"
+        extract_dir.mkdir(parents=True, exist_ok=True)
         # run_extraction is CPU/COM-bound and blocking; run in thread to keep event loop alive.
         extraction = await asyncio.to_thread(run_extraction, job.source_file, str(extract_dir))
         await extraction_repo.create(job.id, extraction)
@@ -1041,8 +1048,8 @@ async def create_job(
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file provided")
 
-    if not file.filename.lower().endswith(('.accdb', '.mdb')):
-        raise HTTPException(status_code=400, detail="File must be .accdb or .mdb")
+    if not file.filename.lower().endswith(('.accdb', '.mdb', '.accdr')):
+        raise HTTPException(status_code=400, detail="File must be .accdb, .mdb, or .accdr")
 
     job_id = str(uuid.uuid4())[:8]
 
@@ -1180,12 +1187,12 @@ async def list_jobs(
             result=JobResult(**job.result) if job.result else None,
             error=job.error,
             statistics={
-                "tables": job.tables_count,
-                "queries": job.queries_count,
-                "forms": job.forms_count,
-                "reports": job.reports_count,
-                "macros": job.macros_count,
-                "vba_modules": job.vba_modules_count,
+                "tables": (job.tables_count or 0) if bool((job.migration_scope or {}).get("database", True)) else 0,
+                "queries": (job.queries_count or 0) if bool((job.migration_scope or {}).get("database", True)) else 0,
+                "forms": (job.forms_count or 0) if bool((job.migration_scope or {}).get("frontend", True)) else 0,
+                "reports": (job.reports_count or 0) if bool((job.migration_scope or {}).get("frontend", True)) else 0,
+                "macros": (job.macros_count or 0) if bool((job.migration_scope or {}).get("backend", True)) else 0,
+                "vba_modules": (job.vba_modules_count or 0) if bool((job.migration_scope or {}).get("backend", True)) else 0,
             },
         )
         for job in jobs
@@ -1203,6 +1210,7 @@ async def get_job(job_id: str, db: AsyncSession = Depends(get_db)):
     extract_path = getattr(job, "extraction_path", None)
     candidate_paths = [
         extract_path,
+        str(OUTPUT_DIR / job_id / ".extract" / "extraction.json"),
         str(Path("converter/outputs") / job_id / ".extract" / "extraction.json"),
         str(Path(job.output_path or "") / ".extract" / "extraction.json") if job.output_path else None,
     ]
@@ -1214,6 +1222,28 @@ async def get_job(job_id: str, db: AsyncSession = Depends(get_db)):
                 break
             except Exception:
                 pass
+
+    if not extraction:
+        ext_repo = ExtractionRepository(db)
+        ext_model = await ext_repo.get(job_id)
+        if ext_model and ext_model.data:
+            extraction = ext_model.data
+
+    ir_repo = IRRepository(db)
+    ir_model = await ir_repo.get(job_id)
+    ir_data = ir_model.data if ir_model and ir_model.data else {}
+
+    migration_scope = job.migration_scope or {"frontend": True, "backend": True, "database": True}
+    has_db = bool(migration_scope.get("database", False))
+    has_fe = bool(migration_scope.get("frontend", False))
+    has_be = bool(migration_scope.get("backend", False))
+
+    raw_tables = extraction.get("tables") or ir_data.get("tables") or []
+    raw_queries = extraction.get("queries") or ir_data.get("queries") or []
+    raw_forms = extraction.get("forms") or ir_data.get("forms") or []
+    raw_reports = extraction.get("reports") or ir_data.get("reports") or []
+    raw_macros = extraction.get("macros") or ir_data.get("macros") or []
+    raw_modules = extraction.get("modules") or ir_data.get("modules") or []
 
     return JobResponse(
         id=job.id,
@@ -1226,19 +1256,19 @@ async def get_job(job_id: str, db: AsyncSession = Depends(get_db)):
         result=JobResult(**job.result) if job.result else None,
         error=job.error,
         statistics={
-            "tables": job.tables_count if job.tables_count is not None else len(extraction.get("tables", [])),
-            "queries": job.queries_count if job.queries_count is not None else len(extraction.get("queries", [])),
-            "forms": job.forms_count if job.forms_count is not None else len(extraction.get("forms", [])),
-            "reports": job.reports_count if job.reports_count is not None else len(extraction.get("reports", [])),
-            "macros": job.macros_count if job.macros_count is not None else len(extraction.get("macros", [])),
-            "vba_modules": job.vba_modules_count if job.vba_modules_count is not None else len(extraction.get("modules", [])),
-            "table_names": [t.get("name") if isinstance(t, dict) else t for t in extraction.get("tables", [])],
-            "query_names": [q.get("name") if isinstance(q, dict) else q for q in extraction.get("queries", [])],
-            "form_names": [f.get("name") if isinstance(f, dict) else f for f in extraction.get("forms", [])],
-            "report_names": [r.get("name") if isinstance(r, dict) else r for r in extraction.get("reports", [])],
-            "macro_names": [m.get("name") if isinstance(m, dict) else m for m in extraction.get("macros", [])],
-            "module_names": [m.get("name") if isinstance(m, dict) else m for m in extraction.get("modules", [])],
-            "dependencies": getattr(job, "dependencies_count", 0) or 0,
+            "tables": (job.tables_count if job.tables_count is not None else len(raw_tables)) if has_db else 0,
+            "queries": (job.queries_count if job.queries_count is not None else len(raw_queries)) if has_db else 0,
+            "forms": (job.forms_count if job.forms_count is not None else len(raw_forms)) if has_fe else 0,
+            "reports": (job.reports_count if job.reports_count is not None else len(raw_reports)) if has_fe else 0,
+            "macros": (job.macros_count if job.macros_count is not None else len(raw_macros)) if has_be else 0,
+            "vba_modules": (job.vba_modules_count if job.vba_modules_count is not None else len(raw_modules)) if has_be else 0,
+            "table_names": [t.get("name") if isinstance(t, dict) else t for t in raw_tables] if has_db else [],
+            "query_names": [q.get("name") if isinstance(q, dict) else q for q in raw_queries] if has_db else [],
+            "form_names": [f.get("name") if isinstance(f, dict) else f for f in raw_forms] if has_fe else [],
+            "report_names": [r.get("name") if isinstance(r, dict) else r for r in raw_reports] if has_fe else [],
+            "macro_names": [m.get("name") if isinstance(m, dict) else m for m in raw_macros] if has_be else [],
+            "module_names": [m.get("name") if isinstance(m, dict) else m for m in raw_modules] if has_be else [],
+            "dependencies": (getattr(job, "dependencies_count", 0) or 0) if has_be else 0,
         },
     )
 
@@ -1248,6 +1278,7 @@ async def get_job_discovery(job_id: str, db: AsyncSession = Depends(get_db)):
     """Get full real extracted discovery objects for any database."""
     job_repo = JobRepository(db)
     ir_repo = IRRepository(db)
+    ext_repo = ExtractionRepository(db)
     job = await job_repo.get(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
@@ -1257,6 +1288,7 @@ async def get_job_discovery(job_id: str, db: AsyncSession = Depends(get_db)):
     
     candidate_paths = [
         extract_path,
+        str(OUTPUT_DIR / job_id / ".extract" / "extraction.json"),
         str(Path("converter/outputs") / job_id / ".extract" / "extraction.json"),
         str(Path(job.output_path or "") / ".extract" / "extraction.json") if job.output_path else None,
     ]
@@ -1268,9 +1300,14 @@ async def get_job_discovery(job_id: str, db: AsyncSession = Depends(get_db)):
             except Exception:
                 pass
 
+    if not extraction:
+        ext_model = await ext_repo.get(job_id)
+        if ext_model and ext_model.data:
+            extraction = ext_model.data
+
     # Enrich with IR data if available for detailed columns and relationships
     ir_model = await ir_repo.get(job_id)
-    ir_data = ir_model.data if ir_model else {}
+    ir_data = ir_model.data if ir_model and ir_model.data else {}
 
     tables = []
     if ir_data.get("tables"):
@@ -1296,14 +1333,17 @@ async def get_job_discovery(job_id: str, db: AsyncSession = Depends(get_db)):
     relationships = ir_data.get("relationships") or extraction.get("relationships", [])
 
     migration_scope = job.migration_scope or {"frontend": True, "backend": True, "database": True}
-    
-    tables = tables if migration_scope.get("database", True) else []
-    queries = extraction.get("queries", []) if migration_scope.get("database", True) else []
-    forms = extraction.get("forms", []) if migration_scope.get("frontend", True) else []
-    reports = extraction.get("reports", []) if migration_scope.get("frontend", True) else []
-    macros = extraction.get("macros", []) if migration_scope.get("backend", True) else []
-    modules = extraction.get("modules", []) if migration_scope.get("backend", True) else []
-    relationships = relationships if migration_scope.get("database", True) else []
+    has_db = bool(migration_scope.get("database", False))
+    has_fe = bool(migration_scope.get("frontend", False))
+    has_be = bool(migration_scope.get("backend", False))
+
+    tables = tables if has_db else []
+    queries = (extraction.get("queries") or ir_data.get("queries") or []) if has_db else []
+    forms = (extraction.get("forms") or ir_data.get("forms") or []) if has_fe else []
+    reports = (extraction.get("reports") or ir_data.get("reports") or []) if has_fe else []
+    macros = (extraction.get("macros") or ir_data.get("macros") or []) if has_be else []
+    modules = (extraction.get("modules") or ir_data.get("modules") or []) if has_be else []
+    relationships = relationships if has_db else []
 
     return {
         "job_id": job.id,
@@ -1315,13 +1355,13 @@ async def get_job_discovery(job_id: str, db: AsyncSession = Depends(get_db)):
         "modules": modules,
         "relationships": relationships,
         "statistics": {
-            "tables": (job.tables_count if job.tables_count is not None else len(tables)) if migration_scope.get("database", True) else 0,
-            "queries": (job.queries_count if job.queries_count is not None else len(queries)) if migration_scope.get("database", True) else 0,
-            "forms": (job.forms_count if job.forms_count is not None else len(forms)) if migration_scope.get("frontend", True) else 0,
-            "reports": (job.reports_count if job.reports_count is not None else len(reports)) if migration_scope.get("frontend", True) else 0,
-            "macros": (job.macros_count if job.macros_count is not None else len(macros)) if migration_scope.get("backend", True) else 0,
-            "vba_modules": (job.vba_modules_count if job.vba_modules_count is not None else len(modules)) if migration_scope.get("backend", True) else 0,
-            "dependencies": (getattr(job, "dependencies_count", 0) or 0) if migration_scope.get("backend", True) else 0,
+            "tables": (job.tables_count if job.tables_count is not None else len(tables)) if has_db else 0,
+            "queries": (job.queries_count if job.queries_count is not None else len(queries)) if has_db else 0,
+            "forms": (job.forms_count if job.forms_count is not None else len(forms)) if has_fe else 0,
+            "reports": (job.reports_count if job.reports_count is not None else len(reports)) if has_fe else 0,
+            "macros": (job.macros_count if job.macros_count is not None else len(macros)) if has_be else 0,
+            "vba_modules": (job.vba_modules_count if job.vba_modules_count is not None else len(modules)) if has_be else 0,
+            "dependencies": (getattr(job, "dependencies_count", 0) or 0) if has_be else 0,
         }
     }
 
@@ -1338,15 +1378,19 @@ async def websocket_progress(websocket: WebSocket, job_id: str):
                 async with get_session() as session:
                     job_repo = JobRepository(session)
                     job = await job_repo.get_simple(job_id)
+                    migration_scope = job.migration_scope or {"frontend": True, "backend": True, "database": True}
+                    has_db = bool(migration_scope.get("database", False))
+                    has_fe = bool(migration_scope.get("frontend", False))
+                    has_be = bool(migration_scope.get("backend", False))
                     if job:
                         stats = {
-                            "tables": job.tables_count or 0,
-                            "queries": job.queries_count or 0,
-                            "forms": job.forms_count or 0,
-                            "reports": job.reports_count or 0,
-                            "macros": job.macros_count or 0,
-                            "vba_modules": job.vba_modules_count or 0,
-                            "dependencies": getattr(job, "dependencies_count", 0) or 0,
+                            "tables": (job.tables_count or 0) if has_db else 0,
+                            "queries": (job.queries_count or 0) if has_db else 0,
+                            "forms": (job.forms_count or 0) if has_fe else 0,
+                            "reports": (job.reports_count or 0) if has_fe else 0,
+                            "macros": (job.macros_count or 0) if has_be else 0,
+                            "vba_modules": (job.vba_modules_count or 0) if has_be else 0,
+                            "dependencies": (getattr(job, "dependencies_count", 0) or 0) if has_be else 0,
                         }
                         await websocket.send_json({
                             "state": job.state,

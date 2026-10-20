@@ -215,7 +215,6 @@ def render_brd_template(
     stakeholders_list = []
     if has_database:
         stakeholders_list.append(f'<li><strong>Database Administrators:</strong> Manage {tables_count} relational tables and PostgreSQL migrations.</li>')
-    if has_backend or has_database:
         stakeholders_list.append(f'<li><strong>Data Engineers:</strong> Maintain {queries_count} SQL query definitions and persistence layers.</li>')
     if has_frontend:
         stakeholders_list.append(f'<li><strong>Business Operations:</strong> Primary users of {forms_count} form screens in the modern UI.</li>')
@@ -228,7 +227,6 @@ def render_brd_template(
     success_criteria_list = []
     if has_database:
         success_criteria_list.append(f'<li><strong>Tables:</strong> 100% mapping of {tables_count} tables to PostgreSQL schema.</li>')
-    if has_backend or has_database:
         success_criteria_list.append(f'<li><strong>Queries:</strong> 100% translation of {queries_count} SQL objects.</li>')
     if has_frontend:
         success_criteria_list.append(f'<li><strong>Forms:</strong> 100% replication of {forms_count} form workflows in React.</li>')
@@ -238,7 +236,6 @@ def render_brd_template(
     scope_list_items = []
     if has_database:
         scope_list_items.append(f'<li><strong>{tables_count} Tables:</strong> {table_list_names}</li>')
-    if has_database or has_backend:
         scope_list_items.append(f'<li><strong>{queries_count} Queries:</strong> {query_list_names}</li>')
     if has_frontend:
         scope_list_items.append(f'<li><strong>{forms_count} Forms:</strong> {form_list_names}</li>')
@@ -691,7 +688,7 @@ def render_brd_template(
     # -------------------------------------------------------------
     # 23. QUERY REQUIREMENTS (Full SQL & Classification)
     # -------------------------------------------------------------
-    cond_23 = has_backend or has_database
+    cond_23 = has_database
     c23_read = []
     c23_write = []
     for q in queries_sorted:
@@ -731,7 +728,7 @@ def render_brd_template(
     c23 += "".join(c23_write) if c23_write else '<tr><td colspan="3">None detected</td></tr>'
     c23 += '</tbody></table></div>'
 
-    add_section("SECTION_23_QUERY_REQUIREMENTS", "Query Requirements", c23 if cond_23 else "", condition=cond_23, skip_reason="Backend or Database target required for Query requirements.")
+    add_section("SECTION_23_QUERY_REQUIREMENTS", "Query Requirements", c23 if cond_23 else "", condition=cond_23, skip_reason="Database target not selected for this migration.")
 
     # -------------------------------------------------------------
     # 24. SQL SERVER / PASSTHROUGH (Conditional)
@@ -1225,28 +1222,32 @@ def render_brd_template(
 
     # -------------------------------------------------------------
     # 48. APPENDICES
-    # -------------------------------------------------------------
-    # Appendix A - Database Object Inventory
+    # -----------------------------------------------------------    # Appendix A - Database Object Inventory
     status_tables = "Active / In Scope (PostgreSQL)" if has_database else "Excluded from Target Scope (Database Not Selected)"
-    status_queries = ("Active / In Scope (Spring Boot Repositories)" if has_backend else "Active / In Scope (PostgreSQL Views)") if (has_database or has_backend) else "Excluded from Target Scope (Not Selected)"
+    status_queries = ("Active / In Scope (Spring Boot Repositories)" if has_backend else "Active / In Scope (PostgreSQL Views)") if has_database else "Excluded from Target Scope (Database Not Selected)"
     status_forms = "Active / In Scope (React Views)" if has_frontend else "Excluded from Target Scope (Frontend Not Selected)"
     status_reports = "Active / In Scope (React Reports)" if has_frontend else "Excluded from Target Scope (Frontend Not Selected)"
     status_macros = "Active / In Scope (Spring Boot Workflows)" if has_backend else "Excluded from Target Scope (Backend Not Selected)"
     status_vba = "Active / In Scope (Spring Boot Services)" if has_backend else "Excluded from Target Scope (Backend Not Selected)"
 
-    app_a_rows = (
-        f'<tr><td>Business Tables</td><td>{tables_count}</td><td>Relational Entities</td><td>Schema Data Storage</td><td>{status_tables}</td></tr>'
-        f'<tr><td>System Tables</td><td>{system_tables_count}</td><td>Access Configuration</td><td>UI Metadata / Ribbons</td><td>Excluded from Data Migration</td></tr>'
-        f'<tr><td>SQL Queries</td><td>{queries_count}</td><td>Data Views & Filters</td><td>Query Engine</td><td>{status_queries}</td></tr>'
-        f'<tr><td>User Forms</td><td>{forms_count}</td><td>Interactive Screens</td><td>Desktop UI / Workstation UI</td><td>{status_forms}</td></tr>'
-        f'<tr><td>Output Reports</td><td>{reports_count}</td><td>Printable Documents</td><td>Access Report Runtime</td><td>{status_reports}</td></tr>'
-        f'<tr><td>Macros</td><td>{macros_count}</td><td>Event Procedures</td><td>Macro Actions</td><td>{status_macros}</td></tr>'
-        f'<tr><td>VBA Code Modules</td><td>{vba_count}</td><td>Business Logic ({total_loc:,} LOC)</td><td>VBA Engine</td><td>{status_vba}</td></tr>'
-    )
-
-    app_b_html = ""
-    app_c_html = ""
+    app_a_items = []
     if has_database:
+        app_a_items.append(f'<tr><td>Business Tables</td><td>{tables_count}</td><td>Relational Entities</td><td>Schema Data Storage</td><td>{status_tables}</td></tr>')
+        app_a_items.append(f'<tr><td>SQL Queries</td><td>{queries_count}</td><td>Data Views & Filters</td><td>Query Engine</td><td>{status_queries}</td></tr>')
+    if has_frontend:
+        app_a_items.append(f'<tr><td>User Forms</td><td>{forms_count}</td><td>Interactive Screens</td><td>Desktop UI / Workstation UI</td><td>{status_forms}</td></tr>')
+        app_a_items.append(f'<tr><td>Output Reports</td><td>{reports_count}</td><td>Printable Documents</td><td>Access Report Runtime</td><td>{status_reports}</td></tr>')
+    if has_backend:
+        app_a_items.append(f'<tr><td>Macros</td><td>{macros_count}</td><td>Event Procedures</td><td>Macro Actions</td><td>{status_macros}</td></tr>')
+        app_a_items.append(f'<tr><td>VBA Code Modules</td><td>{vba_count}</td><td>Business Logic ({total_loc:,} LOC)</td><td>VBA Engine</td><td>{status_vba}</td></tr>')
+    app_a_rows = "".join(app_a_items)
+
+    detailed_appendices = []
+    app_letter_ord = ord('B')
+
+    if has_database:
+        letter = chr(app_letter_ord)
+        app_letter_ord += 1
         app_b_rows = ""
         for t in tables_sorted:
             tname = t.get("name", "Unknown")
@@ -1263,8 +1264,8 @@ def render_brd_template(
                 f'<td>{esc(desc)}</td>'
                 f'</tr>\n'
             )
-        app_b_html = (
-            f'<h2 class="sub-title">Appendix B — Table Inventory</h2>\n'
+        detailed_appendices.append(
+            f'<h2 class="sub-title">Appendix {letter} — Table Inventory</h2>\n'
             f'<p>Inventory of all {tables_count} business data tables extracted from source database.</p>\n'
             f'<div class="table-wrapper">\n'
             f'  <table>\n'
@@ -1275,42 +1276,17 @@ def render_brd_template(
             f'  </table>\n'
             f'</div>\n'
         )
-        if has_frontend:
-            app_c_rows = ""
-            for f in forms_sorted:
-                fname = f.get("name", "Form")
-                rs = f.get("record_source", "Unbound")
-                ctrls = f.get("controls_count", 0)
-                fdesc = f.get("behavioral_description", "UI Screen")
-                app_c_rows += (
-                    f'<tr>'
-                    f'<td><code>{esc(fname)}</code></td>'
-                    f'<td><code>{esc(rs)}</code></td>'
-                    f'<td>{ctrls} Controls</td>'
-                    f'<td>React Form Screen</td>'
-                    f'<td>{esc(fdesc)}</td>'
-                    f'</tr>\n'
-                )
-            app_c_html = (
-                f'<h2 class="sub-title">Appendix C — User Interface Screen Inventory</h2>\n'
-                f'<p>Inventory of all {forms_count} form screens in scope for modern React frontend rendering.</p>\n'
-                f'<div class="table-wrapper">\n'
-                f'  <table>\n'
-                f'    <thead><tr>'
-                f'      <th>Form Name</th><th>Record Source</th><th>Controls</th><th>Classification</th><th>Functional Description</th>'
-                f'    </tr></thead>\n'
-                f'    <tbody>{app_c_rows}</tbody>\n'
-                f'  </table>\n'
-                f'</div>\n'
-            )
-    elif has_frontend:
-        app_b_rows = ""
+
+    if has_frontend:
+        letter = chr(app_letter_ord)
+        app_letter_ord += 1
+        app_c_rows = ""
         for f in forms_sorted:
             fname = f.get("name", "Form")
             rs = f.get("record_source", "Unbound")
             ctrls = f.get("controls_count", 0)
             fdesc = f.get("behavioral_description", "UI Screen")
-            app_b_rows += (
+            app_c_rows += (
                 f'<tr>'
                 f'<td><code>{esc(fname)}</code></td>'
                 f'<td><code>{esc(rs)}</code></td>'
@@ -1319,25 +1295,28 @@ def render_brd_template(
                 f'<td>{esc(fdesc)}</td>'
                 f'</tr>\n'
             )
-        app_b_html = (
-            f'<h2 class="sub-title">Appendix B — User Interface Screen Inventory</h2>\n'
+        detailed_appendices.append(
+            f'<h2 class="sub-title">Appendix {letter} — User Interface Screen Inventory</h2>\n'
             f'<p>Inventory of all {forms_count} form screens in scope for modern React frontend rendering.</p>\n'
             f'<div class="table-wrapper">\n'
             f'  <table>\n'
             f'    <thead><tr>'
             f'      <th>Form Name</th><th>Record Source</th><th>Controls</th><th>Classification</th><th>Functional Description</th>'
             f'    </tr></thead>\n'
-            f'    <tbody>{app_b_rows}</tbody>\n'
+            f'    <tbody>{app_c_rows}</tbody>\n'
             f'  </table>\n'
             f'</div>\n'
         )
-    elif has_backend:
-        app_b_rows = ""
+
+    if has_backend:
+        letter = chr(app_letter_ord)
+        app_letter_ord += 1
+        app_d_rows = ""
         for v in vba_sorted:
             vname = v.get("name", "Module")
             vloc = v.get("loc", 0)
             vdesc = v.get("description") or "VBA Business Logic Module mapped to Spring Boot Service."
-            app_b_rows += (
+            app_d_rows += (
                 f'<tr>'
                 f'<td><code>{esc(vname)}</code></td>'
                 f'<td>{vloc} LOC</td>'
@@ -1348,7 +1327,7 @@ def render_brd_template(
         for m in macros:
             mname = m.get("name", "Macro")
             mdesc = m.get("description") or "Event Procedure Macro mapped to Spring Boot Workflow."
-            app_b_rows += (
+            app_d_rows += (
                 f'<tr>'
                 f'<td><code>{esc(mname)}</code></td>'
                 f'<td>Macro Action</td>'
@@ -1356,24 +1335,24 @@ def render_brd_template(
                 f'<td>{esc(mdesc)}</td>'
                 f'</tr>\n'
             )
-        if not app_b_rows:
-            app_b_rows = '<tr><td colspan="4">No VBA modules or macros discovered in source file.</td></tr>'
-        app_b_html = (
-            f'<h2 class="sub-title">Appendix B — Backend Module & Automation Inventory</h2>\n'
+        if not app_d_rows:
+            app_d_rows = '<tr><td colspan="4">No VBA modules or macros discovered in source file.</td></tr>'
+        detailed_appendices.append(
+            f'<h2 class="sub-title">Appendix {letter} — Backend Module & Automation Inventory</h2>\n'
             f'<p>Inventory of all {vba_count} VBA code modules and {macros_count} macros in scope for Spring Boot service modernization.</p>\n'
             f'<div class="table-wrapper">\n'
             f'  <table>\n'
             f'    <thead><tr>'
             f'      <th>Module / Object Name</th><th>Complexity / LOC</th><th>Target Classification</th><th>Functional Description</th>'
             f'    </tr></thead>\n'
-            f'    <tbody>{app_b_rows}</tbody>\n'
+            f'    <tbody>{app_d_rows}</tbody>\n'
             f'  </table>\n'
             f'</div>\n'
         )
 
     c48 = (
         f'<h2 class="sub-title">Appendix A — Database Object Inventory</h2>\n'
-        f'<p>Complete summary of all {total_discovered_objects} database objects discovered in <code>{esc(source_file)}</code>.</p>\n'
+        f'<p>Summary of database objects in active migration scope discovered in <code>{esc(source_file)}</code>.</p>\n'
         f'<div class="table-wrapper">\n'
         f'  <table>\n'
         f'    <thead><tr>'
@@ -1382,8 +1361,7 @@ def render_brd_template(
         f'    <tbody>{app_a_rows}</tbody>\n'
         f'  </table>\n'
         f'</div>\n'
-        f'{app_b_html}'
-        f'{app_c_html}'
+        + "\n".join(detailed_appendices)
     )
     add_section("SECTION_48_APPENDICES", "Appendices", c48)
 

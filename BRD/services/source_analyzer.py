@@ -1030,32 +1030,39 @@ async def extract_project_facts(job_id: str, session: AsyncSession) -> Dict[str,
         "postgres_version": job.postgres_version or "18",
         "base_package": job.base_package or "com.generated.app",
         "feature_flags": feature_flags,
-        "tables": business_tables,
-        "tables_count": len(business_tables),
-        "system_tables": system_tables,
-        "system_tables_count": len(system_tables),
-        "queries": queries,
-        "queries_count": len(queries),
-        "forms": forms,
-        "forms_count": len(forms),
-        "reports": reports,
-        "reports_count": len(reports),
-        "macros": macros,
-        "macros_count": len(macros),
-        "vba_modules": vba_modules,
-        "vba_modules_count": len(vba_modules),
-        "vba_exports": vba_exports,
-        "runtime_objects": runtime_objects,
-        "runtime_objects_count": len(runtime_objects),
-        "relationships": relationships,
-        "relationships_count": len(relationships),
-        "vba_loc": vba_loc,
-        "sql_loc": sql_loc,
+        "tables": business_tables if has_database else [],
+        "tables_count": len(business_tables) if has_database else 0,
+        "system_tables": system_tables if has_database else [],
+        "system_tables_count": len(system_tables) if has_database else 0,
+        "queries": queries if has_database else [],
+        "queries_count": len(queries) if has_database else 0,
+        "forms": forms if has_frontend else [],
+        "forms_count": len(forms) if has_frontend else 0,
+        "reports": reports if has_frontend else [],
+        "reports_count": len(reports) if has_frontend else 0,
+        "macros": macros if has_backend else [],
+        "macros_count": len(macros) if has_backend else 0,
+        "vba_modules": vba_modules if has_backend else [],
+        "vba_modules_count": len(vba_modules) if has_backend else 0,
+        "vba_exports": vba_exports if has_backend else [],
+        "runtime_objects": runtime_objects if has_backend else [],
+        "runtime_objects_count": len(runtime_objects) if has_backend else 0,
+        "relationships": relationships if has_database else [],
+        "relationships_count": len(relationships) if has_database else 0,
+        "vba_loc": vba_loc if has_backend else 0,
+        "sql_loc": sql_loc if has_database else 0,
         "total_loc": total_loc,
-        "dependency_nodes": nodes,
-        "dependency_edges": edges,
-        "cycles": cycles,
-        "orphans": orphans,
+        "dependency_nodes": [
+            n for n in nodes
+            if (
+                (n.get("type") in ("TABLE", "QUERY") and has_database)
+                or (n.get("type") in ("FORM", "REPORT") and has_frontend)
+                or (n.get("type") in ("MACRO", "MODULE", "VBA") and has_backend)
+            )
+        ] if (has_database or has_backend or has_frontend) else [],
+        "dependency_edges": edges if (has_database or has_backend) else [],
+        "cycles": cycles if (has_database or has_backend) else [],
+        "orphans": orphans if (has_database or has_backend) else [],
         "supportability_items": [
             {
                 "object_name": s.object_name,
@@ -1066,5 +1073,10 @@ async def extract_project_facts(job_id: str, session: AsyncSession) -> Dict[str,
                 "reason": s.reason,
             }
             for s in sup_items
+            if (
+                (s.category in ("TABLE", "QUERY") and has_database)
+                or (s.category in ("FORM", "REPORT") and has_frontend)
+                or (s.category in ("MACRO", "MODULE", "VBA") and has_backend)
+            )
         ],
     }

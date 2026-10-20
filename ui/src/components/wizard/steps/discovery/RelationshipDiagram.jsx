@@ -23,21 +23,30 @@ const RelationshipDiagram = ({ data }) => {
 
     if (!tableItems || tableItems.length === 0) {
         return (
-            <div className="card" style={{ padding: '2rem', textAlign: 'center', background: '#fff', borderRadius: '16px', border: '1px solid #e2e8f0', gridColumn: 'span 2', minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🗄️</div>
-                <h3 style={{ margin: '0 0 0.5rem 0', color: '#1e293b' }}>Discovery in Progress</h3>
-                <p style={{ color: '#64748b', fontSize: '0.875rem' }}>Waiting for database schema analysis to complete...</p>
+            <div className="card" style={{ padding: '2.5rem', textAlign: 'center', background: '#fff', borderRadius: '16px', border: '1px solid #e2e8f0', gridColumn: 'span 2', minHeight: '300px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', marginBottom: '1rem' }}>
+                    <Layers size={24} />
+                </div>
+                <h3 style={{ margin: '0 0 0.5rem 0', color: '#1e293b', fontSize: '1rem', fontWeight: 700 }}>Detailed Entity-Relationship Diagram</h3>
+                <p style={{ color: '#64748b', fontSize: '0.875rem', margin: 0 }}>No database entities or relationships discovered for the current selection.</p>
             </div>
         );
     }
 
     const normalizeName = (name) => String(name || '').replace(/[\[\]`"]+/g, '').trim().toLowerCase();
 
+    // Valid relationships between all discovered tables
+    const tableNamesSet = new Set(tableItems.map(t => normalizeName(t.name)));
+    const validRelationships = relationships.filter(rel =>
+        tableNamesSet.has(normalizeName(rel.parent_table)) &&
+        tableNamesSet.has(normalizeName(rel.child_table))
+    );
+
     // Limit to first 12 tables for performance in discovery view
     const displayTables = tableItems.slice(0, 12);
     const displayTableNames = new Set(displayTables.map(t => normalizeName(t.name)));
 
-    const filteredRelationships = relationships.filter(rel =>
+    const filteredRelationships = validRelationships.filter(rel =>
         displayTableNames.has(normalizeName(rel.parent_table)) &&
         displayTableNames.has(normalizeName(rel.child_table))
     );
@@ -56,7 +65,7 @@ const RelationshipDiagram = ({ data }) => {
     // Calculate complexity for each table
     const getTableComplexity = (table) => {
         const colCount = table.columns?.length || 0;
-        const relCount = relationships.filter(r => normalizeName(r.parent_table) === normalizeName(table.name) || normalizeName(r.child_table) === normalizeName(table.name)).length;
+        const relCount = validRelationships.filter(r => normalizeName(r.parent_table) === normalizeName(table.name) || normalizeName(r.child_table) === normalizeName(table.name)).length;
 
         if (colCount > 15 || relCount > 5) return { label: 'Complex Table', color: '#ef4444', bg: '#fee2e2' };
         if (colCount > 8 || relCount > 2) return { label: 'Medium Detail', color: '#f59e0b', bg: '#fef3c7' };
@@ -89,7 +98,9 @@ const RelationshipDiagram = ({ data }) => {
                     </div>
                     <div>
                         <div style={{ fontSize: '1rem', fontWeight: 800, color: '#1e293b', letterSpacing: '-0.01em' }}>Detailed Entity-Relationship Diagram</div>
-                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>{tableItems.length} tables · {relationships.length} relationships</div>
+                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                            {tableItems.length} {tableItems.length === 1 ? 'table' : 'tables'} · {validRelationships.length} {validRelationships.length === 1 ? 'relationship' : 'relationships'}
+                        </div>
                     </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.75rem' }}>

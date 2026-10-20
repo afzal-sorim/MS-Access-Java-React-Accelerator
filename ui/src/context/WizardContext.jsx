@@ -27,6 +27,16 @@ function loadStoredTiming() {
 
 const savedTiming = loadStoredTiming();
 
+const initialAnalysisProgress = {
+    tables: { status: 'pending', count: 0 },
+    queries: { status: 'pending', count: 0 },
+    forms: { status: 'pending', count: 0 },
+    reports: { status: 'pending', count: 0 },
+    vba: { status: 'pending', count: 0 },
+    macros: { status: 'pending', count: 0 },
+    dependencies: { status: 'pending', count: 0 },
+};
+
 /**
  * Initial state for the wizard.
  * Maps to spec section 47 (6 steps) and section 48 (object status model).
@@ -45,16 +55,8 @@ const initialState = {
 
     // Step 2: Analysis
     analysisJobId: null,
-    analysisProgress: {
-        tables: { status: 'pending', count: 0 },
-        queries: { status: 'pending', count: 0 },
-        forms: { status: 'pending', count: 0 },
-        reports: { status: 'pending', count: 0 },
-        vba: { status: 'pending', count: 0 },
-        macros: { status: 'pending', count: 0 },
-        dependencies: { status: 'pending', count: 0 },
-    },
-    analysisComplete: savedTiming?.analysisStatus === 'COMPLETED',
+    analysisProgress: { ...initialAnalysisProgress },
+    analysisComplete: false,
     analysisResult: null,
     analysisStartedAt: savedTiming?.analysisStartedAt || null,
     analysisCompletedAt: savedTiming?.analysisCompletedAt || null,
@@ -232,11 +234,14 @@ function wizardReducer(state, action) {
             return { 
                 ...state, 
                 selectedFile: action.payload,
+                analysisProgress: { ...initialAnalysisProgress },
                 analysisStartedAt: null,
                 analysisCompletedAt: null,
                 analysisDuration: null,
                 analysisStatus: 'IDLE',
                 analysisComplete: false,
+                analysisJobId: null,
+                analysisResult: null,
             };
         }
 
@@ -254,7 +259,20 @@ function wizardReducer(state, action) {
         }
 
         case ActionTypes.CLEAR_FILE:
-            return { ...state, selectedFile: null, fileMetadata: null, localSource: null };
+            return { 
+                ...state, 
+                selectedFile: null, 
+                fileMetadata: null, 
+                localSource: null,
+                analysisProgress: { ...initialAnalysisProgress },
+                analysisJobId: null,
+                analysisResult: null,
+                analysisComplete: false,
+                analysisStatus: 'IDLE',
+                analysisStartedAt: null,
+                analysisCompletedAt: null,
+                analysisDuration: null,
+            };
 
         case ActionTypes.SET_SOURCE_MODE:
             // The two modes are mutually exclusive — switching clears the
@@ -265,6 +283,14 @@ function wizardReducer(state, action) {
                 selectedFile: null,
                 fileMetadata: null,
                 localSource: null,
+                analysisProgress: { ...initialAnalysisProgress },
+                analysisJobId: null,
+                analysisResult: null,
+                analysisComplete: false,
+                analysisStatus: 'IDLE',
+                analysisStartedAt: null,
+                analysisCompletedAt: null,
+                analysisDuration: null,
             };
 
         case ActionTypes.SET_LOCAL_SOURCE: {
@@ -274,11 +300,34 @@ function wizardReducer(state, action) {
                 const projectName = fileName.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "");
                 newConfig = { ...state.config, project_name: projectName || 'ConvertedApplication' };
             }
-            return { ...state, localSource: action.payload, config: newConfig };
+            try {
+                if (typeof window !== 'undefined' && window.sessionStorage) {
+                    window.sessionStorage.removeItem(TIMING_STORAGE_KEY);
+                }
+            } catch (e) {}
+            return { 
+                ...state, 
+                localSource: action.payload, 
+                config: newConfig,
+                analysisProgress: { ...initialAnalysisProgress },
+                analysisJobId: null,
+                analysisResult: null,
+                analysisComplete: false,
+                analysisStatus: 'IDLE',
+                analysisStartedAt: null,
+                analysisCompletedAt: null,
+                analysisDuration: null,
+            };
         }
 
         case ActionTypes.SET_ANALYSIS_JOB:
-            return { ...state, analysisJobId: action.payload, analysisComplete: false };
+            return { 
+                ...state, 
+                analysisJobId: action.payload, 
+                analysisComplete: false,
+                analysisResult: null,
+                analysisProgress: { ...initialAnalysisProgress },
+            };
 
         case ActionTypes.UPDATE_ANALYSIS_PROGRESS:
             return {
@@ -329,13 +378,26 @@ function wizardReducer(state, action) {
 
         case ActionTypes.SET_MIGRATION_SCOPE: {
             const newScope = { ...state.migrationScope, ...action.payload };
+            try {
+                if (typeof window !== 'undefined' && window.sessionStorage) {
+                    window.sessionStorage.removeItem(TIMING_STORAGE_KEY);
+                }
+            } catch (e) {}
             return {
                 ...state,
                 migrationScope: newScope,
                 config: {
                     ...state.config,
                     migration_scope: newScope,
-                }
+                },
+                analysisProgress: { ...initialAnalysisProgress },
+                analysisJobId: null,
+                analysisResult: null,
+                analysisComplete: false,
+                analysisStatus: 'IDLE',
+                analysisStartedAt: null,
+                analysisCompletedAt: null,
+                analysisDuration: null,
             };
         }
 
