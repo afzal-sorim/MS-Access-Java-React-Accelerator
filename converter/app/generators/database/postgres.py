@@ -76,6 +76,10 @@ class PostgresSchemaGenerator:
         self._fk_map: dict[str, list[dict]] = {}  # table -> list of FKs
         self._emitted_fk_cols: set[tuple[str, str]] = set()  # (table, column) -> avoid duplicate FK constraints
 
+    def generate_schema(self) -> str:
+        """Alias for generate() to conform to TargetGeneratorFactory interface."""
+        return self.generate()
+
     def generate(self) -> str:
         """Generate the complete schema.sql content."""
         self.statements = []

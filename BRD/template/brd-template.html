@@ -51,16 +51,22 @@ body {
 }
 
 .page {
-    width: min(var(--page-width), 100%);
-    min-height: 0;
-    margin: 0;
+    width: var(--page-width);
+    height: var(--page-height);
+    min-height: var(--page-height);
+    max-height: var(--page-height);
+    margin: 0 auto;
     background: var(--white);
     border: 1px solid #d4dcda;
     border-radius: 2px;
     box-shadow: 0 12px 28px rgba(25, 45, 43, 0.16);
     position: relative;
-    overflow: visible;
+    overflow: hidden;
     box-sizing: border-box;
+    page-break-after: always;
+    break-after: page;
+    display: flex;
+    flex-direction: column;
 }
 
 .page::before {
@@ -91,22 +97,47 @@ body {
     padding: 38px 42px;
     display: flex;
     flex-direction: column;
-    min-height: 0;
+    height: 100%;
+    max-height: 100%;
     width: 100%;
     box-sizing: border-box;
+    justify-content: space-between;
 }
 
 .cover {
+    width: var(--page-width);
+    height: var(--page-height);
     min-height: var(--page-height);
+    max-height: var(--page-height);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     background: linear-gradient(180deg, #ffffff 0%, #ffffff 72%, #eef5ff 100%);
-}
-
-.cover {
     break-after: page;
     page-break-after: always;
+    box-sizing: border-box;
+    padding: 38px 42px;
+    position: relative;
+    overflow: hidden;
+}
+
+@media print {
+    body {
+        background: #ffffff;
+        padding: 0;
+        gap: 0;
+    }
+    .page, .cover {
+        border: none;
+        box-shadow: none;
+        margin: 0;
+        width: 210mm;
+        height: 297mm;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
 }
 
 .cover-top {

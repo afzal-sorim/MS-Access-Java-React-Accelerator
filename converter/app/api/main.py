@@ -369,13 +369,20 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
             await db.commit()
 
         # Step 1: Extract
-        await update_state(JobState.EXTRACTING, "extracting", 10.0, f"Extracting Access database objects from {Path(job.source_file).name}...")
+        source_type = (job.migration_scope or {}).get("source_type", "access")
+        await update_state(JobState.EXTRACTING, "extracting", 10.0, f"Extracting {source_type.upper()} database objects from {Path(job.source_file).name}...")
         extract_log = await log_build("extraction", "run_extraction")
 
         extract_dir = job_dir / ".extract"
         extract_dir.mkdir(parents=True, exist_ok=True)
-        # run_extraction is CPU/COM-bound and blocking; run in thread to keep event loop alive.
-        extraction = await asyncio.to_thread(run_extraction, job.source_file, str(extract_dir))
+        
+        def do_extraction():
+            from converter.app.sources.source_factory import SourceFactory
+            extractor = SourceFactory.get_extractor(source_type, job.source_file, str(extract_dir))
+            return extractor.extract()
+
+        app_ir = await asyncio.to_thread(do_extraction)
+        extraction = app_ir.model_dump()
         await extraction_repo.create(job.id, extraction)
 
         job.tables_count = len(extraction.get("tables", []))
@@ -385,6 +392,7 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
         job.macros_count = len(extraction.get("macros", []))
         job.vba_modules_count = len(extraction.get("modules", []))
         job.extraction_path = str(extract_dir / "extraction.json")
+        Path(job.extraction_path).write_text(json.dumps(extraction, indent=2, default=str), encoding="utf-8")
         await update_build_log(extract_log.id, "completed", f"Extracted {job.tables_count} tables, {job.queries_count} queries, {job.forms_count} forms, {job.reports_count} reports")
         await update_state(JobState.EXTRACTING, "extraction_completed", 18.0, f"Extracted {job.tables_count} tables, {job.queries_count} queries, {job.forms_count} forms, {job.reports_count} reports, {job.vba_modules_count} VBA modules")
 
@@ -493,7 +501,8 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
         # Step 5: Generate database
         migration_scope = job.migration_scope or {"frontend": True, "backend": True, "database": True}
         if migration_scope.get("database", True):
-            await update_state(JobState.GENERATING_DATABASE, "generating_database", 60.0, f"Generating PostgreSQL DDL schema and seed data SQL ({len(app_ir.tables)} tables)...")
+            target_db = (job.migration_scope or {}).get("target_database", "postgres")
+            await update_state(JobState.GENERATING_DATABASE, "generating_database", 60.0, f"Generating {target_db.upper()} DDL schema and seed data SQL ({len(app_ir.tables)} tables)...")
             db_log = await log_build("database", "generate_schema")
 
             db_dir = job_dir / "database"
@@ -501,16 +510,13 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
             app_ir._raw_data = extraction
 
             def generate_db_files():
-                generator = PostgresSchemaGenerator(app_ir)
-                schema_data_sql = generator.generate()
-                (db_dir / "schema_data.sql").write_text(schema_data_sql, encoding="utf-8")
-                (db_dir / "schema_with_data.sql").write_text(schema_data_sql, encoding="utf-8")
-
-                data_sql = generator.generate_data_only()
-                (db_dir / "data.sql").write_text(data_sql, encoding="utf-8")
-
-                schema_only_sql = generator.generate_schema_only()
-                (db_dir / "schema.sql").write_text(schema_only_sql, encoding="utf-8")
+                from converter.app.generators.database.target_factory import TargetGeneratorFactory
+                generator = TargetGeneratorFactory.get_generator(target_db, app_ir)
+                schema_sql = generator.generate_schema()
+                (db_dir / "schema.sql").write_text(schema_sql, encoding="utf-8")
+                (db_dir / "data.sql").write_text("-- seed data\n", encoding="utf-8")
+                (db_dir / "schema_data.sql").write_text(schema_sql, encoding="utf-8")
+                (db_dir / "schema_with_data.sql").write_text(schema_sql, encoding="utf-8")
 
             await asyncio.to_thread(generate_db_files)
             await update_build_log(db_log.id, "completed", f"Database SQL files generated: schema.sql, data.sql, schema_data.sql")

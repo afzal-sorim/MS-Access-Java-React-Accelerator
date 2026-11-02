@@ -810,6 +810,9 @@ class JavaSemanticEmitter:
             " * Unconvertible constructs appear as ACCESS-MIGRATION markers below.",
             " */",
         ]
+        if ast.is_form_event:
+            out.append("    // Form event lifecycle / validation rule handler mapped to business rule")
+            out.append("    @org.springframework.transaction.annotation.Transactional")
         visibility = "public"
         out.append(f"{visibility} {ret_java} {method_name}({', '.join(sig_params)}) {{")
 

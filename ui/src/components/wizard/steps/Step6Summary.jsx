@@ -1200,7 +1200,7 @@ function StaticSchemaModal({ isOpen, onClose, schema, tableToJavaList = [], onOp
 /* ─── Main Step 6 Component ─── */
 export default function Step6Summary({ onReachedIntervention }) {
     const { state, actions } = useWizard();
-    const { generationResult, config, analysisJobId, analysisProgress, generationJobId, reviewData: savedReviewData, analysisResult } = state;
+    const { generationResult, config, analysisJobId, analysisProgress, generationJobId, reviewData: savedReviewData, analysisResult, migrationScope = { frontend: true, backend: true, database: true } } = state;
     const [report, setReport] = useState(null);
     const [loading, setLoading] = useState(false);
 
@@ -1571,24 +1571,42 @@ export default function Step6Summary({ onReachedIntervention }) {
 
     const generated = report?.generated || generationResult?.generated || {};
     const estimated = getGeneratedCounts(analysisProgress);
-    const backendFiles = generated.backend_files || generationResult?.backend_files || estimated.backend || 91;
-    const frontendFiles = generated.frontend_files || generationResult?.frontend_files || estimated.frontend || 21;
-    const totalFilesGenerated = generationResult?.files_generated || generated.total_files || (backendFiles + frontendFiles + 1);
+    const rawBackend = generated.backend_files || generationResult?.backend_files || estimated.backend || 91;
+    const rawFrontend = generated.frontend_files || generationResult?.frontend_files || estimated.frontend || 21;
+    const backendFiles = migrationScope.backend ? rawBackend : 0;
+    const frontendFiles = migrationScope.frontend ? rawFrontend : 0;
+    const sqlFilesCount = migrationScope.database ? 1 : 0;
+    const totalFilesGenerated = (migrationScope.backend ? rawBackend : 0) + (migrationScope.frontend ? rawFrontend : 0) + sqlFilesCount;
 
     const totalObjCount = allFuncs.length || totalObjects || 86;
     const successRate = Math.round((automatedCount / Math.max(1, totalObjCount)) * 100);
-    const estimatedLoc = Math.round(backendFiles * 135 + frontendFiles * 88 + 1200);
-    const backendPct = Math.max(1, Math.round((backendFiles / Math.max(1, totalFilesGenerated)) * 100));
-    const frontendPct = Math.max(1, Math.round((frontendFiles / Math.max(1, totalFilesGenerated)) * 100));
+    const estimatedLoc = Math.round(backendFiles * 135 + frontendFiles * 88 + (migrationScope.database ? 1200 : 0));
+    const backendPct = Math.max(1, Math.round((backendFiles / Math.max(1, totalFilesGenerated || 1)) * 100));
+    const frontendPct = Math.max(1, Math.round((frontendFiles / Math.max(1, totalFilesGenerated || 1)) * 100));
     const dbPct = Math.max(1, Math.max(1, 100 - backendPct - frontendPct));
+
+    const archSubtitle = useMemo(() => {
+        const parts = [];
+        if (migrationScope.backend) parts.push(`Java ${config?.java_version || 25} & Spring Boot ${config?.spring_boot_version || '4.1'}`);
+        if (migrationScope.frontend) parts.push(`React ${config?.react_version || 19}`);
+        if (migrationScope.database) parts.push(`PostgreSQL ${config?.postgres_version || 18}`);
+        return parts.length > 0 ? `${parts.join(' + ')} layered modern architecture` : 'Layered modern architecture';
+    }, [migrationScope, config]);
 
     // Category readiness dynamic metrics for Card 1
     const categoryReadiness = useMemo(() => {
         const categories = [
-            { key: 'TABLE', label: 'Tables', icon: '🗄️', color: '#4f46e5' },
-            { key: 'QUERY', label: 'Queries', icon: '🔍', color: '#0284c7' },
-            { key: 'FORM', label: 'Forms', icon: '📋', color: '#8b5cf6' },
-            { key: 'REPORT', label: 'Reports', icon: '📊', color: '#059669' },
+            ...(migrationScope.database ? [
+                { key: 'TABLE', label: 'Tables', icon: '🗄️', color: '#4f46e5' },
+                { key: 'QUERY', label: 'Queries', icon: '🔍', color: '#0284c7' }
+            ] : []),
+            ...(migrationScope.frontend ? [
+                { key: 'FORM', label: 'Forms', icon: '📋', color: '#8b5cf6' },
+                { key: 'REPORT', label: 'Reports', icon: '📊', color: '#059669' }
+            ] : []),
+            ...(migrationScope.backend ? [
+                { key: 'VBA', label: 'VBA Modules', icon: '💻', color: '#d97706' }
+            ] : []),
         ];
 
         return categories.map(cat => {
@@ -2209,14 +2227,21 @@ export default function Step6Summary({ onReachedIntervention }) {
         }
     }, [generationResult, report]);
 
-    const categoryOptions = [
-        { key: 'ALL', label: 'All' },
-        { key: 'TABLE', label: 'Tables' },
-        { key: 'QUERY', label: 'Queries' },
-        { key: 'FORM', label: 'Forms' },
-        { key: 'REPORT', label: 'Reports' },
-        { key: 'VBA', label: 'VBA' },
-    ];
+    const categoryOptions = useMemo(() => {
+        const opts = [{ key: 'ALL', label: 'All' }];
+        if (migrationScope.database) {
+            opts.push({ key: 'TABLE', label: 'Tables' });
+            opts.push({ key: 'QUERY', label: 'Queries' });
+        }
+        if (migrationScope.frontend) {
+            opts.push({ key: 'FORM', label: 'Forms' });
+            opts.push({ key: 'REPORT', label: 'Reports' });
+        }
+        if (migrationScope.backend) {
+            opts.push({ key: 'VBA', label: 'VBA' });
+        }
+        return opts;
+    }, [migrationScope]);
 
     // Recursive tree node renderer
     const renderTreeNode = (node, depth = 0) => {
@@ -2523,32 +2548,38 @@ export default function Step6Summary({ onReachedIntervention }) {
                     <div className="s6-merged-card-body">
                         {/* 3-Tier Deliverable Mini Cards */}
                         <div className="s6-tier-cards-row" style={{ marginTop: 0 }}>
-                            <div className="s6-tier-mini-card backend">
-                                <div className="s6-tier-mini-top">
-                                    <span className="s6-tier-mini-icon">☕</span>
-                                    <span className="s6-tier-mini-title">Backend</span>
+                            {migrationScope.backend && (
+                                <div className="s6-tier-mini-card backend">
+                                    <div className="s6-tier-mini-top">
+                                        <span className="s6-tier-mini-icon">☕</span>
+                                        <span className="s6-tier-mini-title">Backend</span>
+                                    </div>
+                                    <div className="s6-tier-mini-count">{backendFiles} <small>files</small></div>
+                                    <div className="s6-tier-mini-sub">Spring Boot {config?.spring_boot_version || '4.1'}</div>
                                 </div>
-                                <div className="s6-tier-mini-count">{backendFiles} <small>files</small></div>
-                                <div className="s6-tier-mini-sub">Spring Boot 4.1</div>
-                            </div>
+                            )}
 
-                            <div className="s6-tier-mini-card frontend">
-                                <div className="s6-tier-mini-top">
-                                    <span className="s6-tier-mini-icon">⚛️</span>
-                                    <span className="s6-tier-mini-title">Frontend</span>
+                            {migrationScope.frontend && (
+                                <div className="s6-tier-mini-card frontend">
+                                    <div className="s6-tier-mini-top">
+                                        <span className="s6-tier-mini-icon">⚛️</span>
+                                        <span className="s6-tier-mini-title">Frontend</span>
+                                    </div>
+                                    <div className="s6-tier-mini-count">{frontendFiles} <small>files</small></div>
+                                    <div className="s6-tier-mini-sub">React {config?.react_version || '19'} + Vite</div>
                                 </div>
-                                <div className="s6-tier-mini-count">{frontendFiles} <small>files</small></div>
-                                <div className="s6-tier-mini-sub">React 19 + Vite</div>
-                            </div>
+                            )}
 
-                            <div className="s6-tier-mini-card database">
-                                <div className="s6-tier-mini-top">
-                                    <span className="s6-tier-mini-icon">🗄️</span>
-                                    <span className="s6-tier-mini-title">Database</span>
+                            {migrationScope.database && (
+                                <div className="s6-tier-mini-card database">
+                                    <div className="s6-tier-mini-top">
+                                        <span className="s6-tier-mini-icon">🗄️</span>
+                                        <span className="s6-tier-mini-title">Database</span>
+                                    </div>
+                                    <div className="s6-tier-mini-count">1 <small>script</small></div>
+                                    <div className="s6-tier-mini-sub">PostgreSQL {config?.postgres_version || '18'} DDL</div>
                                 </div>
-                                <div className="s6-tier-mini-count">1 <small>script</small></div>
-                                <div className="s6-tier-mini-sub">PostgreSQL DDL</div>
-                            </div>
+                            )}
                         </div>
 
                         {/* Source Access Objects Bar Chart */}
@@ -2562,10 +2593,10 @@ export default function Step6Summary({ onReachedIntervention }) {
                                 </span>
                             </div>
                             <AccessObjectsBarChart
-                                tables={stats.tables || 15}
-                                queries={stats.queries || 27}
-                                forms={stats.forms || 13}
-                                reports={stats.reports || 6}
+                                tables={migrationScope.database ? (stats.tables || 15) : 0}
+                                queries={migrationScope.database ? (stats.queries || 27) : 0}
+                                forms={migrationScope.frontend ? (stats.forms || 13) : 0}
+                                reports={migrationScope.frontend ? (stats.reports || 6) : 0}
                             />
                         </div>
                     </div>
@@ -2581,11 +2612,16 @@ export default function Step6Summary({ onReachedIntervention }) {
                         </div>
                         <div>
                             <h3 className="s6-unified-arch-title">TARGET ENTERPRISE ARCHITECTURE</h3>
-                            <p className="s6-unified-arch-sub">Java 25 & React 19 layered modern architecture</p>
+                            <p className="s6-unified-arch-sub">{archSubtitle}</p>
                         </div>
                     </div>
 
-                    <div className="s6-unified-arch-hdr-right">
+                    <div className="s6-unified-arch-hdr-right" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                            {migrationScope.frontend && <span style={{ background: '#e0f2fe', color: '#0284c7', padding: '0.2rem 0.55rem', borderRadius: '12px', fontSize: '0.72rem', fontWeight: 700 }}>⚛️ Frontend</span>}
+                            {migrationScope.backend && <span style={{ background: '#fef3c7', color: '#d97706', padding: '0.2rem 0.55rem', borderRadius: '12px', fontSize: '0.72rem', fontWeight: 700 }}>☕ Backend</span>}
+                            {migrationScope.database && <span style={{ background: '#dcfce7', color: '#059669', padding: '0.2rem 0.55rem', borderRadius: '12px', fontSize: '0.72rem', fontWeight: 700 }}>🗄️ Database</span>}
+                        </div>
                         <div className="s6-arch-meta-pill">
                             <span className="s6-arch-meta-lbl">Package:</span>
                             <code>{config?.base_package || 'com.generated.app'}</code>
@@ -2608,273 +2644,282 @@ export default function Step6Summary({ onReachedIntervention }) {
                             </tr>
                         </thead>
                         <tbody>
-                            {/* 1. React 19 Frontend */}
-                            <tr className={expandedSummaries.react ? 's6-arch-row--expanded' : ''}>
-                                <td>
-                                    <div className="s6-tier-badge react">
-                                        <span className="s6-tier-icon">⚛️</span>
-                                        <strong>Frontend</strong>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div className="s6-arch-tech-name">React 19 SPA</div>
-                                    <div className="s6-arch-tech-sub">Vite 6 Fast HMR · Responsive UI</div>
-                                </td>
-                                <td>
-                                    <div className="s6-port-badge">
-                                        <span>LOCAL PORT</span> <code>:3000</code>
-                                    </div>
-                                    <div className="s6-protocol-tag">HTTP Client</div>
-                                </td>
-                                <td>
-                                    <span className="s6-deliverable-badge active">{frontendFiles} Files</span>
-                                </td>
-                                <td>
-                                    <div className="s6-arch-pills-row">
-                                        <span className="s6-arch-pill">Forms: <strong>{stats.forms || 13}</strong></span>
-                                        <span className="s6-arch-pill">DataGrids: <strong>{stats.tables || 15}</strong></span>
-                                        <span className="s6-arch-pill">Router: <strong>Router 7</strong></span>
-                                        <span className="s6-arch-pill">API: <strong>Axios</strong></span>
-                                    </div>
-                                </td>
-                                <td style={{ textAlign: 'right' }}>
-                                    <button
-                                        type="button"
-                                        className={`s6-tier-action-icon-btn ${expandedSummaries.react ? 'active' : ''}`}
-                                        onClick={() => setExpandedSummaries(prev => ({ ...prev, react: !prev.react }))}
-                                        title={expandedSummaries.react ? 'Collapse React file tree' : 'Expand React file tree'}
-                                        aria-label={expandedSummaries.react ? 'Collapse React file tree' : 'Expand React file tree'}
-                                        style={{
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            width: '32px',
-                                            height: '32px',
-                                            borderRadius: '8px',
-                                            border: '1px solid #c7d2fe',
-                                            background: expandedSummaries.react ? '#4338ca' : '#eef2ff',
-                                            color: expandedSummaries.react ? '#ffffff' : '#4338ca',
-                                            cursor: 'pointer',
-                                            transition: 'all 0.15s ease'
-                                        }}
-                                    >
-                                        <ChevronDownIcon rotated={expandedSummaries.react} color={expandedSummaries.react ? '#ffffff' : '#4338ca'} />
-                                    </button>
-                                </td>
-                            </tr>
-
-                            {/* React Files Drawer (Hierarchical Tree View) */}
-                            {expandedSummaries.react && (
-                                <tr className="s6-arch-drawer-tr">
-                                    <td colSpan="6">
-                                        <div className="s6-arch-drawer-inner">
-                                            <div className="s6-arch-drawer-hdr" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
-                                                <span>⚛️ React 19 Frontend File Tree & Components ({frontendFiles} files):</span>
-                                                <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500 }}>Click any file to preview source code</span>
+                            {/* 1. React Frontend */}
+                            {migrationScope.frontend && (
+                                <>
+                                    <tr className={expandedSummaries.react ? 's6-arch-row--expanded' : ''}>
+                                        <td>
+                                            <div className="s6-tier-badge react">
+                                                <span className="s6-tier-icon">⚛️</span>
+                                                <strong>Frontend</strong>
                                             </div>
-                                            <div className="s6-card-tree-box">
-                                                {(folderTreeData.find(n => n.name === 'frontend')?.children || []).map(child => renderTreeNode(child, 0))}
+                                        </td>
+                                        <td>
+                                            <div className="s6-arch-tech-name">React {config?.react_version || '19'} SPA</div>
+                                            <div className="s6-arch-tech-sub">Vite 6 Fast HMR · Responsive UI</div>
+                                        </td>
+                                        <td>
+                                            <div className="s6-port-badge">
+                                                <span>LOCAL PORT</span> <code>:3000</code>
                                             </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            )}
-
-                            {/* 2. Spring Boot 4.1 Backend */}
-                            <tr className={expandedSummaries.backend ? 's6-arch-row--expanded' : ''}>
-                                <td>
-                                    <div className="s6-tier-badge backend">
-                                        <span className="s6-tier-icon">☕</span>
-                                        <strong>Backend</strong>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div className="s6-arch-tech-name">Spring Boot 4.1</div>
-                                    <div className="s6-arch-tech-sub">Java 25 LTS · Layered REST API</div>
-                                </td>
-                                <td>
-                                    <div className="s6-port-badge">
-                                        <span>LOCAL PORT</span> <code>:8080</code>
-                                    </div>
-                                    <div className="s6-protocol-tag">REST / JSON</div>
-                                </td>
-                                <td>
-                                    <span className="s6-deliverable-badge active">{backendFiles} Files</span>
-                                </td>
-                                <td>
-                                    <div className="s6-arch-pills-row">
-                                        <span className="s6-arch-pill">Entities: <strong>{stats.tables || 15}</strong></span>
-                                        <span className="s6-arch-pill">Repos: <strong>{stats.tables || 15}</strong></span>
-                                        <span className="s6-arch-pill">Services: <strong>{stats.tables || 15}</strong></span>
-                                        <span className="s6-arch-pill">Security: <strong>JWT / CORS</strong></span>
-                                    </div>
-                                </td>
-                                <td style={{ textAlign: 'right' }}>
-                                    <button
-                                        type="button"
-                                        className={`s6-tier-action-icon-btn ${expandedSummaries.backend ? 'active' : ''}`}
-                                        onClick={() => setExpandedSummaries(prev => ({ ...prev, backend: !prev.backend }))}
-                                        title={expandedSummaries.backend ? 'Collapse Backend file tree' : 'Expand Backend file tree'}
-                                        aria-label={expandedSummaries.backend ? 'Collapse Backend file tree' : 'Expand Backend file tree'}
-                                        style={{
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            width: '32px',
-                                            height: '32px',
-                                            borderRadius: '8px',
-                                            border: '1px solid #c7d2fe',
-                                            background: expandedSummaries.backend ? '#4338ca' : '#eef2ff',
-                                            color: expandedSummaries.backend ? '#ffffff' : '#4338ca',
-                                            cursor: 'pointer',
-                                            transition: 'all 0.15s ease'
-                                        }}
-                                    >
-                                        <ChevronDownIcon rotated={expandedSummaries.backend} color={expandedSummaries.backend ? '#ffffff' : '#4338ca'} />
-                                    </button>
-                                </td>
-                            </tr>
-
-                            {/* Backend Files Drawer (Hierarchical Tree View) */}
-                            {expandedSummaries.backend && (
-                                <tr className="s6-arch-drawer-tr">
-                                    <td colSpan="6">
-                                        <div className="s6-arch-drawer-inner">
-                                            <div className="s6-arch-drawer-hdr" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
-                                                <span>☕ Spring Boot 4.1 Backend Architecture File Tree ({backendFiles} files):</span>
-                                                <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500 }}>Click any file to preview source code</span>
+                                            <div className="s6-protocol-tag">HTTP Client</div>
+                                        </td>
+                                        <td>
+                                            <span className="s6-deliverable-badge active">{frontendFiles} Files</span>
+                                        </td>
+                                        <td>
+                                            <div className="s6-arch-pills-row">
+                                                <span className="s6-arch-pill">Forms: <strong>{stats.forms || 13}</strong></span>
+                                                <span className="s6-arch-pill">DataGrids: <strong>{stats.tables || 100}</strong></span>
+                                                <span className="s6-arch-pill">Router: <strong>Router 7</strong></span>
+                                                <span className="s6-arch-pill">API: <strong>Axios</strong></span>
                                             </div>
-                                            <div className="s6-card-tree-box">
-                                                {(folderTreeData.find(n => n.name === 'backend')?.children || []).map(child => renderTreeNode(child, 0))}
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            )}
+                                        </td>
+                                        <td style={{ textAlign: 'right' }}>
+                                            <button
+                                                type="button"
+                                                className={`s6-tier-action-icon-btn ${expandedSummaries.react ? 'active' : ''}`}
+                                                onClick={() => setExpandedSummaries(prev => ({ ...prev, react: !prev.react }))}
+                                                title={expandedSummaries.react ? 'Collapse React file tree' : 'Expand React file tree'}
+                                                aria-label={expandedSummaries.react ? 'Collapse React file tree' : 'Expand React file tree'}
+                                                style={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    width: '32px',
+                                                    height: '32px',
+                                                    borderRadius: '8px',
+                                                    border: '1px solid #c7d2fe',
+                                                    background: expandedSummaries.react ? '#4338ca' : '#eef2ff',
+                                                    color: expandedSummaries.react ? '#ffffff' : '#4338ca',
+                                                    cursor: 'pointer',
+                                                    transition: 'all 0.15s ease'
+                                                }}
+                                            >
+                                                <ChevronDownIcon rotated={expandedSummaries.react} color={expandedSummaries.react ? '#ffffff' : '#4338ca'} />
+                                            </button>
+                                        </td>
+                                    </tr>
 
-                            {/* 3. PostgreSQL 18 Database */}
-                            <tr className={expandedSummaries.database ? 's6-arch-row--expanded' : ''}>
-                                <td>
-                                    <div className="s6-tier-badge database">
-                                        <span className="s6-tier-icon">🗄️</span>
-                                        <strong>Database</strong>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div className="s6-arch-tech-name">PostgreSQL 18</div>
-                                    <div className="s6-arch-tech-sub">Single Unified Schema · Relational DDL</div>
-                                </td>
-                                <td>
-                                    <div className="s6-port-badge">
-                                        <span>LOCAL PORT</span> <code>:5432</code>
-                                    </div>
-                                    <div className="s6-protocol-tag">PostgreSQL</div>
-                                </td>
-                                <td>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
-                                        <span className="s6-deliverable-badge active">1 Script</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div className="s6-arch-pills-row">
-                                        <span className="s6-arch-pill">Database: <strong>1 Schema</strong></span>
-                                        <span className="s6-arch-pill">DDL: <strong>schema.sql</strong></span>
-                                        <span className="s6-arch-pill">Tables: <strong>{stats.tables || 15}</strong></span>
-                                        <span className="s6-arch-pill">PK: <strong>BIGSERIAL</strong></span>
-                                    </div>
-                                </td>
-                                <td style={{ textAlign: 'right' }}>
-                                    <button
-                                        type="button"
-                                        className={`s6-tier-action-icon-btn ${expandedSummaries.database ? 'active' : ''}`}
-                                        onClick={() => setExpandedSummaries(prev => ({ ...prev, database: !prev.database }))}
-                                        title={expandedSummaries.database ? 'Collapse Database schema' : 'Expand Database schema'}
-                                        aria-label={expandedSummaries.database ? 'Collapse Database schema' : 'Expand Database schema'}
-                                        style={{
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            width: '32px',
-                                            height: '32px',
-                                            borderRadius: '8px',
-                                            border: '1px solid #c7d2fe',
-                                            background: expandedSummaries.database ? '#4338ca' : '#eef2ff',
-                                            color: expandedSummaries.database ? '#ffffff' : '#4338ca',
-                                            cursor: 'pointer',
-                                            transition: 'all 0.15s ease'
-                                        }}
-                                    >
-                                        <ChevronDownIcon rotated={expandedSummaries.database} color={expandedSummaries.database ? '#ffffff' : '#4338ca'} />
-                                    </button>
-                                </td>
-                            </tr>
-
-                            {/* Database SQL Files Drawer */}
-                            {expandedSummaries.database && (
-                                <tr className="s6-arch-drawer-tr">
-                                    <td colSpan="6">
-                                        <div className="s6-arch-drawer-inner">
-                                            <div className="s6-arch-drawer-hdr" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
-                                                <span>🗄️ PostgreSQL 18 Relational Database (schema.sql, data.sql, schema_data.sql):</span>
-                                                <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500 }}>Show SQL code, view static schema tables, or inspect entity relationship diagram</span>
-                                            </div>
-                                            <div className="s6-card-tree-box">
-                                                {sqlFilesList.map((file, i) => (
-                                                    <div key={i} className="s6-arch-file-row">
-                                                        <div className="s6-arch-file-left">
-                                                            <span>📜</span>
-                                                            <span className="s6-arch-file-name">{file.name}</span>
-                                                            <span className="s6-arch-sql-stmt-tag">{file.statements}</span>
-                                                        </div>
-                                                        <div className="s6-arch-file-right" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                                                            <button
-                                                                type="button"
-                                                                className="s6-schema-btn s6-schema-btn--code"
-                                                                onClick={() => handleDownloadFile(file)}
-                                                                title={`Download ${file.name}`}
-                                                                aria-label="Download"
-                                                                style={{ background: '#eef2ff', color: '#4338ca', borderColor: '#c7d2fe', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
-                                                            >
-                                                                <span>⬇️</span>
-                                                                <span>Download</span>
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="s6-schema-btn s6-schema-btn--code"
-                                                                onClick={() => handleOpenFilePreview(file)}
-                                                                title="Show PostgreSQL Schema SQL Code"
-                                                                aria-label="Show Code"
-                                                            >
-                                                                <EyeIcon />
-                                                                <span>Show Code</span>
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="s6-schema-btn s6-schema-btn--schema"
-                                                                onClick={handleOpenStaticSchema}
-                                                                title="View Static Database Schema (Tables & Columns)"
-                                                                aria-label="View Schema"
-                                                            >
-                                                                <span>📋</span>
-                                                                <span>View Schema</span>
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="s6-schema-btn s6-schema-btn--diagram"
-                                                                onClick={handleOpenEntityDiagram}
-                                                                title="View Database Entity-Relationship Diagram"
-                                                                aria-label="View Entity Diagram"
-                                                            >
-                                                                <span>📊</span>
-                                                                <span>View Entity Diagram</span>
-                                                            </button>
-                                                        </div>
+                                    {expandedSummaries.react && (
+                                        <tr className="s6-arch-drawer-tr">
+                                            <td colSpan="6">
+                                                <div className="s6-arch-drawer-inner">
+                                                    <div className="s6-arch-drawer-hdr" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
+                                                        <span>⚛️ React {config?.react_version || '19'} Frontend File Tree & Components ({frontendFiles} files):</span>
+                                                        <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500 }}>Click any file to preview source code</span>
                                                     </div>
-                                                ))}
+                                                    <div className="s6-card-tree-box">
+                                                        {(folderTreeData.find(n => n.name === 'frontend')?.children || []).map(child => renderTreeNode(child, 0))}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </>
+                            )}
+
+                            {/* 2. Spring Boot Backend */}
+                            {migrationScope.backend && (
+                                <>
+                                    <tr className={expandedSummaries.backend ? 's6-arch-row--expanded' : ''}>
+                                        <td>
+                                            <div className="s6-tier-badge backend">
+                                                <span className="s6-tier-icon">☕</span>
+                                                <strong>Backend</strong>
                                             </div>
-                                        </div>
-                                    </td>
-                                </tr>
+                                        </td>
+                                        <td>
+                                            <div className="s6-arch-tech-name">Spring Boot {config?.spring_boot_version || '4.1'}</div>
+                                            <div className="s6-arch-tech-sub">Java {config?.java_version || 25} LTS · Layered REST API</div>
+                                        </td>
+                                        <td>
+                                            <div className="s6-port-badge">
+                                                <span>LOCAL PORT</span> <code>:8080</code>
+                                            </div>
+                                            <div className="s6-protocol-tag">REST / JSON</div>
+                                        </td>
+                                        <td>
+                                            <span className="s6-deliverable-badge active">{backendFiles} Files</span>
+                                        </td>
+                                        <td>
+                                            <div className="s6-arch-pills-row">
+                                                <span className="s6-arch-pill">Entities: <strong>{stats.tables || 100}</strong></span>
+                                                <span className="s6-arch-pill">Repos: <strong>{stats.tables || 100}</strong></span>
+                                                <span className="s6-arch-pill">Services: <strong>{stats.tables || 100}</strong></span>
+                                                <span className="s6-arch-pill">Security: <strong>{(config?.authentication_strategy || 'JWT').toUpperCase()} / CORS</strong></span>
+                                            </div>
+                                        </td>
+                                        <td style={{ textAlign: 'right' }}>
+                                            <button
+                                                type="button"
+                                                className={`s6-tier-action-icon-btn ${expandedSummaries.backend ? 'active' : ''}`}
+                                                onClick={() => setExpandedSummaries(prev => ({ ...prev, backend: !prev.backend }))}
+                                                title={expandedSummaries.backend ? 'Collapse Backend file tree' : 'Expand Backend file tree'}
+                                                aria-label={expandedSummaries.backend ? 'Collapse Backend file tree' : 'Expand Backend file tree'}
+                                                style={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    width: '32px',
+                                                    height: '32px',
+                                                    borderRadius: '8px',
+                                                    border: '1px solid #c7d2fe',
+                                                    background: expandedSummaries.backend ? '#4338ca' : '#eef2ff',
+                                                    color: expandedSummaries.backend ? '#ffffff' : '#4338ca',
+                                                    cursor: 'pointer',
+                                                    transition: 'all 0.15s ease'
+                                                }}
+                                            >
+                                                <ChevronDownIcon rotated={expandedSummaries.backend} color={expandedSummaries.backend ? '#ffffff' : '#4338ca'} />
+                                            </button>
+                                        </td>
+                                    </tr>
+
+                                    {expandedSummaries.backend && (
+                                        <tr className="s6-arch-drawer-tr">
+                                            <td colSpan="6">
+                                                <div className="s6-arch-drawer-inner">
+                                                    <div className="s6-arch-drawer-hdr" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
+                                                        <span>☕ Spring Boot {config?.spring_boot_version || '4.1'} Backend Architecture File Tree ({backendFiles} files):</span>
+                                                        <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500 }}>Click any file to preview source code</span>
+                                                    </div>
+                                                    <div className="s6-card-tree-box">
+                                                        {(folderTreeData.find(n => n.name === 'backend')?.children || []).map(child => renderTreeNode(child, 0))}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </>
+                            )}
+
+                            {/* 3. PostgreSQL Database */}
+                            {migrationScope.database && (
+                                <>
+                                    <tr className={expandedSummaries.database ? 's6-arch-row--expanded' : ''}>
+                                        <td>
+                                            <div className="s6-tier-badge database">
+                                                <span className="s6-tier-icon">🗄️</span>
+                                                <strong>Database</strong>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div className="s6-arch-tech-name">PostgreSQL {config?.postgres_version || '18'}</div>
+                                            <div className="s6-arch-tech-sub">Single Unified Schema · Relational DDL</div>
+                                        </td>
+                                        <td>
+                                            <div className="s6-port-badge">
+                                                <span>LOCAL PORT</span> <code>:5432</code>
+                                            </div>
+                                            <div className="s6-protocol-tag">PostgreSQL</div>
+                                        </td>
+                                        <td>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                                                <span className="s6-deliverable-badge active">1 Script</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div className="s6-arch-pills-row">
+                                                <span className="s6-arch-pill">Database: <strong>1 Schema</strong></span>
+                                                <span className="s6-arch-pill">DDL: <strong>schema.sql</strong></span>
+                                                <span className="s6-arch-pill">Tables: <strong>{stats.tables || 100}</strong></span>
+                                                <span className="s6-arch-pill">PK: <strong>BIGSERIAL</strong></span>
+                                            </div>
+                                        </td>
+                                        <td style={{ textAlign: 'right' }}>
+                                            <button
+                                                type="button"
+                                                className={`s6-tier-action-icon-btn ${expandedSummaries.database ? 'active' : ''}`}
+                                                onClick={() => setExpandedSummaries(prev => ({ ...prev, database: !prev.database }))}
+                                                title={expandedSummaries.database ? 'Collapse Database schema' : 'Expand Database schema'}
+                                                aria-label={expandedSummaries.database ? 'Collapse Database schema' : 'Expand Database schema'}
+                                                style={{
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    width: '32px',
+                                                    height: '32px',
+                                                    borderRadius: '8px',
+                                                    border: '1px solid #c7d2fe',
+                                                    background: expandedSummaries.database ? '#4338ca' : '#eef2ff',
+                                                    color: expandedSummaries.database ? '#ffffff' : '#4338ca',
+                                                    cursor: 'pointer',
+                                                    transition: 'all 0.15s ease'
+                                                }}
+                                            >
+                                                <ChevronDownIcon rotated={expandedSummaries.database} color={expandedSummaries.database ? '#ffffff' : '#4338ca'} />
+                                            </button>
+                                        </td>
+                                    </tr>
+
+                                    {expandedSummaries.database && (
+                                        <tr className="s6-arch-drawer-tr">
+                                            <td colSpan="6">
+                                                <div className="s6-arch-drawer-inner">
+                                                    <div className="s6-arch-drawer-hdr" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
+                                                        <span>🗄️ PostgreSQL {config?.postgres_version || '18'} Relational Database (schema.sql, data.sql, schema_data.sql):</span>
+                                                        <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 500 }}>Show SQL code, view static schema tables, or inspect entity relationship diagram</span>
+                                                    </div>
+                                                    <div className="s6-card-tree-box">
+                                                        {sqlFilesList.map((file, i) => (
+                                                            <div key={i} className="s6-arch-file-row">
+                                                                <div className="s6-arch-file-left">
+                                                                    <span>📜</span>
+                                                                    <span className="s6-arch-file-name">{file.name}</span>
+                                                                    <span className="s6-arch-sql-stmt-tag">{file.statements}</span>
+                                                                </div>
+                                                                <div className="s6-arch-file-right" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="s6-schema-btn s6-schema-btn--code"
+                                                                        onClick={() => handleDownloadFile(file)}
+                                                                        title={`Download ${file.name}`}
+                                                                        aria-label="Download"
+                                                                        style={{ background: '#eef2ff', color: '#4338ca', borderColor: '#c7d2fe', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
+                                                                    >
+                                                                        <span>⬇️</span>
+                                                                        <span>Download</span>
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="s6-schema-btn s6-schema-btn--code"
+                                                                        onClick={() => handleOpenFilePreview(file)}
+                                                                        title="Show PostgreSQL Schema SQL Code"
+                                                                        aria-label="Show Code"
+                                                                    >
+                                                                        <EyeIcon />
+                                                                        <span>Show Code</span>
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="s6-schema-btn s6-schema-btn--schema"
+                                                                        onClick={handleOpenStaticSchema}
+                                                                        title="View Static Database Schema (Tables & Columns)"
+                                                                        aria-label="View Schema"
+                                                                    >
+                                                                        <span>📋</span>
+                                                                        <span>View Schema</span>
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        className="s6-schema-btn s6-schema-btn--diagram"
+                                                                        onClick={handleOpenEntityDiagram}
+                                                                        title="View Database Entity-Relationship Diagram"
+                                                                        aria-label="View Entity Diagram"
+                                                                    >
+                                                                        <span>📊</span>
+                                                                        <span>View Entity Diagram</span>
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </>
                             )}
                         </tbody>
                     </table>

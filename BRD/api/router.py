@@ -321,10 +321,16 @@ async def generate_brd(payload: BRDGenerateRequest):
 
 
 def find_brd_html_for_job(job: JobModel) -> Path:
-    """Locate the generated BRD.html file for a job strictly matching the job ID."""
+    """Locate the generated BRD.html file for a job strictly matching the job ID or project name."""
     job_path = OUTPUT_DIR / job.id / "BRD.html"
     if job_path.exists() and job_path.stat().st_size > 0:
         return job_path
+
+    if job.project_name:
+        sanitized = sanitize_project_name(job.project_name)
+        proj_path = OUTPUT_DIR / sanitized / "BRD.html"
+        if proj_path.exists() and proj_path.stat().st_size > 0:
+            return proj_path
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
@@ -362,22 +368,31 @@ async def download_brd(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found.")
 
     html_path = find_brd_html_for_job(job)
-    project_name = job.project_name or "ConvertedApplication"
+    safe_proj_name = sanitize_project_name(job.project_name or "ConvertedApplication")
+    filename = f"{safe_proj_name}-BRD-Report.html"
     return FileResponse(
         path=str(html_path),
-        filename=f"{project_name}-BRD-Report.html",
+        filename=filename,
         media_type="text/html",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 
 def find_brd_pdf_for_job(job: JobModel) -> Path:
-    """Locate or generate the BRD.pdf file for a job strictly matching the job ID."""
+    """Locate or generate the BRD.pdf file for a job matching job ID or project name."""
     # 1. Primary check: Exact job ID output path
     job_path = OUTPUT_DIR / job.id / "BRD.pdf"
     if job_path.exists() and job_path.stat().st_size > 0:
         return job_path
 
-    # 2. If HTML exists but PDF does not, attempt on-the-fly conversion
+    # 2. Secondary check: Project name output path
+    if job.project_name:
+        sanitized = sanitize_project_name(job.project_name)
+        proj_pdf = OUTPUT_DIR / sanitized / "BRD.pdf"
+        if proj_pdf.exists() and proj_pdf.stat().st_size > 0:
+            return proj_pdf
+
+    # 3. If HTML exists but PDF does not, attempt on-the-fly conversion
     html_path = find_brd_html_for_job(job)
     from BRD.services.brd_generator import convert_html_to_pdf
     if convert_html_to_pdf(html_path, job_path):
@@ -402,9 +417,11 @@ async def download_brd_pdf(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found.")
 
     pdf_path = find_brd_pdf_for_job(job)
-    project_name = job.project_name or "ConvertedApplication"
+    safe_proj_name = sanitize_project_name(job.project_name or "ConvertedApplication")
+    filename = f"{safe_proj_name}-BRD-Report.pdf"
     return FileResponse(
         path=str(pdf_path),
-        filename=f"{project_name}-BRD-Report.pdf",
+        filename=filename,
         media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )

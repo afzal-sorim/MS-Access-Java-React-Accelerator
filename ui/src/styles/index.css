@@ -7235,6 +7235,14 @@ iframe {
     border: 1px solid #313244;
 }
 
+/* Anti-flicker stabilization for all wizard pages and modernization */
+.wizard-step-card, .content-scrollable, .strategy-page, .s6-dossier-wrapper, .discovery-page {
+    -webkit-font-smoothing: antialiased;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+}
+
+
 
 
 

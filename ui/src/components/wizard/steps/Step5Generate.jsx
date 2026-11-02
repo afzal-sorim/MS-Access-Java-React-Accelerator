@@ -478,7 +478,9 @@ function FileExplorer({ jobId, generationComplete }) {
         let retryTimer;
 
         const loadUntilAvailable = async () => {
-            setLoadingFiles(true);
+            if (!files || Object.keys(files).length === 0) {
+                setLoadingFiles(true);
+            }
             try {
                 const data = await listJobFiles(jobId);
                 if (cancelled) return;
@@ -494,7 +496,9 @@ function FileExplorer({ jobId, generationComplete }) {
                     }
                 }
             } finally {
-                if (!cancelled) setLoadingFiles(false);
+                if (!cancelled) {
+                    setLoadingFiles(false);
+                }
             }
         };
 

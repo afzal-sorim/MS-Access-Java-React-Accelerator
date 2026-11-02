@@ -7,8 +7,30 @@ import { useWizard } from '../../../context/WizardContext';
 export default function Step3Configure() {
     const { state, actions } = useWizard();
     const { config, availableVersions } = state;
+    const migrationScope = state.migrationScope || { frontend: true, backend: true, database: true };
     const [localConfig, setLocalConfig] = useState(config);
-    const [activeSection, setActiveSection] = useState('backend');
+
+    // Filtered sidebar nav items based on migration scope
+    const navItems = [
+        ['project', '▤', 'Project settings', true],
+        ['backend', '⚙', 'Backend (Spring Boot)', migrationScope.backend],
+        ['frontend', '◫', 'Frontend (React)', migrationScope.frontend],
+        ['database', '▦', 'Database (PostgreSQL)', migrationScope.database],
+        ['auth', '▣', 'Authentication strategy', migrationScope.backend || migrationScope.frontend],
+        ['reports', '↔', 'Reports & migration', migrationScope.database || migrationScope.backend],
+        ['ui_style', '🎨', 'UI Design Style', migrationScope.frontend],
+    ].filter(([_, __, ___, show]) => show);
+
+    const [activeSection, setActiveSection] = useState(() => navItems[0]?.[0] || 'project');
+
+    // Ensure active section is valid if migration scope changes
+    useEffect(() => {
+        if (!navItems.some(([key]) => key === activeSection)) {
+            if (navItems.length > 0) {
+                setActiveSection(navItems[0][0]);
+            }
+        }
+    }, [migrationScope, activeSection]);
 
     // Sync local config with context
     useEffect(() => {
@@ -34,33 +56,89 @@ export default function Step3Configure() {
     const nodeVersions = availableVersions?.frontend?.node_versions || [20, 22, 24];
     const postgresVersions = availableVersions?.database?.versions || ['16', '17', '18'];
 
+    // Dynamic Summary Items
+    const summaryItems = [
+        { icon: '🛡️', value: localConfig.project_name, label: 'Project Name', color: '#4338ca', bg: '#e0e7ff', show: true },
+        { icon: '⚙️', value: localConfig.spring_boot_version, label: 'Spring Boot', color: '#0f766e', bg: '#ccfbf1', show: migrationScope.backend },
+        { icon: '☕', value: `Java ${localConfig.java_version}`, label: 'Java Version', color: '#b45309', bg: '#fef3c7', show: migrationScope.backend },
+        { icon: '⚛️', value: `React ${localConfig.react_version}`, label: 'React Version', color: '#0369a1', bg: '#e0f2fe', show: migrationScope.frontend },
+        { icon: '🟢', value: `Node ${localConfig.node_version}`, label: 'Node.js', color: '#15803d', bg: '#dcfce7', show: migrationScope.frontend },
+        { icon: '🐘', value: `PostgreSQL ${localConfig.postgres_version}`, label: 'Database', color: '#6d28d9', bg: '#ede9fe', show: migrationScope.database },
+        { icon: '🔐', value: (localConfig.authentication_strategy || 'JWT').toUpperCase(), label: 'Auth Strategy', color: '#be123c', bg: '#ffe4e6', show: migrationScope.backend || migrationScope.frontend },
+        { icon: '🔄', value: (localConfig.migration_strategy || 'flyway').charAt(0).toUpperCase() + (localConfig.migration_strategy || 'flyway').slice(1), label: 'Migration', color: '#0f766e', bg: '#ccfbf1', show: migrationScope.database || migrationScope.backend },
+        { icon: '🎨', value: ({ classic: 'Classic', modern_dashboard: 'Modern', material: 'Material', exact: 'Exact', operations_workspace: 'Operations' })[localConfig.ui_style] || 'Classic', label: 'UI Style', color: '#7c3aed', bg: '#ede9fe', show: migrationScope.frontend },
+    ].filter(item => item.show);
+
     return (
         <div className="strategy-page" style={{ paddingBottom: '2rem' }}>
-            <div className="card-header strategy-heading" style={{ marginBottom: '1.5rem' }}>
+            <div className="card-header strategy-heading" style={{ marginBottom: '1.25rem' }}>
                 <h2 className="card-title">Conversion Configuration</h2>
                 <p className="card-subtitle">
                     Choose the target stack for the generated application. Each choice below updates the build plan.
                 </p>
             </div>
+
+            {/* Target Scope Switcher / Filter Bar */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem', background: '#ffffff', padding: '0.85rem 1.25rem', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', flexWrap: 'wrap', gap: '0.75rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Target Components Scope:</span>
+                    <span style={{ fontSize: '0.72rem', color: '#64748b' }}>(Select components to include in target generation)</span>
+                </div>
+                <div style={{ display: 'flex', gap: '0.65rem' }}>
+                    {[
+                        { key: 'frontend', label: 'Frontend (React)', icon: '⚛️', color: '#0284c7', bg: '#e0f2fe' },
+                        { key: 'backend', label: 'Backend (Spring Boot)', icon: '☕', color: '#d97706', bg: '#fef3c7' },
+                        { key: 'database', label: 'Database (PostgreSQL)', icon: '🗄️', color: '#059669', bg: '#dcfce7' },
+                    ].map(item => {
+                        const isSelected = migrationScope[item.key];
+                        return (
+                            <button
+                                key={item.key}
+                                type="button"
+                                onClick={() => {
+                                    const activeCount = [migrationScope.frontend, migrationScope.backend, migrationScope.database].filter(Boolean).length;
+                                    if (isSelected && activeCount <= 1) return; // keep at least 1 active
+                                    actions.setMigrationScope({ [item.key]: !isSelected });
+                                }}
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '0.45rem',
+                                    padding: '0.4rem 0.85rem',
+                                    borderRadius: '20px',
+                                    fontSize: '0.82rem',
+                                    fontWeight: 700,
+                                    border: isSelected ? `2px solid ${item.color}` : '1.5px dashed #cbd5e1',
+                                    background: isSelected ? item.bg : '#f8fafc',
+                                    color: isSelected ? item.color : '#94a3b8',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.15s ease-in-out'
+                                }}
+                            >
+                                <span>{item.icon}</span>
+                                <span>{item.label}</span>
+                                <span style={{
+                                    width: '18px', height: '18px', borderRadius: '50%',
+                                    background: isSelected ? item.color : '#cbd5e1',
+                                    color: '#fff', fontSize: '0.65rem', display: 'inline-flex',
+                                    alignItems: 'center', justifyContent: 'center', marginLeft: '0.2rem'
+                                }}>
+                                    {isSelected ? '✓' : '+'}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
             
             {/* Configuration Summary Banner — Stepper style */}
-            <div style={{ marginTop: '1rem', padding: '1.5rem 2rem 1rem', borderRadius: '16px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+            <div style={{ marginTop: '0.5rem', padding: '1.5rem 2rem 1rem', borderRadius: '16px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
                 <h3 style={{ fontSize: '0.75rem', fontWeight: 800, color: '#3730a3', marginBottom: '1.75rem', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
                     ● Configuration Summary
                 </h3>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', position: 'relative' }}>
 
-                    {[
-                        { icon: '🛡️', value: localConfig.project_name, label: 'Project Name', color: '#4338ca', bg: '#e0e7ff' },
-                        { icon: '⚙️', value: localConfig.spring_boot_version, label: 'Spring Boot', color: '#0f766e', bg: '#ccfbf1' },
-                        { icon: '☕', value: `Java ${localConfig.java_version}`, label: 'Java Version', color: '#b45309', bg: '#fef3c7' },
-                        { icon: '⚛️', value: `React ${localConfig.react_version}`, label: 'React Version', color: '#0369a1', bg: '#e0f2fe' },
-                        { icon: '🟢', value: `Node ${localConfig.node_version}`, label: 'Node.js', color: '#15803d', bg: '#dcfce7' },
-                        { icon: '🐘', value: `PostgreSQL ${localConfig.postgres_version}`, label: 'Database', color: '#6d28d9', bg: '#ede9fe' },
-                        { icon: '🔐', value: (localConfig.authentication_strategy || 'JWT').toUpperCase(), label: 'Auth Strategy', color: '#be123c', bg: '#ffe4e6' },
-                        { icon: '🔄', value: (localConfig.migration_strategy || 'flyway').charAt(0).toUpperCase() + (localConfig.migration_strategy || 'flyway').slice(1), label: 'Migration', color: '#0f766e', bg: '#ccfbf1' },
-                        { icon: '🎨', value: ({ classic: 'Classic', modern_dashboard: 'Modern', material: 'Material', exact: 'Exact', operations_workspace: 'Operations' })[localConfig.ui_style] || 'Classic', label: 'UI Style', color: '#7c3aed', bg: '#ede9fe' },
-                    ].map((item, idx, arr) => (
+                    {summaryItems.map((item, idx, arr) => (
                         <div key={item.label} style={{ display: 'flex', alignItems: 'flex-start', flex: 1 }}>
                             {/* Step Item */}
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', flex: 1 }}>
@@ -99,15 +177,7 @@ export default function Step3Configure() {
 
             <div className="strategy-layout" style={{ display: 'grid', gridTemplateColumns: '280px minmax(0, 1fr)', gap: 0, marginTop: '1.5rem' }}>
                 <nav className="strategy-nav" aria-label="Configuration sections">
-                    {[
-                        ['project', '▤', 'Project settings'],
-                        ['backend', '⚙', 'Backend (Spring Boot)'],
-                        ['frontend', '◫', 'Frontend (React)'],
-                        ['database', '▦', 'Database (PostgreSQL)'],
-                        ['auth', '▣', 'Authentication strategy'],
-                        ['reports', '↔', 'Reports & migration'],
-                        ['ui_style', '🎨', 'UI Design Style'],
-                    ].map(([key, icon, label]) => (
+                    {navItems.map(([key, icon, label]) => (
                         <button
                             key={key}
                             type="button"

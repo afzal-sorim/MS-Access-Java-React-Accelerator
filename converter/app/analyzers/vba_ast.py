@@ -163,6 +163,11 @@ class ProcedureAST:
     def fully_supported(self) -> bool:
         return not self.unsupported_lines
 
+    @property
+    def is_form_event(self) -> bool:
+        event_keywords = ["BeforeUpdate", "AfterUpdate", "Current", "Click", "Validate", "BeforeInsert", "AfterInsert"]
+        return any(kw in self.name for kw in event_keywords)
+
 
 _LINE_CONTINUATION = re.compile(r"_\s*(?:'[^']*)?$")
 

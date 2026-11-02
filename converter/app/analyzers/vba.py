@@ -678,6 +678,16 @@ class VBAParser:
                         "description": "Conditional workflow logic",
                     })
 
+            # Look for recordset operations and loops (DAO/ADODB)
+            if "OpenRecordset" in body or "EOF" in body or "MoveNext" in body:
+                rules.append({
+                    "type": "database_recordset_operation",
+                    "procedure": proc.name,
+                    "origin": "VBA",
+                    "source": self.name,
+                    "description": "DAO/ADODB Recordset iteration or data manipulation logic mapped to Spring Data repositories",
+                })
+
         return rules
 
     def generate_conversion_notes(self) -> str:

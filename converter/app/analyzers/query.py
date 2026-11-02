@@ -326,10 +326,38 @@ class QueryAnalyzer:
         sql = re.sub(r'\bTrue\b', 'TRUE', sql, flags=re.IGNORECASE)
         sql = re.sub(r'\bFalse\b', 'FALSE', sql, flags=re.IGNORECASE)
 
+        # Convert DLookup domain aggregate to subquery
+        def _replace_dlookup(m):
+            args = [arg.strip().strip('"\'[]') for arg in m.group(1).split(',')]
+            if len(args) >= 3:
+                return f'(SELECT "{args[0]}" FROM "{args[1]}" WHERE {args[2]} LIMIT 1)'
+            elif len(args) == 2:
+                return f'(SELECT "{args[0]}" FROM "{args[1]}" LIMIT 1)'
+            return m.group(0)
+
+        sql = re.sub(r'\bDLookup\s*\(([^)]+)\)', _replace_dlookup, sql, flags=re.IGNORECASE)
+
+        # Convert DCount, DSum, DMax, DMin domain aggregates to subqueries
+        def _replace_dagg(func_name, sql_agg):
+            def _repl(m):
+                args = [arg.strip().strip('"\'[]') for arg in m.group(1).split(',')]
+                col = args[0] if args and args[0] != "*" else "*"
+                col_str = f'"{col}"' if col != "*" else "*"
+                if len(args) >= 3:
+                    return f'(SELECT {sql_agg}({col_str}) FROM "{args[1]}" WHERE {args[2]})'
+                elif len(args) == 2:
+                    return f'(SELECT {sql_agg}({col_str}) FROM "{args[1]}")'
+                return m.group(0)
+            return lambda s: re.sub(rf'\b{func_name}\s*\(([^)]+)\)', _repl, s, flags=re.IGNORECASE)
+
+        sql = _replace_dagg("DCount", "COUNT")(sql)
+        sql = _replace_dagg("DSum", "SUM")(sql)
+        sql = _replace_dagg("DMax", "MAX")(sql)
+        sql = _replace_dagg("DMin", "MIN")(sql)
+
         # Handle basic function conversions
         for access_func, pg_func in ACCESS_FUNCTION_MAP.items():
             if pg_func and access_func in self._extract_access_functions():
-                # This is simplified - real conversion would need SQL parsing
                 if access_func == "Nz":
                     sql = re.sub(r'\bNz\s*\(', 'COALESCE(', sql, flags=re.IGNORECASE)
                 elif access_func in ("UCase", "LCase"):

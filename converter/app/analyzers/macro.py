@@ -70,6 +70,20 @@ MACRO_ACTIONS = {
 }
 
 
+def classify_macro_action(action: str) -> str:
+    """Classify macro action into semantic category."""
+    nav_actions = {"OpenForm", "OpenReport", "OpenQuery", "OpenTable", "SelectObject", "Close"}
+    service_actions = {"RunCode", "RunMacro", "RunSQL", "SetValue", "SetTempVar"}
+    batch_actions = {"TransferSpreadsheet", "TransferText", "TransferDatabase", "OutputTo", "SendObject"}
+    if action in nav_actions:
+        return "NAVIGATION"
+    elif action in service_actions:
+        return "SERVICE_CALL"
+    elif action in batch_actions:
+        return "BATCH_OPERATION"
+    return "UI_ACTION"
+
+
 @dataclass
 class ParsedMacro:
     """Result of macro parsing."""
@@ -80,6 +94,9 @@ class ParsedMacro:
     has_error_handling: bool = False
     submacros: dict[str, list[MacroActionIR]] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+
+    def actions_by_category(self, category: str) -> list[MacroActionIR]:
+        return [a for a in self.actions if classify_macro_action(a.action) == category]
 
 
 class MacroParser:

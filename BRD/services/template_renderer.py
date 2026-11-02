@@ -10,7 +10,7 @@ import html
 import logging
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 logger = logging.getLogger("converter.brd.template_renderer")
 
@@ -747,9 +747,10 @@ def render_brd_template(
     # -------------------------------------------------------------
     rel_count = len(relationships)
 
-    # 25.1 ERD Visual Connections
+    # 25.1 ERD Visual Connections (Cap visual connections to top 30 for high-performance rendering)
     erd_items_html = ""
-    for rel in relationships:
+    visible_rels = relationships[:30]
+    for rel in visible_rels:
         ptbl = rel.get("parent_table", "Parent")
         ctbl = rel.get("child_table", "Child")
         pcol = rel.get("parent_columns", ["ID"])[0] if rel.get("parent_columns") else "ID"
@@ -791,19 +792,25 @@ def render_brd_template(
             f'</div>\n'
         )
 
+    if len(relationships) > 30:
+        erd_items_html += (
+            f'<div style="padding:10px 14px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; margin-top:12px; color:#1e40af; font-size:12px; font-weight:600;">'
+            f'Displaying top 30 representative ER visual connections. Total <strong>{rel_count}</strong> referential constraints cataloged in data model.'
+            f'</div>\n'
+        )
+
     # 25.2 Relational Entity Schema Cards
     er_grid_html = ""
-    # Include all tables (business + system) if user wants 'all'
     all_tables_list = tables_sorted + sorted(system_tables, key=lambda x: x.get("name", ""))
     for tbl in all_tables_list:
         tname = tbl.get("name")
         cols = tbl.get("columns", [])
+        visible_cols = cols[:15]
 
         field_rows = ""
-        for col in cols:
+        for col in visible_cols:
             cname = col.get("name")
             ctype = col.get("access_type") or "Text"
-            # Enhanced PK detection: check column flag, enforced list, or inferred list
             is_pk = col.get("is_pk") or (cname in tbl.get("enforced_pk_cols", [])) or (cname in tbl.get("inferred_pk_cols", []))
             is_fk = bool(col.get("fk_target"))
 
@@ -818,15 +825,18 @@ def render_brd_template(
                 f'</div>\n'
             )
 
+        if len(cols) > 15:
+            field_rows += f'<div class="er-field" style="color:#64748b; font-style:italic; justify-content:center; padding:4px 0;">+ {len(cols) - 15} additional fields</div>\n'
+
         parent_rels = [r for r in relationships if r.get("parent_table") == tname]
         child_rels = [r for r in relationships if r.get("child_table") == tname]
 
         rel_tags = ""
         if parent_rels or child_rels:
             rel_tags += '<div class="er-card-rel-section">\n'
-            for r in parent_rels:
+            for r in parent_rels[:5]:
                 rel_tags += f'  <div class="er-card-rel-tag">&uarr; Parent of: {esc(r.get("child_table"))}</div>\n'
-            for r in child_rels:
+            for r in child_rels[:5]:
                 rel_tags += f'  <div class="er-card-rel-tag">&darr; Child of: {esc(r.get("parent_table"))}</div>\n'
             rel_tags += '</div>\n'
 
@@ -841,9 +851,10 @@ def render_brd_template(
             f'</div>\n'
         )
 
-    # 25.3 Referential Integrity Table
+    # 25.3 Referential Integrity Table (Cap to 50 for clean performance)
     ri_rows = ""
-    for rel in relationships:
+    visible_ri = relationships[:50]
+    for rel in visible_ri:
         ptbl = rel.get("parent_table")
         ctbl = rel.get("child_table")
         pcol = rel.get("parent_columns", ["ID"])[0] if rel.get("parent_columns") else "ID"
@@ -862,16 +873,21 @@ def render_brd_template(
             f'</tr>\n'
         )
 
-    # 25.4 Chen-style Entity-Relationship Diagram
+    if len(relationships) > 50:
+        ri_rows += (
+            f'<tr><td colspan="4" style="text-align:center; font-weight:600; color:#64748b; padding:8px; background:#f8fafc;">'
+            f'... and {len(relationships) - 50} additional referential integrity relationships cataloged.</td></tr>\n'
+        )
+
+    # 25.4 Chen-style Entity-Relationship Diagram (Cap to 25)
     chen_er_html = '<div class="chen-er-container">\n'
     if not relationships:
         chen_er_html += '<p style="font-size:12px; color:#64748b;">No relationships discovered to generate Chen ER diagram.</p>\n'
     else:
-        # Show all relationships in Chen notation
-        for rel in relationships:
+        visible_chen = relationships[:25]
+        for rel in visible_chen:
             ptbl_name = rel.get("parent_table")
             ctbl_name = rel.get("child_table")
-            # Search in both business and system tables
             combined_tables = tables + system_tables
             ptbl = next((t for t in combined_tables if t.get("name") == ptbl_name), None)
             ctbl = next((t for t in combined_tables if t.get("name") == ctbl_name), None)
@@ -904,6 +920,12 @@ def render_brd_template(
             chen_er_html += '    </div>\n'
 
             chen_er_html += '  </div>\n'
+
+        if len(relationships) > 25:
+            chen_er_html += (
+                f'<div style="padding:10px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; margin-top:12px; color:#475569; font-size:12px; font-weight:600;">'
+                f'Displaying top 25 relationship diagrams in Chen notation. Total <strong>{rel_count}</strong> relationships defined in data model.</div>\n'
+            )
     chen_er_html += '</div>'
 
     c25 = (
@@ -1053,7 +1075,8 @@ def render_brd_template(
     for table in tables_sorted:
         tname = table.get("name", "Table")
         cols = table.get("columns") or []
-        for col in cols:
+        visible_cols = cols[:15]
+        for col in visible_cols:
             cname = col.get("name", "Field")
             # Enhanced PK detection
             is_pk = col.get("is_pk") or (cname in table.get("enforced_pk_cols", [])) or (cname in table.get("inferred_pk_cols", []))
@@ -1074,23 +1097,27 @@ def render_brd_template(
                 f'<td>{esc(col.get("size") or "-")}</td><td>{esc(col.get("description") or "-")}</td></tr>\n'
             )
 
-    # Sample Data Enhancement
+        if len(cols) > 15:
+            c39_rows.append(
+                f'<tr><td><code>{esc(tname)}</code></td><td colspan="7" style="font-style:italic; color:#64748b; background:#f8fafc; padding:6px 12px;">'
+                f'+ {len(cols) - 15} additional fields in table {esc(tname)} cataloged in migration schema.</td></tr>\n'
+            )
+
+    # Sample Data Enhancement (Cap tables to top 10 and sample rows to top 3 for optimal document performance)
     sample_data_html = '<h2 class="sub-title">39.3 Representative Sample Data</h2>\n'
-    for table in tables_sorted:
+    for table in tables_sorted[:10]:
         sdata = table.get("sample_data")
         if sdata:
             tname = table.get("name")
             sample_data_html += f'<div class="sub-sub-title">Table: {esc(tname)}</div>\n'
             sample_data_html += '<div class="table-wrapper"><table><thead><tr>'
-            # Assuming first row defines headers
-            headers = list(sdata[0].keys())
+            headers = list(sdata[0].keys())[:10]
             for h in headers: sample_data_html += f'<th>{esc(h)}</th>'
             sample_data_html += '</tr></thead><tbody>'
-            for row in sdata:
+            for row in sdata[:3]:
                 sample_data_html += '<tr>'
                 for h in headers:
                     val = row.get(h)
-                    # Mask PII (Heuristic)
                     if any(p in h.lower() for p in ("name", "email", "phone", "ssn", "pesel", "address", "pwd")):
                         val = "****" if val else "None"
                     sample_data_html += f'<td>{esc(val)}</td>'
@@ -1108,14 +1135,14 @@ def render_brd_template(
     add_section("SECTION_39_DATA_MIGRATION", "Data Architecture and Specifications", c39 if has_database else "", condition=has_database, skip_reason="Database target not selected for this migration.")
 
     # -------------------------------------------------------------
-    # 46. REQUIREMENTS TRACEABILITY MATRIX (Full Coverage)
+    # 46. REQUIREMENTS TRACEABILITY MATRIX (Full Coverage & Performance Capped)
     # -------------------------------------------------------------
     c46_rows = []
     req_idx = 1
 
     # 1. Database scope: Tables (and Queries if no backend)
     if has_database:
-        for tbl in tables_sorted:
+        for tbl in tables_sorted[:25]:
             tname = tbl.get("name", "Table")
             clean_name = re.sub(r"[^a-zA-Z0-9]", "", tname)
             if has_backend:
@@ -1132,8 +1159,15 @@ def render_brd_template(
             )
             req_idx += 1
 
+        if len(tables_sorted) > 25:
+            c46_rows.append(
+                f'<tr><td>REQ-{req_idx:03d}</td><td>Data Entity Persistence</td><td><code>{len(tables_sorted) - 25} Tables</code></td>'
+                f'<td><code>Entities & DDL</code></td><td>... and {len(tables_sorted) - 25} additional table persistence mappings.</td></tr>\n'
+            )
+            req_idx += 1
+
         if not has_backend and queries_sorted:
-            for q in queries_sorted:
+            for q in queries_sorted[:20]:
                 qname = q.get("name", "Query")
                 c46_rows.append(
                     f'<tr><td>REQ-{req_idx:03d}</td><td>Database SQL View</td><td><code>{esc(qname)}</code></td>'
@@ -1143,7 +1177,7 @@ def render_brd_template(
 
     # 2. Backend scope: Queries, VBA Modules, Macros
     if has_backend:
-        for q in queries_sorted:
+        for q in queries_sorted[:20]:
             qname = q.get("name", "Query")
             clean_q = re.sub(r"[^a-zA-Z0-9]", "", qname)
             c46_rows.append(
@@ -1152,7 +1186,7 @@ def render_brd_template(
             )
             req_idx += 1
 
-        for v in vba_sorted:
+        for v in vba_sorted[:20]:
             vname = v.get("name", "Module")
             clean_v = re.sub(r"[^a-zA-Z0-9]", "", vname)
             c46_rows.append(
@@ -1161,7 +1195,7 @@ def render_brd_template(
             )
             req_idx += 1
 
-        for m in macros:
+        for m in macros[:20]:
             mname = m.get("name", "Macro")
             clean_m = re.sub(r"[^a-zA-Z0-9]", "", mname)
             c46_rows.append(
@@ -1172,7 +1206,7 @@ def render_brd_template(
 
     # 3. Frontend scope: Forms, Reports
     if has_frontend:
-        for f in forms_sorted:
+        for f in forms_sorted[:20]:
             fname = f.get("name", "Form")
             clean_f = re.sub(r"[^a-zA-Z0-9]", "", fname)
             c46_rows.append(
@@ -1181,7 +1215,7 @@ def render_brd_template(
             )
             req_idx += 1
 
-        for r in reports_sorted:
+        for r in reports_sorted[:20]:
             rname = r.get("name", "Report")
             clean_r = re.sub(r"[^a-zA-Z0-9]", "", rname)
             c46_rows.append(

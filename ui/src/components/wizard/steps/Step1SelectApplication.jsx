@@ -293,29 +293,46 @@ export default function Step1SelectApplication() {
     /* ── file handling ── */
     const handleFileSelect = useCallback((file) => {
         if (!file) return;
-        const validExtensions = ['.accdb', '.mdb', '.accdr'];
+        const validExtensions = ['.accdb', '.mdb', '.accdr', '.sql', '.bak', '.mdf', '.csv', '.db', '.sqlite'];
         const fileName = file.name.toLowerCase();
         if (!validExtensions.some(ext => fileName.endsWith(ext))) {
-            setFileError('Please select a valid Microsoft Access file (.accdb, .mdb, or .accdr)');
+            setFileError('Please select a valid database or data file (.accdb, .mdb, .accdr, .sql, .bak, .mdf, .csv, .db, .sqlite)');
             return;
         }
         setFileError(null);
         actions.setFile(file);
-        const ext = fileName.endsWith('.accdb')
-            ? '.accdb'
-            : fileName.endsWith('.accdr')
-            ? '.accdr'
-            : '.mdb';
-        const formatLabel = ext === '.accdb'
-            ? 'Access 2007-2016+ (.accdb)'
-            : ext === '.accdr'
-            ? 'Access Runtime (.accdr)'
+
+        let sourceType = 'access';
+        if (fileName.endsWith('.sql') || fileName.endsWith('.bak') || fileName.endsWith('.mdf')) {
+            sourceType = 'sqlserver';
+        } else if (fileName.endsWith('.db') || fileName.endsWith('.sqlite')) {
+            sourceType = 'sqlite';
+        } else if (fileName.endsWith('.csv')) {
+            sourceType = 'csv';
+        }
+
+        const ext = fileName.endsWith('.accdb') ? '.accdb'
+            : fileName.endsWith('.accdr') ? '.accdr'
+            : fileName.endsWith('.mdb') ? '.mdb'
+            : fileName.endsWith('.sql') ? '.sql'
+            : fileName.endsWith('.bak') ? '.bak'
+            : fileName.endsWith('.mdf') ? '.mdf'
+            : fileName.endsWith('.csv') ? '.csv'
+            : '.db';
+
+        const formatLabel = sourceType === 'sqlserver' ? 'Microsoft SQL Server (.sql / .bak / .mdf)'
+            : sourceType === 'sqlite' ? 'SQLite Database (.db / .sqlite)'
+            : sourceType === 'csv' ? 'CSV Data Export (.csv)'
+            : ext === '.accdb' ? 'Access 2007-2016+ (.accdb)'
+            : ext === '.accdr' ? 'Access Runtime (.accdr)'
             : 'Access 2000-2003 (.mdb)';
+
         actions.setFileMetadata({
             name: file.name, size: file.size,
             formattedSize: formatFileSize(file.size),
             extension: ext,
             format: formatLabel,
+            source_type: sourceType,
             lastModified: new Date(file.lastModified).toLocaleDateString(),
         });
     }, [actions]);
@@ -500,13 +517,13 @@ export default function Step1SelectApplication() {
                                 onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px) rotateX(2deg)'; e.currentTarget.style.boxShadow = '0 12px 24px rgba(55,48,163,0.12)'; }}
                                 onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0) rotateX(0)'; e.currentTarget.style.boxShadow = 'none'; }}
                             >
-                                <input ref={fileInputRef} type="file" accept=".accdb,.mdb,.accdr" onChange={handleFileInputChange} style={{ display:'none' }} />
+                                <input ref={fileInputRef} type="file" accept=".accdb,.mdb,.accdr,.sql,.bak,.mdf,.csv,.db,.sqlite" onChange={handleFileInputChange} style={{ display:'none' }} />
 
                                 {/* Animated illustration */}
                                 <DropzoneIllustration />
 
                                 <p style={{ fontSize:'1.05rem', fontWeight:700, color:'#15133A', marginBottom:'0.2rem' }}>
-                                    Drag and drop your Access file here
+                                    Drag and drop your database or data file here
                                 </p>
                                 <p style={{ fontSize:'1rem', marginBottom:'0.5rem', color:'#15133A' }}>
                                     or{' '}
@@ -517,7 +534,7 @@ export default function Step1SelectApplication() {
                                     </span>
                                 </p>
                                 <p style={{ fontSize:'0.8rem', color:'#6B6B8A' }}>
-                                    Supported formats: <strong style={{ color:'#15133A' }}>.accdb</strong> (Access 2007+), <strong style={{ color:'#15133A' }}>.mdb</strong> (Access 2000-2003), or <strong style={{ color:'#15133A' }}>.accdr</strong> (Access Runtime)
+                                    Supported formats: <strong style={{ color:'#15133A' }}>Access</strong> (.accdb, .mdb, .accdr), <strong style={{ color:'#15133A' }}>SQL Server</strong> (.sql, .bak, .mdf), <strong style={{ color:'#15133A' }}>SQLite</strong> (.db, .sqlite), or <strong style={{ color:'#15133A' }}>CSV</strong> (.csv)
                                 </p>
                             </div>
 

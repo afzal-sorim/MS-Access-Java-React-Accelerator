@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useWizard } from '../../../context/WizardContext';
-import { createJob, createLocalJob, connectProgressWebSocket, getJob, getJobDiscovery, generateBrdReport, getBrdPreviewUrl, getBrdDownloadUrl, getBrdStatus } from '../../../services/api';
+import { createJob, createLocalJob, connectProgressWebSocket, getJob, getJobDiscovery, generateBrdReport, getBrdPreviewUrl, getBrdDownloadUrl, getBrdStatus, triggerFileDownload } from '../../../services/api';
 import { parseAccessFile } from '../../../utils/accessParser';
 import Access2JavaLoader from '../Access2JavaLoader';
 // import DiscoverySidebar from './discovery/DiscoverySidebar';
@@ -84,7 +84,7 @@ export default function Step2Analyze() {
     const dbName = getDbName();
 
     // Bounded status monitoring with real-time feedback to pre-opened tab
-    const pollBrdStatusUntilDone = async (jobId, newTab) => {
+    const pollBrdStatusUntilDone = async (jobId, newTab = null) => {
         const POLL_INTERVAL_MS = 1500;
         const MAX_MONITOR_MS = 180000; // 3 minutes bounded monitoring
         const startTimestamp = Date.now();
@@ -108,12 +108,14 @@ export default function Step2Analyze() {
                     const previewUrl = statusData.preview_url || getBrdPreviewUrl(jobId);
                     setBrdReadyUrl(previewUrl);
 
-                    if (newTab && !newTab.closed) {
-                        try {
-                            newTab.location.href = previewUrl;
-                        } catch {}
-                    } else {
-                        setBrdError('BRD generated successfully! Pop-up was blocked or the preview tab was closed. Use the "Open BRD Document" link below.');
+                    if (newTab) {
+                        if (!newTab.closed) {
+                            try {
+                                newTab.location.href = previewUrl;
+                            } catch {}
+                        } else {
+                            setBrdError('BRD generated successfully! Pop-up was blocked or the preview tab was closed. Use the "Open BRD Document" link below.');
+                        }
                     }
                     return { success: true, previewUrl, downloadUrl: statusData.download_url };
                 }
@@ -216,9 +218,9 @@ export default function Step2Analyze() {
             return;
         }
 
-        // Fast path: if artifact already verified and ready, download immediately
+        // Fast path: if artifact already verified and ready, download immediately via direct link trigger
         if (brdReadyUrl) {
-            window.open(getBrdDownloadUrl(state.analysisJobId), '_blank');
+            triggerFileDownload(getBrdDownloadUrl(state.analysisJobId));
             return;
         }
 
@@ -230,11 +232,11 @@ export default function Step2Analyze() {
             if (genRes.status === 'completed') {
                 const previewUrl = genRes.preview_url || getBrdPreviewUrl(state.analysisJobId);
                 setBrdReadyUrl(previewUrl);
-                window.open(getBrdDownloadUrl(state.analysisJobId), '_blank');
+                triggerFileDownload(getBrdDownloadUrl(state.analysisJobId));
             } else if (genRes.status === 'generating') {
                 const pollRes = await pollBrdStatusUntilDone(state.analysisJobId, null);
                 if (pollRes.success) {
-                    window.open(getBrdDownloadUrl(state.analysisJobId), '_blank');
+                    triggerFileDownload(getBrdDownloadUrl(state.analysisJobId));
                 }
             } else {
                 throw new Error(genRes.detail || 'Unable to generate the BRD report. Please retry.');
@@ -773,7 +775,7 @@ export default function Step2Analyze() {
                                 width: '100%',
                                 boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
                             }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                                     <span>📄 <strong>BRD Document Ready:</strong></span>
                                     <a
                                         href={brdReadyUrl}
@@ -790,6 +792,25 @@ export default function Step2Analyze() {
                                     >
                                         Open BRD Document ↗
                                     </a>
+                                    <button
+                                        onClick={handleDownloadBrd}
+                                        style={{
+                                            color: '#047857',
+                                            fontWeight: 700,
+                                            background: '#d1fae5',
+                                            border: '1px solid #6ee7b7',
+                                            borderRadius: '6px',
+                                            padding: '0.25rem 0.6rem',
+                                            cursor: 'pointer',
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '0.25rem',
+                                            fontSize: '0.75rem',
+                                        }}
+                                        title="Download BRD Report (HTML)"
+                                    >
+                                        <Download size={13} /> Download BRD
+                                    </button>
                                 </div>
                                 <button
                                     onClick={() => setBrdReadyUrl(null)}
@@ -821,6 +842,59 @@ export default function Step2Analyze() {
                                 >×</button>
                             </div>
                         )}
+
+                        {/* Target Scope Switcher / Filter Bar */}
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '0.75rem 0', background: '#ffffff', padding: '0.75rem 1.25rem', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', flexWrap: 'wrap', gap: '0.75rem', width: '100%', boxSizing: 'border-box' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Discovery Scope:</span>
+                                <span style={{ fontSize: '0.7rem', color: '#64748b' }}>(Show inventory for selected tiers)</span>
+                            </div>
+                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                {[
+                                    { key: 'frontend', label: 'Frontend (Forms & Reports)', icon: '⚛️', color: '#0284c7', bg: '#e0f2fe' },
+                                    { key: 'backend', label: 'Backend (Macros & Modules)', icon: '☕', color: '#d97706', bg: '#fef3c7' },
+                                    { key: 'database', label: 'Database (Tables & Queries)', icon: '🗄️', color: '#059669', bg: '#dcfce7' },
+                                ].map(item => {
+                                    const isSelected = migrationScope[item.key];
+                                    return (
+                                        <button
+                                            key={item.key}
+                                            type="button"
+                                            onClick={() => {
+                                                const activeCount = [migrationScope.frontend, migrationScope.backend, migrationScope.database].filter(Boolean).length;
+                                                if (isSelected && activeCount <= 1) return;
+                                                actions.setMigrationScope({ [item.key]: !isSelected });
+                                            }}
+                                            style={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                gap: '0.4rem',
+                                                padding: '0.35rem 0.75rem',
+                                                borderRadius: '18px',
+                                                fontSize: '0.78rem',
+                                                fontWeight: 700,
+                                                border: isSelected ? `2px solid ${item.color}` : '1.5px dashed #cbd5e1',
+                                                background: isSelected ? item.bg : '#f8fafc',
+                                                color: isSelected ? item.color : '#94a3b8',
+                                                cursor: 'pointer',
+                                                transition: 'all 0.15s ease-in-out'
+                                            }}
+                                        >
+                                            <span>{item.icon}</span>
+                                            <span>{item.label}</span>
+                                            <span style={{
+                                                width: '16px', height: '16px', borderRadius: '50%',
+                                                background: isSelected ? item.color : '#cbd5e1',
+                                                color: '#fff', fontSize: '0.6rem', display: 'inline-flex',
+                                                alignItems: 'center', justifyContent: 'center', marginLeft: '0.15rem'
+                                            }}>
+                                                {isSelected ? '✓' : '+'}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
 
                         {/* Stat Cards Grid - 100% Dynamic */}
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: isAutoFit ? '0.625rem' : '0.875rem', width: '100%' }}>

@@ -417,6 +417,32 @@ class BusinessRuleExtractor:
                     metadata=action.arguments,
                 ))
 
+            if action.action == "TransferSpreadsheet":
+                self.rules.append(ExtractedRule(
+                    rule_type="batch_import_export",
+                    natural_language=f"Macro {macro.name} transfers spreadsheet data ({action.arguments.get('Transfer Type', 'Transfer')})",
+                    pseudo_code=f"TRANSFER SPREADSHEET {action.arguments.get('Table Name', 'Table')}",
+                    source_object=macro.name,
+                    source_location=f"Macro.{macro.name}.Action[{i}]",
+                    severity="HIGH",
+                    confidence=0.9,
+                    origin=KnowledgeOrigin.INFERENCE,
+                    metadata=action.arguments,
+                ))
+
+            if action.action == "OpenForm":
+                self.rules.append(ExtractedRule(
+                    rule_type="navigation_workflow",
+                    natural_language=f"Macro {macro.name} opens form {action.arguments.get('Form Name', 'Form')}",
+                    pseudo_code=f"NAVIGATE TO FORM {action.arguments.get('Form Name', 'Form')}",
+                    source_object=macro.name,
+                    source_location=f"Macro.{macro.name}.Action[{i}]",
+                    severity="LOW",
+                    confidence=0.95,
+                    origin=KnowledgeOrigin.FACT,
+                    metadata=action.arguments,
+                ))
+
 
 def extract_business_rules(app_ir) -> list[BusinessRuleIR]:
     """Entry point to extract all business rules from an application."""
