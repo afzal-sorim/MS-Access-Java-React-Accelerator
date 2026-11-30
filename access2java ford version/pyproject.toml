@@ -1,0 +1,36 @@
+[tool.black]
+line-length = 120
+target-version = ["py311"]
+extend-exclude = "(outputs|uploads|storage|BRD/output|converter/outputs|converter/uploads|corpus)/"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["outputs", "uploads", "storage", "BRD/output", "converter/outputs", "converter/uploads", "corpus"]
+
+[tool.ruff.lint]
+# Correctness-focused baseline (syntax errors, undefined names, mutable defaults).
+# F401 (unused import) is off: many modules re-export names; auto-removing them breaks imports.
+select = ["E9", "F63", "F7", "F82", "B006"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401"]
+"converter/tests/**" = ["F401"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+follow_imports = "silent"
+warn_unused_ignores = false
+# Gradual typing: strict on the new security/settings modules only.
+files = ["converter/app/api/security.py", "converter/app/settings.py"]
+
+[[tool.mypy.overrides]]
+module = ["converter.app.api.security", "converter.app.settings"]
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["converter/tests"]
+markers = ["slow: long-running pipeline tests"]

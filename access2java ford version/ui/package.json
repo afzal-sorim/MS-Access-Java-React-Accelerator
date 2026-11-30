@@ -1,0 +1,36 @@
+{
+  "name": "access-converter-wizard",
+  "version": "1.0.0",
+  "description": "Wizard UI for the MS Access → Spring Boot + React + PostgreSQL Converter",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src",
+    "format": "prettier --write \"src/**/*.{js,jsx,css,json}\"",
+    "format:check": "prettier --check \"src/**/*.{js,jsx,css,json}\""
+  },
+  "dependencies": {
+    "@codesandbox/sandpack-react": "^2.20.0",
+    "lucide-react": "^1.39.0",
+    "quick-erd": "^4.37.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-router-dom": "7.18.2",
+    "recharts": "^3.10.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@vitejs/plugin-react": "6.0.5",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react": "^7.37.2",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "vite": "8.2.1"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}

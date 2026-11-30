@@ -1,0 +1,167 @@
+/* 3D glass styling for the Discovery Overview page */
+.d3-root {
+    position: relative;
+    background:
+        radial-gradient(1200px 400px at 60% -10%, rgba(59,130,246,0.18), transparent 60%),
+        linear-gradient(180deg, #f5f9ff 0%, #eaf2ff 100%);
+    border-radius: 20px;
+    padding: 0.75rem 1rem 1.25rem;
+    min-height: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+.d3-root::after {
+    content: '';
+    position: absolute;
+    left: -10%; right: -10%; bottom: -40px; height: 260px;
+    background-image:
+        linear-gradient(rgba(59,130,246,0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(59,130,246,0.14) 1px, transparent 1px);
+    background-size: 48px 48px;
+    transform: perspective(600px) rotateX(60deg);
+    transform-origin: bottom;
+    pointer-events: none;
+    z-index: 0;
+}
+.d3-root > * { position: relative; z-index: 1; }
+
+.d3-glass {
+    background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(240,246,255,0.85));
+    border: 1px solid rgba(255,255,255,0.9);
+    border-radius: 18px;
+    box-shadow:
+        0 1px 0 rgba(255,255,255,0.9) inset,
+        0 10px 30px rgba(37,99,235,0.12),
+        0 2px 6px rgba(15,23,42,0.06);
+    backdrop-filter: blur(10px);
+}
+
+.d3-pill {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.5rem 0.9rem;
+}
+.d3-pill-label { font-size: 0.625rem; color: #334155; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.d3-pill-value { font-size: 0.8125rem; font-weight: 700; color: #15133A; white-space: nowrap; }
+
+.d3-title-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+    box-shadow: 0 8px 18px rgba(29,78,216,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+.d3-hero {
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+.d3-stage {
+    flex: 1 1 100%; min-width: 300px; height: 130px;
+    display: flex; align-items: center; justify-content: center; gap: 2.25rem;
+}
+.d3-block-wrap { position: relative; display: flex; flex-direction: column; align-items: center; width: 120px; }
+
+/* True 3D cube: front + top + side faces */
+.d3-cube3 {
+    position: relative; width: 60px; height: 60px; z-index: 2;
+    transform-style: preserve-3d;
+    transform: rotateX(-18deg) rotateY(-32deg);
+    animation: d3-float 3.5s ease-in-out infinite;
+}
+.d3-cube3 .f {
+    position: absolute; width: 60px; height: 60px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 900; font-size: 1.6rem;
+    border: 1px solid rgba(255,255,255,0.55);
+}
+.d3-cube3 .f svg { width: 30px; height: 30px; }
+.d3-cube3 .front { transform: translateZ(30px); }
+.d3-cube3 .top   { transform: rotateX(90deg) translateZ(30px); }
+.d3-cube3 .side  { transform: rotateY(90deg) translateZ(30px); }
+
+/* Database style on the Access cube */
+.d3-cube3 .d3-dbface { position: absolute; }
+.d3-cube3 .f svg.d3-db-icon {
+    width: 34px; height: 34px; stroke-width: 2.2;
+    filter: drop-shadow(0 2px 3px rgba(136,19,55,0.6));
+}
+.d3-db-badge {
+    position: absolute; right: 5px; bottom: 5px;
+    width: 18px; height: 18px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 900; color: #be123c;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(136,19,55,0.45);
+}
+/* Disk-stack stripes on the side face */
+.d3-stage .d3-cube3.access .f.side {
+    background:
+        repeating-linear-gradient(180deg, transparent 0 17px, rgba(255,255,255,0.28) 17px 19px),
+        linear-gradient(145deg, #be123c, #881337);
+}
+
+.d3-cube3.access .front { background: linear-gradient(145deg, #fb7185, #e11d48 60%, #be123c); box-shadow: 0 0 40px rgba(244,63,94,0.55); }
+.d3-cube3.access .top   { background: linear-gradient(145deg, #fecdd3, #fb7185); }
+.d3-cube3.access .side  { background: linear-gradient(145deg, #be123c, #881337); }
+.d3-cube3.react .front  { background: linear-gradient(145deg, #7dd3fc, #0ea5e9 55%, #2563eb); box-shadow: 0 0 40px rgba(56,189,248,0.6); }
+.d3-cube3.react .top    { background: linear-gradient(145deg, #e0f2fe, #7dd3fc); }
+.d3-cube3.react .side   { background: linear-gradient(145deg, #2563eb, #1e3a8a); }
+
+/* 3D slab platform under each cube (top face + thick front edge) */
+.d3-platform {
+    position: relative;
+    width: 104px; height: 44px; margin-top: -4px; border-radius: 12px;
+    background: radial-gradient(ellipse at 50% 40%, #ffffff 0%, #eef4ff 60%, #d6e4ff 100%);
+    border: 1px solid rgba(255,255,255,0.95);
+    transform: perspective(380px) rotateX(62deg);
+    box-shadow:
+        0 6px 0 #c3d6fb,
+        0 10px 0 #a9c3f5,
+        0 22px 26px rgba(37,99,235,0.28);
+}
+.d3-platform::before {
+    content: ''; position: absolute; inset: 8px 14px;
+    border-radius: 8px; border: 2px solid transparent;
+}
+.d3-platform.access::before { border-color: rgba(244,63,94,0.55); box-shadow: 0 0 14px rgba(244,63,94,0.6), inset 0 0 10px rgba(244,63,94,0.35); }
+.d3-platform.react::before  { border-color: rgba(56,189,248,0.7); box-shadow: 0 0 14px rgba(56,189,248,0.7), inset 0 0 10px rgba(56,189,248,0.4); }
+.d3-platform.access { box-shadow: 0 6px 0 #c3d6fb, 0 10px 0 #a9c3f5, 0 0 30px rgba(244,63,94,0.35), 0 22px 26px rgba(37,99,235,0.25); }
+.d3-platform.react  { box-shadow: 0 6px 0 #c3d6fb, 0 10px 0 #a9c3f5, 0 0 30px rgba(56,189,248,0.45), 0 22px 26px rgba(37,99,235,0.25); }
+
+.d3-arrows { display: flex; gap: 0; color: #2563eb; margin-bottom: 30px; }
+.d3-arrows span { animation: d3-pulse 1.2s infinite; font-size: 1.8rem; font-weight: 900; line-height: 1; text-shadow: 0 0 12px rgba(59,130,246,0.6); }
+.d3-arrows span:nth-child(2) { animation-delay: 0.2s; }
+.d3-arrows span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes d3-float {
+    0%, 100% { transform: rotateX(-18deg) rotateY(-32deg) translateY(0); }
+    50% { transform: rotateX(-18deg) rotateY(-32deg) translateY(-10px); }
+}
+@keyframes d3-pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+/* Compact stage placed in header empty space */
+.d3-stage.d3-stage-compact {
+    flex: 1 1 260px; min-width: 240px; max-width: 420px; height: 120px; gap: 1.25rem;
+    transform: scale(0.85); transform-origin: center;
+}
+.d3-stage-compact .d3-block-wrap { width: 100px; }
+.d3-stage-compact .d3-platform { width: 90px; height: 38px; }
+.d3-stage-compact .d3-arrows { margin-bottom: 26px; }
+.d3-stage-compact .d3-arrows span { font-size: 1.5rem; }
+
+/* Fill the middle row panels to equal height, no stray gaps */
+.d3-donut svg { filter: drop-shadow(0 10px 14px rgba(37,99,235,0.35)) drop-shadow(0 3px 0 rgba(29,78,216,0.55)); }
+.d3-panels { align-items: stretch; }
+.d3-panels > * { height: 100%; box-sizing: border-box; margin: 0 !important; }
+
+/* Make existing child cards look like 3D glass panels */
+.d3-panels > * {
+    border-radius: 18px !important;
+    border: 1px solid rgba(255,255,255,0.9) !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(240,246,255,0.88)) !important;
+    box-shadow: 0 10px 30px rgba(37,99,235,0.12), 0 2px 6px rgba(15,23,42,0.06) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.d3-panels > *:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 36px rgba(37,99,235,0.18), 0 2px 6px rgba(15,23,42,0.06) !important;
+}

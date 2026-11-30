@@ -1,0 +1,60 @@
+# docker compose --env-file docker/versions.env up --build
+# (scripts/run via `make docker-up` regenerates versions.env from technology-versions.json)
+#
+# NOTE: .accdb extraction uses MS Access COM automation and only works on Windows.
+# In containers, use VBA/exported-source uploads or run extraction on a Windows host.
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      MONGODB_URI: mongodb://mongo:27017
+      A2J_METRICS_DIR: /app/storage/metrics
+    ports: ["8000:8000"]
+    volumes:
+      - a2j-outputs:/app/outputs
+      - a2j-uploads:/app/uploads
+      - a2j-storage:/app/storage
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/ready').status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/ui.Dockerfile
+      args:
+        NODE_IMAGE: ${NODE_IMAGE}
+        NGINX_IMAGE: ${NGINX_IMAGE}
+    ports: ["3000:80"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  mongo:
+    image: ${MONGO_IMAGE}
+    volumes: [a2j-mongo:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  a2j-outputs:
+  a2j-uploads:
+  a2j-storage:
+  a2j-mongo:

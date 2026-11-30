@@ -1,0 +1,45 @@
+services:
+  # Backend (FastAPI)
+  - type: web
+    name: ms-access-backend
+    runtime: python
+    buildCommand: pip install -r converter/requirements.txt
+    # Same single entrypoint as local dev (converter.app.api.main:app)
+    startCommand: python run_backend.py
+    envVars:
+      # Render disk is ephemeral: persist job artifacts in object storage
+      - key: A2J_STORAGE_BACKEND
+        value: s3
+      - key: A2J_S3_BUCKET
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: A2J_RETENTION_HOURS
+        value: "72"
+      - key: LLM_PROVIDER
+        value: openrouter
+      - key: LLM_MODEL
+        value: google/gemini-2.5-flash
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: PYTHONPATH
+        value: /opt/render/project/src
+      - key: PYTHONUNBUFFERED
+        value: "1"
+
+  # Frontend (React / Vite static site)
+  - type: web
+    name: ms-access-frontend
+    runtime: node
+    rootDir: ui
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://ms-access-backend.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

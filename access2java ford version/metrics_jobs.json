@@ -1,0 +1,3494 @@
+{
+  "d805c007": {
+    "job_id": "d805c007",
+    "kind": "conversion",
+    "status": "completed",
+    "started_at": 1795430018.4350646,
+    "finished_at": 1795431045.1681447,
+    "duration_s": 1026.733,
+    "current_step": "completed",
+    "percentage": 100.0,
+    "error": null,
+    "steps": [
+      {
+        "name": "extracting",
+        "started_at": 1795430018.5122483,
+        "ended_at": 1795430389.9438405,
+        "duration_s": 371.432,
+        "message": "Extracting Access database objects from d805c007_UVIS Signature Plan.accdb...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "extraction_completed",
+        "started_at": 1795430389.9438405,
+        "ended_at": 1795430389.9588487,
+        "duration_s": 0.015,
+        "message": "Extracted 22 tables, 30 queries, 22 forms, 10 reports, 35 VBA modules",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_ir",
+        "started_at": 1795430389.9588487,
+        "ended_at": 1795430398.1552966,
+        "duration_s": 8.196,
+        "message": "Building canonical Intermediate Representation (AIR) for UVISSignaturePlan...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_graph",
+        "started_at": 1795430398.1552966,
+        "ended_at": 1795430398.2104814,
+        "duration_s": 0.055,
+        "message": "Constructing dependency graph and analyzing object relationships...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_cycles",
+        "started_at": 1795430398.2104814,
+        "ended_at": 1795430398.2687485,
+        "duration_s": 0.058,
+        "message": "Analyzing 310 objects for circular dependencies and orphans...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_supportability",
+        "started_at": 1795430398.2687485,
+        "ended_at": 1795430398.546282,
+        "duration_s": 0.278,
+        "message": "Analyzing conversion feasibility, complexity, and feature supportability...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "summarizing_functionalities",
+        "started_at": 1795430398.546282,
+        "ended_at": 1795430399.3056045,
+        "duration_s": 0.759,
+        "message": "Generating business-logic functionality descriptions...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_database",
+        "started_at": 1795430399.3056045,
+        "ended_at": 1795430399.654798,
+        "duration_s": 0.349,
+        "message": "Generating PostgreSQL DDL schema and seed data SQL (22 tables)...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_backend",
+        "started_at": 1795430399.654798,
+        "ended_at": 1795430408.8089252,
+        "duration_s": 9.154,
+        "message": "Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...",
+        "llm": {
+          "calls": 1,
+          "completed": 0,
+          "failed": 1,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 1.566
+        }
+      },
+      {
+        "name": "generating_frontend",
+        "started_at": 1795430408.8089252,
+        "ended_at": 1795430781.3483274,
+        "duration_s": 372.539,
+        "message": "Generating React frontend: Pages, Components, Router, and API Client...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_reports",
+        "started_at": 1795430781.3483274,
+        "ended_at": 1795430785.214698,
+        "duration_s": 3.866,
+        "message": "Generating migration summary and transparent coverage reports...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "validating_build",
+        "started_at": 1795430785.214698,
+        "ended_at": 1795431044.6762755,
+        "duration_s": 259.462,
+        "message": "Validating Maven and React build artifacts...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "self_healing_repair",
+        "started_at": 1795431044.6762755,
+        "ended_at": 1795431044.8845015,
+        "duration_s": 0.208,
+        "message": "Running self-healing build repairs...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "completed",
+        "started_at": 1795431044.8845015,
+        "ended_at": 1795431045.1681447,
+        "duration_s": 0.284,
+        "message": "Conversion complete! Successfully generated 394 project files.",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      }
+    ],
+    "llm": {
+      "calls": 1,
+      "completed": 0,
+      "failed": 1,
+      "cached": 0,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 1.566
+    }
+  },
+  "d65c7a26": {
+    "job_id": "d65c7a26",
+    "kind": "conversion",
+    "status": "completed",
+    "started_at": 1795431045.7163513,
+    "finished_at": 1795431490.9560783,
+    "duration_s": 445.24,
+    "current_step": "completed",
+    "percentage": 100.0,
+    "error": null,
+    "steps": [
+      {
+        "name": "extracting",
+        "started_at": 1795431045.802437,
+        "ended_at": 1795431046.2618725,
+        "duration_s": 0.459,
+        "message": "Extracting Access database objects from d805c007_UVIS Signature Plan.accdb...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "extraction_completed",
+        "started_at": 1795431046.2618725,
+        "ended_at": 1795431046.3209205,
+        "duration_s": 0.059,
+        "message": "Extracted 22 tables, 30 queries, 22 forms, 10 reports, 35 VBA modules",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_ir",
+        "started_at": 1795431046.3209205,
+        "ended_at": 1795431054.1751294,
+        "duration_s": 7.854,
+        "message": "Building canonical Intermediate Representation (AIR) for UVISSignaturePlan...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_graph",
+        "started_at": 1795431054.1751294,
+        "ended_at": 1795431054.1881337,
+        "duration_s": 0.013,
+        "message": "Constructing dependency graph and analyzing object relationships...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_cycles",
+        "started_at": 1795431054.1881337,
+        "ended_at": 1795431054.2061584,
+        "duration_s": 0.018,
+        "message": "Analyzing 310 objects for circular dependencies and orphans...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_supportability",
+        "started_at": 1795431054.2061584,
+        "ended_at": 1795431054.233679,
+        "duration_s": 0.028,
+        "message": "Analyzing conversion feasibility, complexity, and feature supportability...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "summarizing_functionalities",
+        "started_at": 1795431054.233679,
+        "ended_at": 1795431054.381593,
+        "duration_s": 0.148,
+        "message": "Generating business-logic functionality descriptions...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_database",
+        "started_at": 1795431054.381593,
+        "ended_at": 1795431054.399629,
+        "duration_s": 0.018,
+        "message": "Generating PostgreSQL DDL schema and seed data SQL (22 tables)...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_backend",
+        "started_at": 1795431054.399629,
+        "ended_at": 1795431055.4700422,
+        "duration_s": 1.07,
+        "message": "Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_frontend",
+        "started_at": 1795431055.4700422,
+        "ended_at": 1795431363.1662042,
+        "duration_s": 307.696,
+        "message": "Generating React frontend: Pages, Components, Router, and API Client...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_reports",
+        "started_at": 1795431363.1662042,
+        "ended_at": 1795431364.9424226,
+        "duration_s": 1.776,
+        "message": "Generating migration summary and transparent coverage reports...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "validating_build",
+        "started_at": 1795431364.9424226,
+        "ended_at": 1795431490.5435922,
+        "duration_s": 125.601,
+        "message": "Validating Maven and React build artifacts...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "self_healing_repair",
+        "started_at": 1795431490.5435922,
+        "ended_at": 1795431490.8071556,
+        "duration_s": 0.264,
+        "message": "Running self-healing build repairs...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "completed",
+        "started_at": 1795431490.8071556,
+        "ended_at": 1795431490.9560783,
+        "duration_s": 0.149,
+        "message": "Conversion complete! Successfully generated 394 project files.",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      }
+    ],
+    "llm": {
+      "calls": 0,
+      "completed": 0,
+      "failed": 0,
+      "cached": 0,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 0.0
+    }
+  },
+  "a1d4b8e4": {
+    "job_id": "a1d4b8e4",
+    "kind": "conversion",
+    "status": "completed",
+    "started_at": 1795431490.9761333,
+    "finished_at": 1795432641.249971,
+    "duration_s": 1150.274,
+    "current_step": "completed",
+    "percentage": 100.0,
+    "error": null,
+    "steps": [
+      {
+        "name": "extracting",
+        "started_at": 1795431491.202223,
+        "ended_at": 1795431901.9563966,
+        "duration_s": 410.754,
+        "message": "Extracting Access database objects from a1d4b8e4_UVIS Signature Plan.accdb...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "extraction_completed",
+        "started_at": 1795431901.9563966,
+        "ended_at": 1795431902.0128403,
+        "duration_s": 0.056,
+        "message": "Extracted 22 tables, 30 queries, 22 forms, 10 reports, 35 VBA modules",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_ir",
+        "started_at": 1795431902.0128403,
+        "ended_at": 1795431911.702378,
+        "duration_s": 9.69,
+        "message": "Building canonical Intermediate Representation (AIR) for UVISSignaturePlan...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_graph",
+        "started_at": 1795431911.702378,
+        "ended_at": 1795431911.7159114,
+        "duration_s": 0.014,
+        "message": "Constructing dependency graph and analyzing object relationships...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_cycles",
+        "started_at": 1795431911.7159114,
+        "ended_at": 1795431911.7327201,
+        "duration_s": 0.017,
+        "message": "Analyzing 310 objects for circular dependencies and orphans...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_supportability",
+        "started_at": 1795431911.7327201,
+        "ended_at": 1795431911.7643323,
+        "duration_s": 0.032,
+        "message": "Analyzing conversion feasibility, complexity, and feature supportability...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "summarizing_functionalities",
+        "started_at": 1795431911.7643323,
+        "ended_at": 1795431911.952111,
+        "duration_s": 0.188,
+        "message": "Generating business-logic functionality descriptions...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_database",
+        "started_at": 1795431911.952111,
+        "ended_at": 1795431912.0350552,
+        "duration_s": 0.083,
+        "message": "Generating PostgreSQL DDL schema and seed data SQL (22 tables)...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_backend",
+        "started_at": 1795431912.0350552,
+        "ended_at": 1795431913.5545897,
+        "duration_s": 1.52,
+        "message": "Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_frontend",
+        "started_at": 1795431913.5545897,
+        "ended_at": 1795432293.9859765,
+        "duration_s": 380.431,
+        "message": "Generating React frontend: Pages, Components, Router, and API Client...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_reports",
+        "started_at": 1795432293.9859765,
+        "ended_at": 1795432297.471857,
+        "duration_s": 3.486,
+        "message": "Generating migration summary and transparent coverage reports...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "validating_build",
+        "started_at": 1795432297.471857,
+        "ended_at": 1795432641.174179,
+        "duration_s": 343.702,
+        "message": "Validating Maven and React build artifacts...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "self_healing_repair",
+        "started_at": 1795432641.174179,
+        "ended_at": 1795432641.1913455,
+        "duration_s": 0.017,
+        "message": "Running self-healing build repairs...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "completed",
+        "started_at": 1795432641.1913455,
+        "ended_at": 1795432641.249971,
+        "duration_s": 0.059,
+        "message": "Conversion complete! Successfully generated 394 project files.",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      }
+    ],
+    "llm": {
+      "calls": 0,
+      "completed": 0,
+      "failed": 0,
+      "cached": 0,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 0.0
+    }
+  },
+  "05e74636": {
+    "job_id": "05e74636",
+    "kind": "conversion",
+    "status": "completed",
+    "started_at": 1795436434.1246057,
+    "finished_at": 1795437045.7770207,
+    "duration_s": 611.652,
+    "current_step": "completed",
+    "percentage": 100.0,
+    "error": null,
+    "steps": [
+      {
+        "name": "extracting",
+        "started_at": 1795436434.1866648,
+        "ended_at": 1795436772.1464427,
+        "duration_s": 337.96,
+        "message": "Extracting Access database objects from 05e74636_UVIS Signature Plan.accdb...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "extraction_completed",
+        "started_at": 1795436772.1464427,
+        "ended_at": 1795436772.1727524,
+        "duration_s": 0.026,
+        "message": "Extracted 22 tables, 30 queries, 22 forms, 10 reports, 35 VBA modules",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_ir",
+        "started_at": 1795436772.1727524,
+        "ended_at": 1795436781.0257306,
+        "duration_s": 8.853,
+        "message": "Building canonical Intermediate Representation (AIR) for UVISSignaturePlan...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_graph",
+        "started_at": 1795436781.0257306,
+        "ended_at": 1795436781.0728772,
+        "duration_s": 0.047,
+        "message": "Constructing dependency graph and analyzing object relationships...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_cycles",
+        "started_at": 1795436781.0728772,
+        "ended_at": 1795436781.1477027,
+        "duration_s": 0.075,
+        "message": "Analyzing 310 objects for circular dependencies and orphans...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_supportability",
+        "started_at": 1795436781.1477027,
+        "ended_at": 1795436781.3398976,
+        "duration_s": 0.192,
+        "message": "Analyzing conversion feasibility, complexity, and feature supportability...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "summarizing_functionalities",
+        "started_at": 1795436781.3398976,
+        "ended_at": 1795436781.693843,
+        "duration_s": 0.354,
+        "message": "Generating business-logic functionality descriptions...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_database",
+        "started_at": 1795436781.693843,
+        "ended_at": 1795436782.351634,
+        "duration_s": 0.658,
+        "message": "Generating PostgreSQL DDL schema and seed data SQL (22 tables)...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_backend",
+        "started_at": 1795436782.351634,
+        "ended_at": 1795436786.085805,
+        "duration_s": 3.734,
+        "message": "Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...",
+        "llm": {
+          "calls": 1,
+          "completed": 0,
+          "failed": 1,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 1.71
+        }
+      },
+      {
+        "name": "generating_frontend",
+        "started_at": 1795436786.085805,
+        "ended_at": 1795436928.2000623,
+        "duration_s": 142.114,
+        "message": "Generating React frontend: Pages, Components, Router, and API Client...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_reports",
+        "started_at": 1795436928.2000623,
+        "ended_at": 1795436930.4522707,
+        "duration_s": 2.252,
+        "message": "Generating migration summary and transparent coverage reports...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "validating_build",
+        "started_at": 1795436930.4522707,
+        "ended_at": 1795437045.5501523,
+        "duration_s": 115.098,
+        "message": "Validating Maven and React build artifacts...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "self_healing_repair",
+        "started_at": 1795437045.5501523,
+        "ended_at": 1795437045.5612724,
+        "duration_s": 0.011,
+        "message": "Running self-healing build repairs...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "completed",
+        "started_at": 1795437045.5612724,
+        "ended_at": 1795437045.7770207,
+        "duration_s": 0.216,
+        "message": "Conversion complete! Successfully generated 394 project files.",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      }
+    ],
+    "llm": {
+      "calls": 1,
+      "completed": 0,
+      "failed": 1,
+      "cached": 0,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 1.71
+    }
+  },
+  "67f54f2a": {
+    "job_id": "67f54f2a",
+    "kind": "conversion",
+    "status": "completed",
+    "started_at": 1795437171.9729471,
+    "finished_at": 1795437872.4204674,
+    "duration_s": 700.448,
+    "current_step": "completed",
+    "percentage": 100.0,
+    "error": null,
+    "steps": [
+      {
+        "name": "extracting",
+        "started_at": 1795437172.346098,
+        "ended_at": 1795437172.5392792,
+        "duration_s": 0.193,
+        "message": "Extracting Access database objects from 05e74636_UVIS Signature Plan.accdb...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "extraction_completed",
+        "started_at": 1795437172.5392792,
+        "ended_at": 1795437172.590341,
+        "duration_s": 0.051,
+        "message": "Extracted 22 tables, 30 queries, 22 forms, 10 reports, 35 VBA modules",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_ir",
+        "started_at": 1795437172.590341,
+        "ended_at": 1795437181.1031969,
+        "duration_s": 8.513,
+        "message": "Building canonical Intermediate Representation (AIR) for UVISSignaturePlan...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_graph",
+        "started_at": 1795437181.1031969,
+        "ended_at": 1795437181.1708276,
+        "duration_s": 0.068,
+        "message": "Constructing dependency graph and analyzing object relationships...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_cycles",
+        "started_at": 1795437181.1708276,
+        "ended_at": 1795437181.2483447,
+        "duration_s": 0.078,
+        "message": "Analyzing 310 objects for circular dependencies and orphans...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_supportability",
+        "started_at": 1795437181.2483447,
+        "ended_at": 1795437181.459533,
+        "duration_s": 0.211,
+        "message": "Analyzing conversion feasibility, complexity, and feature supportability...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "summarizing_functionalities",
+        "started_at": 1795437181.459533,
+        "ended_at": 1795437181.6926389,
+        "duration_s": 0.233,
+        "message": "Generating business-logic functionality descriptions...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_database",
+        "started_at": 1795437181.6926389,
+        "ended_at": 1795437181.7352512,
+        "duration_s": 0.043,
+        "message": "Generating PostgreSQL DDL schema and seed data SQL (22 tables)...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_backend",
+        "started_at": 1795437181.7352512,
+        "ended_at": 1795437183.1240017,
+        "duration_s": 1.389,
+        "message": "Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_frontend",
+        "started_at": 1795437183.1240017,
+        "ended_at": 1795437513.6148777,
+        "duration_s": 330.491,
+        "message": "Generating React frontend: Pages, Components, Router, and API Client...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_reports",
+        "started_at": 1795437513.6148777,
+        "ended_at": 1795437523.3373013,
+        "duration_s": 9.722,
+        "message": "Generating migration summary and transparent coverage reports...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "validating_build",
+        "started_at": 1795437523.3373013,
+        "ended_at": 1795437872.0211132,
+        "duration_s": 348.684,
+        "message": "Validating Maven and React build artifacts...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "self_healing_repair",
+        "started_at": 1795437872.0211132,
+        "ended_at": 1795437872.1751573,
+        "duration_s": 0.154,
+        "message": "Running self-healing build repairs...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "completed",
+        "started_at": 1795437872.1751573,
+        "ended_at": 1795437872.4204674,
+        "duration_s": 0.245,
+        "message": "Conversion complete! Successfully generated 394 project files.",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      }
+    ],
+    "llm": {
+      "calls": 0,
+      "completed": 0,
+      "failed": 0,
+      "cached": 0,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 0.0
+    }
+  },
+  "76c3f686": {
+    "job_id": "76c3f686",
+    "kind": "conversion",
+    "status": "completed",
+    "started_at": 1795493042.5568953,
+    "finished_at": 1795493464.454273,
+    "duration_s": 421.897,
+    "current_step": "completed",
+    "percentage": 100.0,
+    "error": null,
+    "steps": [
+      {
+        "name": "extracting",
+        "started_at": 1795493042.6114507,
+        "ended_at": 1795493089.678247,
+        "duration_s": 47.067,
+        "message": "Extracting Access database objects from 76c3f686_UVIS Signature Plan_Data.accdb...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "extraction_completed",
+        "started_at": 1795493089.678247,
+        "ended_at": 1795493089.6958437,
+        "duration_s": 0.018,
+        "message": "Extracted 22 tables, 0 queries, 0 forms, 0 reports, 2 VBA modules",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_ir",
+        "started_at": 1795493089.6958437,
+        "ended_at": 1795493090.3474216,
+        "duration_s": 0.652,
+        "message": "Building canonical Intermediate Representation (AIR) for UVISSignaturePlan_Data...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_graph",
+        "started_at": 1795493090.3474216,
+        "ended_at": 1795493090.3681004,
+        "duration_s": 0.021,
+        "message": "Constructing dependency graph and analyzing object relationships...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_cycles",
+        "started_at": 1795493090.3681004,
+        "ended_at": 1795493090.3958693,
+        "duration_s": 0.028,
+        "message": "Analyzing 30 objects for circular dependencies and orphans...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_supportability",
+        "started_at": 1795493090.3958693,
+        "ended_at": 1795493090.4335964,
+        "duration_s": 0.038,
+        "message": "Analyzing conversion feasibility, complexity, and feature supportability...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "summarizing_functionalities",
+        "started_at": 1795493090.4335964,
+        "ended_at": 1795493091.2305863,
+        "duration_s": 0.797,
+        "message": "Generating business-logic functionality descriptions...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_database",
+        "started_at": 1795493091.2305863,
+        "ended_at": 1795493091.436566,
+        "duration_s": 0.206,
+        "message": "Generating PostgreSQL DDL schema and seed data SQL (22 tables)...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_backend",
+        "started_at": 1795493091.436566,
+        "ended_at": 1795493094.7503638,
+        "duration_s": 3.314,
+        "message": "Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_frontend",
+        "started_at": 1795493094.7503638,
+        "ended_at": 1795493309.7806425,
+        "duration_s": 215.03,
+        "message": "Generating React frontend: Pages, Components, Router, and API Client...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_reports",
+        "started_at": 1795493309.7806425,
+        "ended_at": 1795493311.3164208,
+        "duration_s": 1.536,
+        "message": "Generating migration summary and transparent coverage reports...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "validating_build",
+        "started_at": 1795493311.3164208,
+        "ended_at": 1795493464.339218,
+        "duration_s": 153.023,
+        "message": "Validating Maven and React build artifacts...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "self_healing_repair",
+        "started_at": 1795493464.339218,
+        "ended_at": 1795493464.3846493,
+        "duration_s": 0.045,
+        "message": "Running self-healing build repairs...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "completed",
+        "started_at": 1795493464.3846493,
+        "ended_at": 1795493464.454273,
+        "duration_s": 0.07,
+        "message": "Conversion complete! Successfully generated 282 project files.",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      }
+    ],
+    "llm": {
+      "calls": 0,
+      "completed": 0,
+      "failed": 0,
+      "cached": 0,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 0.0
+    }
+  },
+  "5ec865cd": {
+    "job_id": "5ec865cd",
+    "kind": "conversion",
+    "status": "completed",
+    "started_at": 1795493464.5830498,
+    "finished_at": 1795493980.6775625,
+    "duration_s": 516.095,
+    "current_step": "completed",
+    "percentage": 100.0,
+    "error": null,
+    "steps": [
+      {
+        "name": "extracting",
+        "started_at": 1795493464.8179753,
+        "ended_at": 1795493467.9914024,
+        "duration_s": 3.173,
+        "message": "Extracting Access database objects from 76c3f686_UVIS Signature Plan_Data.accdb...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "extraction_completed",
+        "started_at": 1795493467.9914024,
+        "ended_at": 1795493468.2184918,
+        "duration_s": 0.227,
+        "message": "Extracted 22 tables, 0 queries, 0 forms, 0 reports, 2 VBA modules",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_ir",
+        "started_at": 1795493468.2184918,
+        "ended_at": 1795493468.931468,
+        "duration_s": 0.713,
+        "message": "Building canonical Intermediate Representation (AIR) for UVISSignaturePlan_Data...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_graph",
+        "started_at": 1795493468.931468,
+        "ended_at": 1795493468.965358,
+        "duration_s": 0.034,
+        "message": "Constructing dependency graph and analyzing object relationships...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_cycles",
+        "started_at": 1795493468.965358,
+        "ended_at": 1795493469.0035455,
+        "duration_s": 0.038,
+        "message": "Analyzing 30 objects for circular dependencies and orphans...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_supportability",
+        "started_at": 1795493469.0035455,
+        "ended_at": 1795493469.5848784,
+        "duration_s": 0.581,
+        "message": "Analyzing conversion feasibility, complexity, and feature supportability...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "summarizing_functionalities",
+        "started_at": 1795493469.5848784,
+        "ended_at": 1795493470.8993602,
+        "duration_s": 1.314,
+        "message": "Generating business-logic functionality descriptions...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_database",
+        "started_at": 1795493470.8993602,
+        "ended_at": 1795493471.0178187,
+        "duration_s": 0.118,
+        "message": "Generating PostgreSQL DDL schema and seed data SQL (22 tables)...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_backend",
+        "started_at": 1795493471.0178187,
+        "ended_at": 1795493476.5038238,
+        "duration_s": 5.486,
+        "message": "Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_frontend",
+        "started_at": 1795493476.5038238,
+        "ended_at": 1795493727.98957,
+        "duration_s": 251.486,
+        "message": "Generating React frontend: Pages, Components, Router, and API Client...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_reports",
+        "started_at": 1795493727.98957,
+        "ended_at": 1795493729.9612522,
+        "duration_s": 1.972,
+        "message": "Generating migration summary and transparent coverage reports...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "validating_build",
+        "started_at": 1795493729.9612522,
+        "ended_at": 1795493980.548704,
+        "duration_s": 250.587,
+        "message": "Validating Maven and React build artifacts...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "self_healing_repair",
+        "started_at": 1795493980.548704,
+        "ended_at": 1795493980.5728157,
+        "duration_s": 0.024,
+        "message": "Running self-healing build repairs...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "completed",
+        "started_at": 1795493980.5728157,
+        "ended_at": 1795493980.6775625,
+        "duration_s": 0.105,
+        "message": "Conversion complete! Successfully generated 282 project files.",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      }
+    ],
+    "llm": {
+      "calls": 0,
+      "completed": 0,
+      "failed": 0,
+      "cached": 0,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 0.0
+    }
+  },
+  "1411358a": {
+    "job_id": "1411358a",
+    "kind": "conversion",
+    "status": "completed",
+    "started_at": 1795496576.654206,
+    "finished_at": 1795498612.579964,
+    "duration_s": 2035.926,
+    "current_step": "completed",
+    "percentage": 100.0,
+    "error": null,
+    "steps": [
+      {
+        "name": "extracting",
+        "started_at": 1795496577.3551166,
+        "ended_at": 1795497188.6863654,
+        "duration_s": 611.331,
+        "message": "Extracting Access database objects from 1411358a_UVIS Signature Plan.accdb...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "extraction_completed",
+        "started_at": 1795497188.6863654,
+        "ended_at": 1795497189.0972054,
+        "duration_s": 0.411,
+        "message": "Extracted 22 tables, 30 queries, 22 forms, 10 reports, 35 VBA modules",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_ir",
+        "started_at": 1795497189.0972054,
+        "ended_at": 1795497197.5153866,
+        "duration_s": 8.418,
+        "message": "Building canonical Intermediate Representation (AIR) for UVISSignaturePlan...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_graph",
+        "started_at": 1795497197.5153866,
+        "ended_at": 1795497197.6547534,
+        "duration_s": 0.139,
+        "message": "Constructing dependency graph and analyzing object relationships...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_cycles",
+        "started_at": 1795497197.6547534,
+        "ended_at": 1795497197.9507422,
+        "duration_s": 0.296,
+        "message": "Analyzing 310 objects for circular dependencies and orphans...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_supportability",
+        "started_at": 1795497197.9507422,
+        "ended_at": 1795497198.1149058,
+        "duration_s": 0.164,
+        "message": "Analyzing conversion feasibility, complexity, and feature supportability...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "summarizing_functionalities",
+        "started_at": 1795497198.1149058,
+        "ended_at": 1795497200.2178106,
+        "duration_s": 2.103,
+        "message": "Generating business-logic functionality descriptions...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_database",
+        "started_at": 1795497200.2178106,
+        "ended_at": 1795497200.5904245,
+        "duration_s": 0.373,
+        "message": "Generating PostgreSQL DDL schema and seed data SQL (22 tables)...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_backend",
+        "started_at": 1795497200.5904245,
+        "ended_at": 1795497205.138512,
+        "duration_s": 4.548,
+        "message": "Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_frontend",
+        "started_at": 1795497205.138512,
+        "ended_at": 1795498428.2888937,
+        "duration_s": 1223.15,
+        "message": "Generating React frontend: Pages, Components, Router, and API Client...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_reports",
+        "started_at": 1795498428.2888937,
+        "ended_at": 1795498437.4848695,
+        "duration_s": 9.196,
+        "message": "Generating migration summary and transparent coverage reports...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "validating_build",
+        "started_at": 1795498437.4848695,
+        "ended_at": 1795498612.3079777,
+        "duration_s": 174.823,
+        "message": "Validating Maven and React build artifacts...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "self_healing_repair",
+        "started_at": 1795498612.3079777,
+        "ended_at": 1795498612.4931602,
+        "duration_s": 0.185,
+        "message": "Running self-healing build repairs...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "completed",
+        "started_at": 1795498612.4931602,
+        "ended_at": 1795498612.579964,
+        "duration_s": 0.087,
+        "message": "Conversion complete! Successfully generated 405 project files.",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      }
+    ],
+    "llm": {
+      "calls": 0,
+      "completed": 0,
+      "failed": 0,
+      "cached": 0,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 0.0
+    }
+  },
+  "41b91d33": {
+    "job_id": "41b91d33",
+    "kind": "conversion",
+    "status": "completed",
+    "started_at": 1795499630.520064,
+    "finished_at": 1795500639.745949,
+    "duration_s": 1009.226,
+    "current_step": "completed",
+    "percentage": 100.0,
+    "error": null,
+    "steps": [
+      {
+        "name": "extracting",
+        "started_at": 1795499631.3240054,
+        "ended_at": 1795499634.240933,
+        "duration_s": 2.917,
+        "message": "Same application analysed before - loading cached analysis...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "extraction_completed",
+        "started_at": 1795499634.240933,
+        "ended_at": 1795499634.2555525,
+        "duration_s": 0.015,
+        "message": "Loaded cached analysis: 22 tables, 30 queries, 22 forms, 10 reports, 35 VBA modules",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_ir",
+        "started_at": 1795499634.2555525,
+        "ended_at": 1795499643.87108,
+        "duration_s": 9.616,
+        "message": "Building canonical Intermediate Representation (AIR) for UVISSignaturePlan...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_graph",
+        "started_at": 1795499643.87108,
+        "ended_at": 1795499644.0697825,
+        "duration_s": 0.199,
+        "message": "Constructing dependency graph and analyzing object relationships...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_cycles",
+        "started_at": 1795499644.0697825,
+        "ended_at": 1795499644.8312054,
+        "duration_s": 0.761,
+        "message": "Analyzing 310 objects for circular dependencies and orphans...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_supportability",
+        "started_at": 1795499644.8312054,
+        "ended_at": 1795499645.7608461,
+        "duration_s": 0.93,
+        "message": "Analyzing conversion feasibility, complexity, and feature supportability...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "summarizing_functionalities",
+        "started_at": 1795499645.7608461,
+        "ended_at": 1795499648.12646,
+        "duration_s": 2.366,
+        "message": "Generating business-logic functionality descriptions...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_database",
+        "started_at": 1795499648.12646,
+        "ended_at": 1795499648.3683102,
+        "duration_s": 0.242,
+        "message": "Generating PostgreSQL DDL schema and seed data SQL (22 tables)...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_backend",
+        "started_at": 1795499648.3683102,
+        "ended_at": 1795499654.5214515,
+        "duration_s": 6.153,
+        "message": "Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_frontend",
+        "started_at": 1795499654.5214515,
+        "ended_at": 1795500301.4518356,
+        "duration_s": 646.93,
+        "message": "Generating React frontend: Pages, Components, Router, and API Client...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_reports",
+        "started_at": 1795500301.4518356,
+        "ended_at": 1795500313.2582812,
+        "duration_s": 11.806,
+        "message": "Generating migration summary and transparent coverage reports...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "validating_build",
+        "started_at": 1795500313.2582812,
+        "ended_at": 1795500639.010168,
+        "duration_s": 325.752,
+        "message": "Validating Maven and React build artifacts...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "self_healing_repair",
+        "started_at": 1795500639.010168,
+        "ended_at": 1795500639.5812666,
+        "duration_s": 0.571,
+        "message": "Running self-healing build repairs...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "completed",
+        "started_at": 1795500639.5812666,
+        "ended_at": 1795500639.745949,
+        "duration_s": 0.165,
+        "message": "Conversion complete! Successfully generated 405 project files.",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      }
+    ],
+    "llm": {
+      "calls": 0,
+      "completed": 0,
+      "failed": 0,
+      "cached": 0,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 0.0
+    }
+  },
+  "98cfc519": {
+    "job_id": "98cfc519",
+    "kind": "conversion",
+    "status": "completed",
+    "started_at": 1795500639.7664638,
+    "finished_at": 1795501258.2669659,
+    "duration_s": 618.501,
+    "current_step": "completed",
+    "percentage": 100.0,
+    "error": null,
+    "steps": [
+      {
+        "name": "extracting",
+        "started_at": 1795500640.4826598,
+        "ended_at": 1795500642.1002574,
+        "duration_s": 1.618,
+        "message": "Extracting Access database objects from 41b91d33_UVIS Signature Plan.accdb...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "extraction_completed",
+        "started_at": 1795500642.1002574,
+        "ended_at": 1795500642.2921536,
+        "duration_s": 0.192,
+        "message": "Extracted 22 tables, 30 queries, 22 forms, 10 reports, 35 VBA modules",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_ir",
+        "started_at": 1795500642.2921536,
+        "ended_at": 1795500650.8479311,
+        "duration_s": 8.556,
+        "message": "Building canonical Intermediate Representation (AIR) for UVISSignaturePlan...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_graph",
+        "started_at": 1795500650.8479311,
+        "ended_at": 1795500651.0561392,
+        "duration_s": 0.208,
+        "message": "Constructing dependency graph and analyzing object relationships...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_cycles",
+        "started_at": 1795500651.0561392,
+        "ended_at": 1795500651.203511,
+        "duration_s": 0.147,
+        "message": "Analyzing 310 objects for circular dependencies and orphans...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_supportability",
+        "started_at": 1795500651.203511,
+        "ended_at": 1795500651.4271367,
+        "duration_s": 0.224,
+        "message": "Analyzing conversion feasibility, complexity, and feature supportability...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "summarizing_functionalities",
+        "started_at": 1795500651.4271367,
+        "ended_at": 1795500652.586558,
+        "duration_s": 1.159,
+        "message": "Generating business-logic functionality descriptions...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_database",
+        "started_at": 1795500652.586558,
+        "ended_at": 1795500652.6156504,
+        "duration_s": 0.029,
+        "message": "Generating PostgreSQL DDL schema and seed data SQL (22 tables)...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_backend",
+        "started_at": 1795500652.6156504,
+        "ended_at": 1795500657.3375099,
+        "duration_s": 4.722,
+        "message": "Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_frontend",
+        "started_at": 1795500657.3375099,
+        "ended_at": 1795501074.159173,
+        "duration_s": 416.822,
+        "message": "Generating React frontend: Pages, Components, Router, and API Client...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_reports",
+        "started_at": 1795501074.159173,
+        "ended_at": 1795501079.6922858,
+        "duration_s": 5.533,
+        "message": "Generating migration summary and transparent coverage reports...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "validating_build",
+        "started_at": 1795501079.6922858,
+        "ended_at": 1795501257.8654137,
+        "duration_s": 178.173,
+        "message": "Validating Maven and React build artifacts...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "self_healing_repair",
+        "started_at": 1795501257.8654137,
+        "ended_at": 1795501258.105235,
+        "duration_s": 0.24,
+        "message": "Running self-healing build repairs...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "completed",
+        "started_at": 1795501258.105235,
+        "ended_at": 1795501258.2669659,
+        "duration_s": 0.162,
+        "message": "Conversion complete! Successfully generated 405 project files.",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      }
+    ],
+    "llm": {
+      "calls": 0,
+      "completed": 0,
+      "failed": 0,
+      "cached": 0,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 0.0
+    }
+  },
+  "eeee56d6": {
+    "job_id": "eeee56d6",
+    "kind": "conversion",
+    "status": "completed",
+    "started_at": 1795503893.5382683,
+    "finished_at": 1795505564.5662162,
+    "duration_s": 1671.028,
+    "current_step": "completed",
+    "percentage": 100.0,
+    "error": null,
+    "steps": [
+      {
+        "name": "extracting",
+        "started_at": 1795503893.6088417,
+        "ended_at": 1795504303.9168372,
+        "duration_s": 410.308,
+        "message": "Extracting Access database objects from eeee56d6_UVIS Signature Plan.accdb...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "extraction_completed",
+        "started_at": 1795504303.9168372,
+        "ended_at": 1795504304.0515676,
+        "duration_s": 0.135,
+        "message": "Extracted 21 tables, 31 queries, 20 forms, 12 reports, 33 VBA modules",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_ir",
+        "started_at": 1795504304.0515676,
+        "ended_at": 1795504306.0501835,
+        "duration_s": 1.999,
+        "message": "Building canonical Intermediate Representation (AIR) for UVISSignaturePlan...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_graph",
+        "started_at": 1795504306.0501835,
+        "ended_at": 1795504306.0997422,
+        "duration_s": 0.05,
+        "message": "Constructing dependency graph and analyzing object relationships...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_cycles",
+        "started_at": 1795504306.0997422,
+        "ended_at": 1795504306.6142375,
+        "duration_s": 0.514,
+        "message": "Analyzing 263 objects for circular dependencies and orphans...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_supportability",
+        "started_at": 1795504306.6142375,
+        "ended_at": 1795504306.8559642,
+        "duration_s": 0.242,
+        "message": "Analyzing conversion feasibility, complexity, and feature supportability...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "summarizing_functionalities",
+        "started_at": 1795504306.8559642,
+        "ended_at": 1795504310.2572923,
+        "duration_s": 3.401,
+        "message": "Generating business-logic functionality descriptions...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_database",
+        "started_at": 1795504310.2572923,
+        "ended_at": 1795504311.0438294,
+        "duration_s": 0.787,
+        "message": "Generating PostgreSQL DDL schema and seed data SQL (21 tables)...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_backend",
+        "started_at": 1795504311.0438294,
+        "ended_at": 1795504318.602654,
+        "duration_s": 7.559,
+        "message": "Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...",
+        "llm": {
+          "calls": 1,
+          "completed": 0,
+          "failed": 1,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 2.011
+        }
+      },
+      {
+        "name": "generating_frontend",
+        "started_at": 1795504318.602654,
+        "ended_at": 1795505206.0700347,
+        "duration_s": 887.467,
+        "message": "Generating React frontend: Pages, Components, Router, and API Client...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_reports",
+        "started_at": 1795505206.0700347,
+        "ended_at": 1795505215.8736548,
+        "duration_s": 9.804,
+        "message": "Generating migration summary and transparent coverage reports...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "validating_build",
+        "started_at": 1795505215.8736548,
+        "ended_at": 1795505564.0121548,
+        "duration_s": 348.138,
+        "message": "Validating Maven and React build artifacts...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "self_healing_repair",
+        "started_at": 1795505564.0121548,
+        "ended_at": 1795505564.1518166,
+        "duration_s": 0.14,
+        "message": "Running self-healing build repairs...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "completed",
+        "started_at": 1795505564.1518166,
+        "ended_at": 1795505564.5662162,
+        "duration_s": 0.414,
+        "message": "Conversion complete! Successfully generated 389 project files.",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      }
+    ],
+    "llm": {
+      "calls": 1,
+      "completed": 0,
+      "failed": 1,
+      "cached": 0,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 2.011
+    }
+  },
+  "bd350ebd": {
+    "job_id": "bd350ebd",
+    "kind": "conversion",
+    "status": "completed",
+    "started_at": 1795505565.7673037,
+    "finished_at": 1795506361.1154652,
+    "duration_s": 795.348,
+    "current_step": "completed",
+    "percentage": 100.0,
+    "error": null,
+    "steps": [
+      {
+        "name": "extracting",
+        "started_at": 1795505565.8951921,
+        "ended_at": 1795505567.326587,
+        "duration_s": 1.431,
+        "message": "Extracting Access database objects from eeee56d6_UVIS Signature Plan.accdb...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "extraction_completed",
+        "started_at": 1795505567.326587,
+        "ended_at": 1795505567.421188,
+        "duration_s": 0.095,
+        "message": "Extracted 21 tables, 31 queries, 20 forms, 12 reports, 33 VBA modules",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_ir",
+        "started_at": 1795505567.421188,
+        "ended_at": 1795505569.8778443,
+        "duration_s": 2.457,
+        "message": "Building canonical Intermediate Representation (AIR) for UVISSignaturePlan...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "building_graph",
+        "started_at": 1795505569.8778443,
+        "ended_at": 1795505569.9093757,
+        "duration_s": 0.032,
+        "message": "Constructing dependency graph and analyzing object relationships...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_cycles",
+        "started_at": 1795505569.9093757,
+        "ended_at": 1795505569.9389062,
+        "duration_s": 0.03,
+        "message": "Analyzing 263 objects for circular dependencies and orphans...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "analyzing_supportability",
+        "started_at": 1795505569.9389062,
+        "ended_at": 1795505569.9904435,
+        "duration_s": 0.052,
+        "message": "Analyzing conversion feasibility, complexity, and feature supportability...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "summarizing_functionalities",
+        "started_at": 1795505569.9904435,
+        "ended_at": 1795505572.4564042,
+        "duration_s": 2.466,
+        "message": "Generating business-logic functionality descriptions...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_database",
+        "started_at": 1795505572.4564042,
+        "ended_at": 1795505573.4746659,
+        "duration_s": 1.018,
+        "message": "Generating PostgreSQL DDL schema and seed data SQL (21 tables)...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_backend",
+        "started_at": 1795505573.4746659,
+        "ended_at": 1795505580.756053,
+        "duration_s": 7.281,
+        "message": "Generating Spring Boot backend: Entities, Repositories, Services, and REST Controllers...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_frontend",
+        "started_at": 1795505580.756053,
+        "ended_at": 1795506009.3659756,
+        "duration_s": 428.61,
+        "message": "Generating React frontend: Pages, Components, Router, and API Client...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "generating_reports",
+        "started_at": 1795506009.3659756,
+        "ended_at": 1795506011.8828957,
+        "duration_s": 2.517,
+        "message": "Generating migration summary and transparent coverage reports...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "validating_build",
+        "started_at": 1795506011.8828957,
+        "ended_at": 1795506361.033884,
+        "duration_s": 349.151,
+        "message": "Validating Maven and React build artifacts...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "self_healing_repair",
+        "started_at": 1795506361.033884,
+        "ended_at": 1795506361.0548935,
+        "duration_s": 0.021,
+        "message": "Running self-healing build repairs...",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      },
+      {
+        "name": "completed",
+        "started_at": 1795506361.0548935,
+        "ended_at": 1795506361.1154652,
+        "duration_s": 0.061,
+        "message": "Conversion complete! Successfully generated 389 project files.",
+        "llm": {
+          "calls": 0,
+          "completed": 0,
+          "failed": 0,
+          "cached": 0,
+          "retries": 0,
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0,
+          "cost_usd": 0.0,
+          "latency_s": 0.0
+        }
+      }
+    ],
+    "llm": {
+      "calls": 0,
+      "completed": 0,
+      "failed": 0,
+      "cached": 0,
+      "retries": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "cost_usd": 0.0,
+      "latency_s": 0.0
+    }
+  }
+}

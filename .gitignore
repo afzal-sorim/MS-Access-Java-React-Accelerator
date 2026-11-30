@@ -1,0 +1,12 @@
+.idea/
+outputs/
+uploads/
+storage/
+__pycache__/
+.pytest_cache/
+*.db
+*.db-shm
+*.db-wal
+.coverage
+coverage.xml
+.DS_Store

@@ -1,0 +1,12 @@
+{
+  "calls": 3,
+  "completed": 0,
+  "failed": 3,
+  "cached": 0,
+  "retries": 0,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "total_tokens": 0,
+  "cost_usd": 0.0,
+  "latency_s": 5.287
+}
