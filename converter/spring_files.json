@@ -1,0 +1,28 @@
+{
+  "entities": [
+    "CMDLINETB.java",
+    "CMDLINETBTest.java",
+    "CUMVALTB.java",
+    "CUMVALTBTest.java",
+    "DATABASESTRUCTURETB.java",
+    "DATABASESTRUCTURETBTest.java",
+    "DECUMVALTB.java",
+    "DECUMVALTBTest.java",
+    "ROULETTETB.java",
+    "ROULETTETBTest.java",
+    "TAGGRPTB.java",
+    "TAGGRPTBTest.java",
+    "TAGNMETB.java",
+    "TAGNMETBTest.java",
+    "TblContacts.java",
+    "TblContactsTest.java",
+    "TblDefaults.java",
+    "TblDefaultsTest.java",
+    "TblFileList.java",
+    "TblFileListTest.java",
+    "USysRibbons.java",
+    "USysRibbonsTest.java"
+  ],
+  "has_pom": true,
+  "java_file_count": 94
+}

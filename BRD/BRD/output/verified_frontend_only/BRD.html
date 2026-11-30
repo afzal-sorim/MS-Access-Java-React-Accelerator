@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PeopleManager111 - Detailed Business Requirements Document</title>
+
+<style>
+/* =========================================================
+   BRD TEMPLATE — Detailed 48-Section Specifications
+   A4 Paper Report Layout
+   ========================================================= */
+
+@page {
+    size: A4;
+    margin: 0;
+}
+
+:root {
+    --primary: #0faaa3;
+    --primary-dark: #0b6865;
+    --primary-light: #e2f5f3;
+    --text: #172033;
+    --muted: #667085;
+    --border: #d9e1ec;
+    --white: #ffffff;
+    --background: #e5e9e8;
+    --success: #16803c;
+    --warning: #b7791f;
+    --danger: #c53030;
+    --page-width: 210mm;
+    --page-height: 297mm;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; width: 100%; }
+body {
+    margin: 0;
+    padding: 34px;
+    background: linear-gradient(135deg, #e7e9e8 0%, #dfe5e3 100%);
+    color: var(--text);
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    align-items: center;
+}
+
+.page {
+    width: min(var(--page-width), 100%);
+    min-height: 0;
+    margin: 0;
+    background: var(--white);
+    border: 1px solid #d4dcda;
+    border-radius: 2px;
+    box-shadow: 0 12px 28px rgba(25, 45, 43, 0.16);
+    position: relative;
+    overflow: visible;
+    box-sizing: border-box;
+}
+
+.page::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 28px;
+    height: 28px;
+    border-top: 4px solid var(--primary);
+    border-left: 4px solid var(--primary);
+    pointer-events: none;
+}
+
+.page::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 28px;
+    height: 28px;
+    border-right: 4px solid var(--primary);
+    border-bottom: 4px solid var(--primary);
+    pointer-events: none;
+}
+
+.page-inner {
+    padding: 38px 42px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.cover {
+    min-height: var(--page-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #ffffff 0%, #ffffff 72%, #eef5ff 100%);
+}
+
+.cover {
+    break-after: page;
+    page-break-after: always;
+}
+
+.cover-top {
+    border-left: 6px solid var(--primary);
+    padding-left: 24px;
+    margin-top: 42px;
+}
+
+.cover-label {
+    display: inline-block;
+    padding: 7px 14px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.cover h1 {
+    font-size: 34px;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    color: var(--text);
+}
+
+.cover h2 {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--muted);
+    margin: 0;
+}
+
+.cover-meta {
+    margin-top: 35px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.meta-card {
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.meta-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.meta-value {
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.cover-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+    border-bottom: 2px solid var(--primary-light);
+}
+
+.report-logo {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.report-name {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.report-page-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.report-footer {
+    margin-top: 35px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    width: 100%;
+}
+
+h1, h2, h3, h4 { margin-top: 0; }
+
+.section-number {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+}
+
+.section-title {
+    font-size: 24px;
+    color: var(--primary-dark);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.sub-title {
+    font-size: 16px;
+    color: var(--text);
+    margin: 24px 0 12px;
+    font-weight: 700;
+}
+
+.sub-sub-title {
+    font-size: 14px;
+    color: #1e3a8a;
+    margin: 18px 0 10px;
+    font-weight: 700;
+}
+
+p { margin-top: 0; margin-bottom: 14px; font-size: 13px; }
+ul, ol { margin-top: 0; margin-bottom: 16px; padding-left: 22px; font-size: 13px; }
+li { margin-bottom: 6px; }
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin: 16px 0 22px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #ffffff;
+}
+
+table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+th {
+    background: #edf4ff;
+    color: var(--primary-dark);
+    font-weight: 700;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    letter-spacing: 0.3px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+td {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+    font-size: 11px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+tr:nth-child(even) td { background: #fafcff; }
+
+td code, th code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 10.5px;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 5px;
+    border-radius: 4px;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    display: inline-block;
+    max-width: 100%;
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+}
+.badge-success { color: var(--success); background: #eaf7ef; }
+.badge-warning { color: var(--warning); background: #fff7e6; }
+.badge-danger { color: var(--danger); background: #fff0f0; }
+.badge-info { color: var(--primary); background: var(--primary-light); }
+
+.info-callout {
+    padding: 14px 18px;
+    background: #f8fafc;
+    border-left: 4px solid var(--primary);
+    border-radius: 4px;
+    margin: 16px 0;
+    font-size: 12.5px;
+}
+
+/* ERD & Connection Styles */
+.erd-container { width: 100%; margin: 15px 0 25px; }
+.erd-visual-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 12px 18px;
+    border-radius: 8px 8px 0 0;
+    font-weight: 700;
+    font-size: 13px;
+}
+.erd-legend { font-size: 11px; color: #93c5fd; display: flex; gap: 8px; }
+.erd-flows-wrapper {
+    border: 1.5px solid #cbd5e1;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 16px;
+    background: #f8fbff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+.erd-connection-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1.5px solid #dbeafe;
+    border-radius: 8px;
+    padding: 12px 16px;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06);
+}
+.erd-box { flex: 0 0 170px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; }
+.erd-box.erd-parent { border-left: 4px solid #ef4444; }
+.erd-box.erd-child { border-left: 4px solid #2563eb; }
+.erd-box-title { font-weight: 700; font-size: 12px; color: #1e293b; margin-bottom: 4px; display: flex; gap: 5px; }
+.erd-box-field { font-size: 11px; display: flex; gap: 6px; }
+.erd-connector { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 15px; }
+.erd-cardinality-left, .erd-cardinality-right { font-size: 13px; font-weight: 800; color: #1e3a8a; display: flex; flex-direction: column; align-items: center; }
+.conn-symbol-dot { font-size: 10px; color: #2563eb; }
+.conn-symbol-crow { font-size: 15px; color: #2563eb; font-weight: 900; }
+.erd-line-container { flex: 1; margin: 0 10px; display: flex; flex-direction: column; align-items: center; }
+.erd-line-label { font-size: 10px; font-weight: 700; color: #1e40af; background: #e0edff; padding: 2px 8px; border-radius: 12px; margin-bottom: 2px; }
+.erd-svg-wrap { width: 100%; height: 24px; }
+.erd-line-criteria { font-size: 9.5px; color: #64748b; margin-top: 2px; }
+.er-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 18px 0; }
+.er-table { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
+.er-table-head { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; font-weight: 700; font-size: 13px; padding: 9px 12px; display: flex; justify-content: space-between; }
+.er-field { display: flex; justify-content: space-between; padding: 7px 12px; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
+.er-field:nth-child(even) { background: #f8fafc; }
+.fname { font-weight: 600; color: #334155; display: flex; gap: 4px; align-items: center; }
+.ftype { font-family: monospace; font-size: 10.5px; color: #475569; background: #e2e8f0; padding: 1px 5px; border-radius: 3px; }
+.badge-pk { background: #ef4444; color: #fff; font-size: 9.5px; font-weight: 800; padding: 1px 4px; border-radius: 3px; }
+.badge-fk { background: #3b82f6; color: #fff; font-size: 9.5px; font-weight: 800; padding: 1px 4px; border-radius: 3px; }
+.fk-target-badge { font-size: 9px; color: #2563eb; background: #eff6ff; border: 1px solid #bfdbfe; padding: 1px 4px; border-radius: 3px; margin-left: 4px; font-family: monospace; }
+.er-card-rel-section { border-top: 1px solid #e2e8f0; background: #f8fafc; padding: 6px 10px; display: flex; flex-direction: column; gap: 3px; }
+.er-card-rel-tag { font-size: 9.5px; color: #334155; }
+
+/* Chen-style ER Diagram Styles */
+.chen-er-container {
+    width: 100%;
+    margin: 20px 0;
+    padding: 30px;
+    background: #fdfdfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    align-items: center;
+    overflow-x: auto;
+}
+.chen-diagram-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 60px;
+    width: 100%;
+}
+.chen-entity {
+    border: 2px solid #1e3a8a;
+    padding: 12px 24px;
+    background: #fff;
+    font-weight: bold;
+    color: #1e3a8a;
+    min-width: 140px;
+    text-align: center;
+    box-shadow: 4px 4px 0px rgba(30, 58, 138, 0.1);
+    position: relative;
+}
+.chen-relationship {
+    width: 80px;
+    height: 80px;
+    background: #f8fafc;
+    border: 2px solid #64748b;
+    transform: rotate(45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+.chen-relationship span {
+    transform: rotate(-45deg);
+    font-size: 10px;
+    font-weight: 700;
+    color: #475569;
+    text-align: center;
+}
+.chen-attribute {
+    border: 1px solid #94a3b8;
+    border-radius: 50%;
+    padding: 6px 12px;
+    background: #fff;
+    font-size: 10px;
+    min-width: 80px;
+    text-align: center;
+    color: #64748b;
+}
+.chen-line {
+    position: absolute;
+    background: #94a3b8;
+    z-index: -1;
+}
+.chen-cardinality {
+    position: absolute;
+    font-size: 12px;
+    font-weight: bold;
+    color: #1e3a8a;
+}
+
+/* Technical architecture flow */
+.arch-diagram {
+    width: 100%;
+    max-width: 700px;
+    margin: 24px auto 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.arch-node {
+    width: min(100%, 560px);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary);
+    border-radius: 6px;
+    background: #f8fbfb;
+    overflow: hidden;
+    break-inside: avoid;
+}
+.arch-node:nth-of-type(4n + 1) { border-left-color: #0faaa3; }
+.arch-node:nth-of-type(4n + 2) { border-left-color: #2563eb; }
+.arch-node:nth-of-type(4n + 3) { border-left-color: #7c3aed; }
+.arch-node:nth-of-type(4n + 4) { border-left-color: #c2410c; }
+.arch-node-title {
+    padding: 11px 16px 4px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+}
+.arch-node-detail {
+    padding: 0 16px 11px;
+    color: var(--muted);
+    font-size: 12px;
+}
+.arch-connector {
+    position: relative;
+    width: 2px;
+    height: 30px;
+    background: var(--primary);
+}
+.arch-connector::after {
+    content: "";
+    position: absolute;
+    left: -4px;
+    bottom: 0;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--primary);
+    border-bottom: 2px solid var(--primary);
+    transform: rotate(45deg);
+}
+
+/* Table of Contents Styling */
+.toc-container { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 22px 28px; margin: 20px 0 30px; width: 100%; box-sizing: border-box; }
+.toc-title { font-size: 18px; font-weight: 700; color: var(--primary-dark); margin-bottom: 16px; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
+.toc-list { list-style: none; padding-left: 0; margin: 0; column-count: 3; column-gap: 24px; width: 100%; }
+.toc-item { margin-bottom: 8px; font-size: 12px; break-inside: avoid; }
+.toc-item a { color: var(--primary-dark); text-decoration: none; font-weight: 600; }
+.toc-item a:hover { text-decoration: underline; color: var(--primary); }
+
+/* Responsive Media Queries for 100% Width Fit-to-Screen */
+@media (max-width: 1200px) {
+    .toc-list { column-count: 2; }
+    .cover-meta { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 18px 10px;
+        gap: 22px;
+    }
+    .page {
+        width: 100%;
+        min-height: auto;
+    }
+    .page-inner { padding: 28px 22px; }
+    .toc-list { column-count: 1; }
+    .cover-meta { grid-template-columns: 1fr; }
+    .erd-connection-item { flex-direction: column; gap: 8px; align-items: stretch; }
+    .erd-box { flex: 1 1 auto; width: 100%; }
+}
+
+@media print {
+    html, body {
+        width: auto;
+        background: #ffffff;
+    }
+
+    body {
+        display: block;
+        padding: 0;
+    }
+
+    .page {
+        width: 210mm;
+        min-height: 0;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .page::before,
+    .page::after {
+        display: none;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+}
+
+/* Floating Action Buttons */
+.floating-actions {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    z-index: 10000;
+}
+
+.action-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+}
+
+.action-btn svg {
+    width: 20px;
+    height: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="no-print floating-actions">
+  <button class="action-btn" onclick="window.print()" title="Download / Print BRD">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+  </button>
+  <button class="action-btn" onclick="window.open(window.location.href, '_blank')" title="Open in New Tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+  </button>
+</div>
+
+<!-- ======================================================
+     COVER PAGE
+     ====================================================== -->
+<section class="page cover">
+<div class="page-inner">
+  <div class="cover-top">
+    <span class="cover-label">BUSINESS REQUIREMENTS DOCUMENT</span>
+    <h1>PeopleManager111</h1>
+    <h2>Comprehensive Business Specifications & Data Architecture</h2>
+  </div>
+
+  <div class="cover-meta">
+    <div class="meta-card"><div class="meta-label">Document Name</div><div class="meta-value">PeopleManager111 - Business Requirements Document</div></div>
+    <div class="meta-card"><div class="meta-label">Document Version</div><div class="meta-value">1.0</div></div>
+    <div class="meta-card"><div class="meta-label">Source Database File</div><div class="meta-value">PeopleManager 1 1 1.accdb</div></div>
+    <div class="meta-card"><div class="meta-label">Publication Date</div><div class="meta-value">October 15, 2026</div></div>
+    <div class="meta-card"><div class="meta-label">Selected Targets</div><div class="meta-value">Frontend</div></div>
+    <div class="meta-card"><div class="meta-label">Target Architecture</div><div class="meta-value">React 19.2.8</div></div>
+    <div class="meta-card"><div class="meta-label">Organization</div><div class="meta-value">Enterprise Systems Architecture</div></div>
+    <div class="meta-card"><div class="meta-label">Document Status</div><div class="meta-value">Final / Extracted Specification</div></div>
+  </div>
+
+  <div class="cover-footer">
+    <span>Prepared by: Access2Java Universal Accelerator</span> &bull; 
+    <span>Approved by: Technical Architecture Board</span>
+  </div>
+</div>
+</section>
+
+<!-- ======================================================
+     TABLE OF CONTENTS
+     ====================================================== -->
+<section class="page" id="sec_toc">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">Table of Contents</span>
+    <span class="report-page-num">TOC</span>
+  </div>
+
+  <div class="toc-container">
+    <div class="toc-title">Table of Contents</div>
+    <ul class="toc-list">
+      <li class="toc-item"><a href="#sec_1">1. Document Control</a></li>
+<li class="toc-item"><a href="#sec_2">2. Executive Summary</a></li>
+<li class="toc-item"><a href="#sec_3">3. Existing System Overview</a></li>
+<li class="toc-item"><a href="#sec_4">4. Business Context and Objectives</a></li>
+<li class="toc-item"><a href="#sec_5">5. Stakeholder Analysis</a></li>
+<li class="toc-item"><a href="#sec_6">6. User Roles and Access Requirements</a></li>
+<li class="toc-item"><a href="#sec_7">7. Overall Functional Scope</a></li>
+<li class="toc-item"><a href="#sec_8">8. Location Management</a></li>
+<li class="toc-item"><a href="#sec_9">9. Contact Management</a></li>
+<li class="toc-item"><a href="#sec_10">10. Reporting Requirements</a></li>
+<li class="toc-item"><a href="#sec_11">11. Individual Form Inventory</a></li>
+<li class="toc-item"><a href="#sec_12">12. Detailed Report Requirements</a></li>
+<li class="toc-item"><a href="#sec_13">13. Requirements Traceability Matrix</a></li>
+<li class="toc-item"><a href="#sec_14">14. Acceptance Criteria</a></li>
+<li class="toc-item"><a href="#sec_15">15. Appendices</a></li>
+    </ul>
+  </div>
+
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Table of Contents</span>
+  </div>
+</div>
+</section>
+
+<!-- ======================================================
+     SECTIONS 1 TO 48 & APPENDICES
+     ====================================================== -->
+<section class="page" id="sec_1">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">1. Document Control</span>
+    <span class="report-page-num">Section Page 1</span>
+  </div>
+  <div class="section-number">SECTION 1</div>
+  <h1 class="section-title">Document Control</h1>
+  <div class="info-callout" style="border-left-color: var(--warning); background: #fffcf5; margin-bottom: 20px;"><strong>Scope & Dynamic Filter Log:</strong> The following sections were omitted based on target selection or source discovery:<br/><ul><li>Omitted <strong>Trap Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Work Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Calendar Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Cumulative Value Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Tag Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Data Dictionary Management</strong>: Database target not selected for this migration.</li><li>Omitted <strong>Dynamic Structure Management</strong>: Database target not selected for this migration.</li><li>Omitted <strong>File Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Organization and Branding</strong>: No organization or branding tables discovered in source database.</li><li>Omitted <strong>Data Export and Import</strong>: Backend or Database target required for data export and import specifications.</li><li>Omitted <strong>Email and Communication</strong>: Backend target not selected for this migration.</li><li>Omitted <strong>VBA Automation Requirements</strong>: Backend target not selected for this migration.</li><li>Omitted <strong>Query Requirements</strong>: Backend or Database target required for Query requirements.</li><li>Omitted <strong>SQL Server Connectivity</strong>: Backend target not selected for this migration.</li><li>Omitted <strong>Data Model Requirements</strong>: Database target not selected for this migration.</li><li>Omitted <strong>Core Business Tables</strong>: Database target not selected for this migration.</li><li>Omitted <strong>Business Rules</strong>: Backend target not selected for this migration.</li><li>Omitted <strong>Data Architecture and Specifications</strong>: Database target not selected for this migration.</li></ul></div>
+<h2 class="sub-title">1.1 Document Purpose</h2>
+<p>This Business Requirements Document (BRD) specifies the comprehensive technical, functional, and data specifications extracted directly from the uploaded application file <code>PeopleManager 1 1 1.accdb</code>. It serves as the primary technical specification document for <strong>PeopleManager111</strong>, covering the full architecture of 32 tables, 20 queries, 50 forms, 12 reports, 11 macros, and 1 VBA modules. The active migration scope encompasses the selected target tiers: <strong>Frontend</strong> (React 19.2.8). This document defines the schema fidelity, business rules, user interface workflows, and data processing logic required for successful migration.</p>
+<h2 class="sub-title">1.2 Document Version History</h2>
+<div class="table-wrapper"><table class="table-doc-history"><colgroup><col style="width:15%;"><col style="width:20%;"><col style="width:30%;"><col style="width:35%;"></colgroup><thead><tr><th>Version</th><th>Date</th><th>Author</th><th>Changes / Description</th></tr></thead><tbody><tr><td>1.0</td><td>October 15, 2026</td><td>Access2Java Universal Accelerator</td><td>Initial automated BRD extraction derived from source analysis of PeopleManager 1 1 1.accdb (Scope: Frontend)</td></tr></tbody></table></div>
+<h2 class="sub-title">1.3 Document Ownership</h2>
+<p>The primary ownership of this document resides with the Enterprise Architecture & Application Management Team. This group is responsible for overseeing the end-to-end modernization lifecycle, ensuring that the legacy <strong>PeopleManager111</strong> application is transitioned into a sustainable, cloud-native architecture. Their role includes defining technical standards, managing the application portfolio, and validating that the target state aligns with organizational infrastructure goals. Furthermore, they serve as the custodians of the application's historical knowledge and future roadmap, facilitating communication between business units and IT delivery teams. All inquiries regarding the ownership or lifecycle of this specification should be directed to the Application Management Office for formal governance review.</p>
+<h2 class="sub-title">1.4 Authors and Contributors</h2>
+<p>This specification was autonomously generated by the Access2Java Static & Behavioral Code Analyzer. The generation process involved deep static schema parsing to identify relational structures, followed by comprehensive behavioral analysis of VBA modules, macros, and event triggers to capture hidden business logic. By mapping complex relationships and data flow patterns directly from <code>PeopleManager 1 1 1.accdb</code>, the analyzer ensures a 100% objective representation of the source application without manual authoring bias. This automated approach eliminates human error in the requirement gathering phase and provides a mathematically precise foundation for code generation. No manual intervention was performed during the authoring phase, providing a direct "as-is" blueprint of the existing system as it was implemented in the source binary.</p>
+<h2 class="sub-title">1.5 Reviewers and Approvers</h2>
+<p>Final validation of this document is conducted by the Technical Architecture Review Board (TARB) during their scheduled weekly review cadence. Sign-off is granted based on the accuracy of the extracted data models and the feasibility of the proposed target architecture (React 19.2.8) relative to enterprise standards. Any deviations from enterprise security or architectural standards identified during review will trigger an escalation path to the Chief Technology Office for final adjudication and risk acceptance. The review process also involves cross-functional stakeholders from Security, Data Governance, and Infrastructure to ensure a holistic approval. A formal approval record is maintained within the enterprise project management system to ensure auditability and traceability throughout the modernization effort.</p>
+<h2 class="sub-title">1.6 Document Status</h2>
+<p>The current status of this document is <span class="badge badge-success">Final / Extracted Specification</span>, indicating that the automated analysis of <code>PeopleManager 1 1 1.accdb</code> is complete and the results have been successfully serialized. As an "extracted" document, it represents the highest level of confidence in reflecting the actual implementation state of the source Access application, as opposed to subjective manual documentation. However, this status is subject to re-validation and potential updates if the original source file is modified or if further behavioral patterns are discovered during deeper runtime analysis or integration testing. Users should treat this as the definitive source of truth for the legacy system's requirements at the time of extraction, serving as the baseline for all subsequent development sprints.</p>
+<h2 class="sub-title">1.7 Confidentiality and Distribution</h2>
+<p>This document is classified as "Internal Enterprise Use Only" due to the high sensitivity of the proprietary data models and business logic contained within <code>PeopleManager 1 1 1.accdb</code>. It includes protected intellectual property related to internal workflows, specialized calculation engines, and organizational data structures that must not be disclosed to external parties without a formal Non-Disclosure Agreement. Authorized access is strictly restricted to the project modernization team, designated technical reviewers, and authorized executive stakeholders within the enterprise. Handling instructions require that this document be stored on secure, encrypted enterprise repositories and never distributed via unsecured channels such as public cloud storage or personal email. Failure to comply with these confidentiality requirements may result in a violation of corporate data protection policies.</p>
+<h2 class="sub-title">1.8 Reference Documents</h2>
+<p>The primary reference for this specification is the source application file: <code>PeopleManager 1 1 1.accdb</code> (<code>2,637,824</code> bytes). This file represents the primary relational database container and application frontend for <strong>PeopleManager111</strong>, serving as the authoritative source for all functional and data requirements. Architecturally, <code>PeopleManager 1 1 1.accdb</code> utilizes the <code>MS Access 2007-2016 (ACE)</code> structure, which encapsulates both the JET/ACE storage engine and the integrated UI components. This document also cross-references the organizational IT standards for target modernization (React 19.2.8) to ensure the target implementation adheres to current architectural guidelines for high-availability systems. Additionally, the original file timestamps (Created: Unknown, Last Modified: Unknown) provide essential temporal context for the data contained within.</p>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 1 &bull; Document Control</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_2">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">2. Executive Summary</span>
+    <span class="report-page-num">Section Page 2</span>
+  </div>
+  <div class="section-number">SECTION 2</div>
+  <h1 class="section-title">Executive Summary</h1>
+  <h2 class="sub-title">2.1 Application Overview</h2><p>The PeopleManager111 application is a specialized solution focused on managing tblAddresses, tblAddressTypes, tblAppointments and associated business workflows. It integrates data storage, query logic, and user interfaces into a single Access-based environment. The legacy system contains 32 tables, 20 queries, 50 forms, 12 reports, 11 macros, and 1 VBA modules. The active conversion scope encompasses the selected target tiers: <strong>Frontend</strong>.</p>
+<h2 class="sub-title">2.2 Business Need</h2><p>The migration is driven by the necessity of centralizing contact and relationship management data while overcoming JET/ACE engine limitations such as multi-user record locking and file size constraints. Preservation of the 1 VBA modules and 20 SQL objects is critical for operational continuity.</p>
+<h2 class="sub-title">2.3 Functional Scope</h2><p>The active migration scope encompasses the following target components (Selected target scope: <strong>Frontend</strong>):</p><ul><li><strong>50 Forms:</strong> <code>frmDashboard</code>, <code>frmNotesDetail</code>, <code>frmEmergencyContactsManage</code>, <code>frmRelationshipsManage</code>, <code>frmAddressesManage</code>, <code>frmEmailsManage</code>, <code>frmPersonLanguagesManage</code>, <code>frmPersonSkillsManage</code>, <code>sfrmOrgDepartments</code>, <code>sfrmPersonAddresses</code>, <code>frmOrganizationsList</code>, <code>frmDocumentsList</code>, <code>sfrmPersonNotes</code>, <code>frmCitiesList</code>, <code>frmSkillsList</code>, <code>frmDepartmentsList</code>, <code>frmPhoneNumbersManage</code>, <code>frmPeopleSearch</code>, <code>sfrmSkillPeople</code>, <code>frmPeopleDetail</code>, <code>frmPositionsDetail</code>, <code>frmOrganizationsDetail</code>, <code>frmInteractionsDetail</code>, <code>frmGroupsDetail</code>, <code>frmEmploymentHistoryDetail</code>, <code>frmDepartmentsDetail</code>, <code>sfrmGroupMembers</code>, <code>frmTasksDetail</code>, <code>frmSkillsDetail</code>, <code>frmOverdueTasks</code>, <code>frmAppointmentsDetail</code>, <code>sfrmPersonEmails</code>, <code>frmUpcomingAppointments</code>, <code>frmSystemSettings</code>, <code>frmLanguagesList</code>, <code>frmEmploymentHistoryList</code>, <code>frmCountriesList</code>, <code>frmStatesList</code>, <code>frmPeopleList</code>, <code>frmNotesList</code>, <code>frmMainMenu</code>, <code>frmGroupsList</code>, <code>sfrmPersonTasks</code>, <code>frmReportsMenu</code>, <code>sfrmPersonPhones</code>, <code>frmAppointmentsList</code>, <code>frmTasksList</code>, <code>frmPositionsList</code>, <code>frmInteractionsList</code>, <code>frmBirthdayList</code></li><li><strong>12 Reports:</strong> <code>rptSkillsReport</code>, <code>rptBirthdaysThisMonth</code>, <code>rptPeopleDirectory</code>, <code>rptAddressBook</code>, <code>rptTasksOverdue</code>, <code>rptUpcomingAppointments</code>, <code>rptTasksOpen</code>, <code>rptRecentInteractions</code>, <code>rptEmploymentHistory</code>, <code>rptGroupMembership</code>, <code>rptPeopleCountByCity</code>, <code>rptPeopleCountByOrg</code></li></ul><h2 class="sub-title">2.4 Key Stakeholders</h2><ul><li><strong>Business Operations:</strong> Primary users of 50 form screens in the modern UI.</li><li><strong>Management:</strong> Consumers of 12 operational reports.</li></ul><h2 class="sub-title">2.5 Success Criteria</h2><ul><li><strong>Forms:</strong> 100% replication of 50 form workflows in React.</li><li><strong>Reports:</strong> 100% preservation of 12 report definitions.</li></ul>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 2 &bull; Executive Summary</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_3">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">3. Existing System Overview</span>
+    <span class="report-page-num">Section Page 3</span>
+  </div>
+  <div class="section-number">SECTION 3</div>
+  <h1 class="section-title">Existing System Overview</h1>
+  <h2 class="sub-title">3.1 Current Application Overview</h2>
+<p>The PeopleManager111 system is a monolithic Access application encapsulated in <code>PeopleManager 1 1 1.accdb</code>. The architecture is centered on a relational schema comprising 32 tables, 20 queries, 50 forms, 12 reports, 11 macros, and 1 VBA modules, providing a unified environment for data storage and management.</p>
+<h2 class="sub-title">3.2 Database Architecture</h2><p>The database architecture consists of 32 tables, 20 queries, 50 forms, 12 reports, 11 macros, and 1 VBA modules. Relational entities and SQL logic are detailed below:</p><h3 class="sub-sub-title">Relational Tables</h3><ul><li><code>tblAddresses</code>: Business data entity.</li><li><code>tblAddressTypes</code>: Business data entity.</li><li><code>tblAppointments</code>: Business data entity.</li><li><code>tblAuditLog</code>: Business data entity.</li><li><code>tblCities</code>: Business data entity.</li><li><code>tblCountries</code>: Business data entity.</li><li><code>tblDepartments</code>: Business data entity.</li><li><code>tblDocuments</code>: Business data entity.</li><li><code>tblEmails</code>: Business data entity.</li><li><code>tblEmailTypes</code>: Business data entity.</li><li><code>tblEmergencyContacts</code>: Business data entity.</li><li><code>tblEmploymentHistory</code>: Business data entity.</li><li><code>tblGroupMembers</code>: Business data entity.</li><li><code>tblGroups</code>: Business data entity.</li><li><code>tblInteractions</code>: Business data entity.</li><li><code>tblLanguages</code>: Business data entity.</li><li><code>tblNotes</code>: Business data entity.</li><li><code>tblOrganizations</code>: Business data entity.</li><li><code>tblPeople</code>: Business data entity.</li><li><code>tblPersonLanguages</code>: Business data entity.</li><li><code>tblPersonRelationships</code>: Business data entity.</li><li><code>tblPersonSkills</code>: Business data entity.</li><li><code>tblPhoneNumbers</code>: Business data entity.</li><li><code>tblPhoneTypes</code>: Business data entity.</li><li><code>tblPositions</code>: Business data entity.</li><li><code>tblSkills</code>: Business data entity.</li><li><code>tblStates</code>: Business data entity.</li><li><code>tblSystemSettings</code>: Business data entity.</li><li><code>tblTaskPriorities</code>: Business data entity.</li><li><code>tblTasks</code>: Business data entity.</li><li><code>tblTaskStatuses</code>: Business data entity.</li><li><code>tblUsers</code>: Business data entity.</li></ul><h3 class="sub-sub-title">SQL Queries</h3><ul><li><code>qryActivePeople</code>: SELECT query object.</li><li><code>qryAddressBook</code>: SELECT query object.</li><li><code>qryAuditRecent</code>: SELECT query object.</li><li><code>qryBirthdaysThisMonth</code>: SELECT query object.</li><li><code>qryEmploymentHistoryFull</code>: SELECT query object.</li><li><code>qryGroupMembership</code>: SELECT query object.</li><li><code>qryOpenTasks</code>: SELECT query object.</li><li><code>qryOrgDirectory</code>: SELECT query object.</li><li><code>qryOverdueTasks</code>: SELECT query object.</li><li><code>qryPeopleByCity</code>: SELECT query object.</li><li><code>qryPeopleBySkill</code>: SELECT query object.</li><li><code>qryPeopleCountByCity</code>: SELECT query object.</li><li><code>qryPeopleCountByOrg</code>: SELECT query object.</li><li><code>qryPeopleDirectory</code>: SELECT query object.</li><li><code>qryPersonFullContact</code>: SELECT query object.</li><li><code>qryRecentHires</code>: SELECT query object.</li><li><code>qryRecentInteractions</code>: SELECT query object.</li><li><code>qrySkillPeople</code>: SELECT query object.</li><li><code>qryTasksWithDetails</code>: SELECT query object.</li><li><code>qryUpcomingAppointments</code>: SELECT query object.</li></ul><h2 class="sub-title">3.3 Business Processes</h2><p>The application enables core business workflows via its 50 form screens (part of 32 tables, 20 queries, 50 forms, 12 reports, 11 macros, and 1 VBA modules):</p><ul><li><code>frmDashboard</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmNotesDetail</code>: Bound to <code>tblNotes</code>.</li><li><code>frmEmergencyContactsManage</code>: Bound to <code>tblEmergencyContacts</code>.</li><li><code>frmRelationshipsManage</code>: Bound to <code>tblPersonRelationships</code>.</li><li><code>frmAddressesManage</code>: Bound to <code>tblAddresses</code>.</li><li><code>frmEmailsManage</code>: Bound to <code>tblEmails</code>.</li><li><code>frmPersonLanguagesManage</code>: Bound to <code>tblPersonLanguages</code>.</li><li><code>frmPersonSkillsManage</code>: Bound to <code>tblPersonSkills</code>.</li><li><code>sfrmOrgDepartments</code>: Bound to <code>tblDepartments</code>.</li><li><code>sfrmPersonAddresses</code>: Bound to <code>tblAddresses</code>.</li><li><code>frmOrganizationsList</code>: Bound to <code>tblOrganizations</code>.</li><li><code>frmDocumentsList</code>: Bound to <code>tblDocuments</code>.</li><li><code>sfrmPersonNotes</code>: Bound to <code>tblNotes</code>.</li><li><code>frmCitiesList</code>: Bound to <code>tblCities</code>.</li><li><code>frmSkillsList</code>: Bound to <code>tblSkills</code>.</li><li><code>frmDepartmentsList</code>: Bound to <code>tblDepartments</code>.</li><li><code>frmPhoneNumbersManage</code>: Bound to <code>tblPhoneNumbers</code>.</li><li><code>frmPeopleSearch</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>sfrmSkillPeople</code>: Bound to <code>qrySkillPeople</code>.</li><li><code>frmPeopleDetail</code>: Bound to <code>tblPeople</code>.</li><li><code>frmPositionsDetail</code>: Bound to <code>tblPositions</code>.</li><li><code>frmOrganizationsDetail</code>: Bound to <code>tblOrganizations</code>.</li><li><code>frmInteractionsDetail</code>: Bound to <code>tblInteractions</code>.</li><li><code>frmGroupsDetail</code>: Bound to <code>tblGroups</code>.</li><li><code>frmEmploymentHistoryDetail</code>: Bound to <code>tblEmploymentHistory</code>.</li><li><code>frmDepartmentsDetail</code>: Bound to <code>tblDepartments</code>.</li><li><code>sfrmGroupMembers</code>: Bound to <code>tblGroupMembers</code>.</li><li><code>frmTasksDetail</code>: Bound to <code>tblTasks</code>.</li><li><code>frmSkillsDetail</code>: Bound to <code>tblSkills</code>.</li><li><code>frmOverdueTasks</code>: Bound to <code>qryOverdueTasks</code>.</li><li><code>frmAppointmentsDetail</code>: Bound to <code>tblAppointments</code>.</li><li><code>sfrmPersonEmails</code>: Bound to <code>tblEmails</code>.</li><li><code>frmUpcomingAppointments</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmSystemSettings</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmLanguagesList</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmEmploymentHistoryList</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmCountriesList</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmStatesList</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmPeopleList</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmNotesList</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmMainMenu</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmGroupsList</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>sfrmPersonTasks</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmReportsMenu</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>sfrmPersonPhones</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmAppointmentsList</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmTasksList</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmPositionsList</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmInteractionsList</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmBirthdayList</code>: Bound to <code>Unbound Dialog</code>.</li></ul><h2 class="sub-title">3.4 User Interaction Model</h2><p>Desktop interaction driven by Access forms and VBA event handlers. The system manages navigation between 50 forms using a central menu structure.</p>
+<h2 class="sub-title">3.5 Data Management Approach</h2><p>Relational storage with 32 business tables. Key enforcement analysis (distinguishing between Enforced and Inferred PKs):</p><ul><li><code>tblAddresses</code>: AddressID (Enforced)</li><li><code>tblAddressTypes</code>: AddressTypeID (Enforced)</li><li><code>tblAppointments</code>: AppointmentID (Enforced)</li><li><code>tblAuditLog</code>: AuditID (Enforced)</li><li><code>tblCities</code>: CityID (Enforced)</li><li><code>tblCountries</code>: CountryID (Enforced)</li><li><code>tblDepartments</code>: DepartmentID (Enforced)</li><li><code>tblDocuments</code>: DocumentID (Enforced)</li><li><code>tblEmails</code>: EmailID (Enforced)</li><li><code>tblEmailTypes</code>: EmailTypeID (Enforced)</li><li><code>tblEmergencyContacts</code>: EmergencyContactID (Enforced)</li><li><code>tblEmploymentHistory</code>: EmploymentHistoryID (Enforced)</li><li><code>tblGroupMembers</code>: GroupMemberID (Enforced)</li><li><code>tblGroups</code>: GroupID (Enforced)</li><li><code>tblInteractions</code>: InteractionID (Enforced)</li><li><code>tblLanguages</code>: LanguageID (Enforced)</li><li><code>tblNotes</code>: NoteID (Enforced)</li><li><code>tblOrganizations</code>: OrganizationID (Enforced)</li><li><code>tblPeople</code>: PersonID (Enforced)</li><li><code>tblPersonLanguages</code>: PersonLanguageID (Enforced)</li><li><code>tblPersonRelationships</code>: RelationshipID (Enforced)</li><li><code>tblPersonSkills</code>: PersonSkillID (Enforced)</li><li><code>tblPhoneNumbers</code>: PhoneID (Enforced)</li><li><code>tblPhoneTypes</code>: PhoneTypeID (Enforced)</li><li><code>tblPositions</code>: PositionID (Enforced)</li><li><code>tblSkills</code>: SkillID (Enforced)</li><li><code>tblStates</code>: StateID (Enforced)</li><li><code>tblSystemSettings</code>: SettingID (Enforced)</li><li><code>tblTaskPriorities</code>: PriorityID (Enforced)</li><li><code>tblTasks</code>: TaskID (Enforced)</li><li><code>tblTaskStatuses</code>: StatusID (Enforced)</li><li><code>tblUsers</code>: UserID (Enforced)</li></ul><h2 class="sub-title">3.6 Reporting Approach</h2><p>The system generates 12 reports (within the total 32 tables, 20 queries, 50 forms, 12 reports, 11 macros, and 1 VBA modules):</p><ul><li><code>rptSkillsReport</code>: Report on <code>Unbound Report</code>.</li><li><code>rptBirthdaysThisMonth</code>: Report on <code>Unbound Report</code>.</li><li><code>rptPeopleDirectory</code>: Report on <code>Unbound Report</code>.</li><li><code>rptAddressBook</code>: Report on <code>Unbound Report</code>.</li><li><code>rptTasksOverdue</code>: Report on <code>Unbound Report</code>.</li><li><code>rptUpcomingAppointments</code>: Report on <code>Unbound Report</code>.</li><li><code>rptTasksOpen</code>: Report on <code>Unbound Report</code>.</li><li><code>rptRecentInteractions</code>: Report on <code>Unbound Report</code>.</li><li><code>rptEmploymentHistory</code>: Report on <code>Unbound Report</code>.</li><li><code>rptGroupMembership</code>: Report on <code>Unbound Report</code>.</li><li><code>rptPeopleCountByCity</code>: Report on <code>Unbound Report</code>.</li><li><code>rptPeopleCountByOrg</code>: Report on <code>Unbound Report</code>.</li></ul><h2 class="sub-title">3.7 VBA Automation</h2><p>Automation logic is distributed across 1 VBA modules and 11 macros (total discovery: 32 tables, 20 queries, 50 forms, 12 reports, 11 macros, and 1 VBA modules):</p><ul><li><code>modHelpers</code>: Contains 11 procedures.</li></ul><h2 class="sub-title">3.8 Administrative Functions</h2><p>Includes database maintenance tools, relationship management, and property configurations native to MS Access.</p>
+<h2 class="sub-title">3.9 Security Model</h2><p>Standard desktop file security</p>
+<h2 class="sub-title">3.10 Integration Points</h2><p>Data export/import discovered via 20 queries and automated file operations.</p>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 3 &bull; Existing System Overview</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_4">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">4. Business Context and Objectives</span>
+    <span class="report-page-num">Section Page 4</span>
+  </div>
+  <div class="section-number">SECTION 4</div>
+  <h1 class="section-title">Business Context and Objectives</h1>
+  <h2 class="sub-title">4.1 Business Context</h2><p>This application serves the <strong>Customer Relationship Management (CRM)</strong> domain, supporting real-world processes extracted from <code>PeopleManager 1 1 1.accdb</code>.</p>
+<h2 class="sub-title">4.2 Operational Objectives</h2><p>The system aims to support the following specific data workflows:</p><ul><li>Managing tblAddresses via the <code>frmAddressesManage</code> interface</li><li>Managing tblAppointments via the <code>frmAppointmentsDetail</code> interface</li><li>Managing Unbound Dialog via the <code>frmAppointmentsList</code> interface</li></ul>
+<h2 class="sub-title">4.3 Data Management Objectives</h2><p>Source schema entities define the data contracts consumed by the active target tiers (Frontend).</p>
+<h2 class="sub-title">4.4 Reporting Objectives</h2><p>Maintain reporting fidelity for 12 reports, including <code>rptAddressBook</code>, <code>rptBirthdaysThisMonth</code>, <code>rptEmploymentHistory</code>, <code>rptGroupMembership</code>, <code>rptPeopleCountByCity</code>.</p>
+<h2 class="sub-title">4.5 Automation Objectives</h2><p>Backend service and VBA automation translation are excluded from this target scope (Backend target not selected).</p>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 4 &bull; Business Context and Objectives</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_5">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">5. Stakeholder Analysis</span>
+    <span class="report-page-num">Section Page 5</span>
+  </div>
+  <div class="section-number">SECTION 5</div>
+  <h1 class="section-title">Stakeholder Analysis</h1>
+  <div class="table-wrapper"><table class="table-stakeholders"><colgroup><col style="width:25%;"><col style="width:25%;"><col style="width:50%;"></colgroup><thead><tr><th>Stakeholder Group</th><th>Role</th><th>Primary Expectations & Requirements</th></tr></thead><tbody><tr><td>Business Users</td><td>End Users</td><td>Form UI workflows and data entry functionality across 50 screens</td></tr><tr><td>Management Users</td><td>Leadership</td><td>Reliable reporting (12 reports), operational stability, and modern user experience</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 5 &bull; Stakeholder Analysis</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_6">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">6. User Roles and Access Requirements</span>
+    <span class="report-page-num">Section Page 6</span>
+  </div>
+  <div class="section-number">SECTION 6</div>
+  <h1 class="section-title">User Roles and Access Requirements</h1>
+  <h2 class="sub-title">6.1 User Role Definition</h2><p>Role-Based Access Control (RBAC) definitions for application security based on active scope (<strong>Frontend</strong>).</p>
+<div class="table-wrapper"><table class="table-roles"><colgroup><col style="width:20%;"><col style="width:30%;"><col style="width:50%;"></colgroup><thead><tr><th>Role Name</th><th>Scope</th><th>Permissions & Access Level</th></tr></thead><tbody><tr><td>Standard Business User</td><td>Operational Functions</td><td>Interactive data entry, validation, and workflow navigation across 50 form screens</td></tr><tr><td>Reporting User</td><td>Read-Only Analytics</td><td>Execute queries and view 12 reports</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 6 &bull; User Roles and Access Requirements</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_7">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">7. Overall Functional Scope</span>
+    <span class="report-page-num">Section Page 7</span>
+  </div>
+  <div class="section-number">SECTION 7</div>
+  <h1 class="section-title">Overall Functional Scope</h1>
+  <h2 class="sub-title">7.1 Application Startup and Initialization</h2><p>Detected Startup Component: Startup Form (<code>frmMainMenu</code>).</p>
+<h2 class="sub-title">7.2 Architecture and Component Navigation</h2><p>Navigation between 50 screens.</p>
+<h2 class="sub-title">7.3 Administration Functions</h2><p>Administrative functions are handled via standard Access property configurations.</p>
+<h2 class="sub-title">7.4 Record Management</h2><p>Form-driven data entry, state management, and client-side form validation.</p>
+<h2 class="sub-title">7.5 Search and Filtering</h2><p>Search functionality implemented on 50 forms (e.g. <code>frmDashboard</code>, <code>frmNotesDetail</code>).</p>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 7 &bull; Overall Functional Scope</span>
+  </div>
+</div>
+</section>
+
+
+
+<section class="page" id="sec_8">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">8. Location Management</span>
+    <span class="report-page-num">Section Page 8</span>
+  </div>
+  <div class="section-number">SECTION 8</div>
+  <h1 class="section-title">Location Management</h1>
+  <p>Master location registry, site identifiers, location status, and location search capabilities. Discovered UI components include location selection, address entry screens, and site filtering views.</p>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 8 &bull; Location Management</span>
+  </div>
+</div>
+</section>
+
+
+
+
+
+
+
+<section class="page" id="sec_9">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">9. Contact Management</span>
+    <span class="report-page-num">Section Page 9</span>
+  </div>
+  <div class="section-number">SECTION 9</div>
+  <h1 class="section-title">Contact Management</h1>
+  <p>Contact directory management interfaces, customer profile forms, and contact search views.</p>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 9 &bull; Contact Management</span>
+  </div>
+</div>
+</section>
+
+
+<section class="page" id="sec_10">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">10. Reporting Requirements</span>
+    <span class="report-page-num">Section Page 10</span>
+  </div>
+  <div class="section-number">SECTION 10</div>
+  <h1 class="section-title">Reporting Requirements</h1>
+  <p>Reporting requirements covering 12 Access reports. Includes report parameters, filtering, sorting, grouping, print preview, and export.</p>
+<div class="table-wrapper"><table class="table-reports"><colgroup><col style="width:25%;"><col style="width:45%;"><col style="width:30%;"></colgroup><thead><tr><th>Report Name</th><th>Source & Filtering Scope</th><th>Target Render Format</th></tr></thead><tbody><tr><td><code>rptAddressBook</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptBirthdaysThisMonth</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptEmploymentHistory</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptGroupMembership</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptPeopleCountByCity</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptPeopleCountByOrg</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptPeopleDirectory</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptRecentInteractions</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptSkillsReport</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptTasksOpen</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptTasksOverdue</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptUpcomingAppointments</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+</tbody></table></div>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 10 &bull; Reporting Requirements</span>
+  </div>
+</div>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+<section class="page" id="sec_11">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">11. Individual Form Inventory</span>
+    <span class="report-page-num">Section Page 11</span>
+  </div>
+  <div class="section-number">SECTION 11</div>
+  <h1 class="section-title">Individual Form Inventory</h1>
+  <p>Detailed inventory of interactive user interface forms, including their data bindings and control complexity.</p>
+<div class="table-wrapper"><table class="table-forms"><thead><tr><th>Form Name</th><th>Record Source</th><th>Complexity</th><th>Event Handlers</th><th>Functional Description</th></tr></thead><tbody><tr><td><code>frmAddressesManage</code></td><td><code>tblAddresses</code></td><td>23 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblAddresses&lt;/code&gt;. Contains 23 controls (10 Labels, 5 ComboBoxs, 3 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmAppointmentsDetail</code></td><td><code>tblAppointments</code></td><td>17 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblAppointments&lt;/code&gt;. Contains 17 controls (7 Labels, 1 ComboBoxs, 5 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmAppointmentsList</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmBirthdayList</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmCitiesList</code></td><td><code>tblCities</code></td><td>7 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblCities&lt;/code&gt;. Contains 7 controls (3 Labels, 1 TextBoxs, 1 ComboBoxs, 2 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmCountriesList</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmDashboard</code></td><td><code>Unbound Dialog</code></td><td>21 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 21 controls (9 Labels, 8 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmDepartmentsDetail</code></td><td><code>tblDepartments</code></td><td>15 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblDepartments&lt;/code&gt;. Contains 15 controls (6 Labels, 2 ComboBoxs, 2 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmDepartmentsList</code></td><td><code>tblDepartments</code></td><td>11 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblDepartments&lt;/code&gt;. Contains 11 controls (5 Labels, 2 TextBoxs, 1 ComboBoxs, 1 CheckBoxs, 2 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmDocumentsList</code></td><td><code>tblDocuments</code></td><td>11 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblDocuments&lt;/code&gt;. Contains 11 controls (5 Labels, 4 TextBoxs, 2 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmEmailsManage</code></td><td><code>tblEmails</code></td><td>13 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblEmails&lt;/code&gt;. Contains 13 controls (5 Labels, 2 ComboBoxs, 1 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmEmergencyContactsManage</code></td><td><code>tblEmergencyContacts</code></td><td>15 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblEmergencyContacts&lt;/code&gt;. Contains 15 controls (6 Labels, 1 ComboBoxs, 4 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmEmploymentHistoryDetail</code></td><td><code>tblEmploymentHistory</code></td><td>23 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblEmploymentHistory&lt;/code&gt;. Contains 23 controls (10 Labels, 4 ComboBoxs, 5 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmEmploymentHistoryList</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmGroupsDetail</code></td><td><code>tblGroups</code></td><td>12 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblGroups&lt;/code&gt;. Contains 12 controls (5 Labels, 2 TextBoxs, 1 CheckBoxs, 1 Subforms, 3 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmGroupsList</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmInteractionsDetail</code></td><td><code>tblInteractions</code></td><td>17 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblInteractions&lt;/code&gt;. Contains 17 controls (7 Labels, 1 ComboBoxs, 4 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmInteractionsList</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmLanguagesList</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmMainMenu</code></td><td><code>Unbound Dialog</code></td><td>20 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 20 controls (1 Labels, 19 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmNotesDetail</code></td><td><code>tblNotes</code></td><td>15 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblNotes&lt;/code&gt;. Contains 15 controls (6 Labels, 2 ComboBoxs, 3 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmNotesList</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmOrganizationsDetail</code></td><td><code>tblOrganizations</code></td><td>16 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblOrganizations&lt;/code&gt;. Contains 16 controls (7 Labels, 3 TextBoxs, 1 ComboBoxs, 1 CheckBoxs, 1 Subforms, 3 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmOrganizationsList</code></td><td><code>tblOrganizations</code></td><td>11 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblOrganizations&lt;/code&gt;. Contains 11 controls (5 Labels, 3 TextBoxs, 1 CheckBoxs, 2 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmOverdueTasks</code></td><td><code>qryOverdueTasks</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;qryOverdueTasks&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmPeopleDetail</code></td><td><code>tblPeople</code></td><td>46 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblPeople&lt;/code&gt;. Contains 46 controls (22 Labels, 11 TextBoxs, 4 ComboBoxs, 1 CheckBoxs, 5 Subforms, 3 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmPeopleList</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmPeopleSearch</code></td><td><code>Unbound Dialog</code></td><td>7 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 7 controls (3 Labels, 1 TextBoxs, 3 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmPersonLanguagesManage</code></td><td><code>tblPersonLanguages</code></td><td>11 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblPersonLanguages&lt;/code&gt;. Contains 11 controls (4 Labels, 2 ComboBoxs, 1 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmPersonSkillsManage</code></td><td><code>tblPersonSkills</code></td><td>15 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblPersonSkills&lt;/code&gt;. Contains 15 controls (6 Labels, 2 ComboBoxs, 2 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmPhoneNumbersManage</code></td><td><code>tblPhoneNumbers</code></td><td>15 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblPhoneNumbers&lt;/code&gt;. Contains 15 controls (6 Labels, 2 ComboBoxs, 2 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmPositionsDetail</code></td><td><code>tblPositions</code></td><td>15 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblPositions&lt;/code&gt;. Contains 15 controls (6 Labels, 1 ComboBoxs, 3 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmPositionsList</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmRelationshipsManage</code></td><td><code>tblPersonRelationships</code></td><td>13 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblPersonRelationships&lt;/code&gt;. Contains 13 controls (5 Labels, 2 ComboBoxs, 2 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmReportsMenu</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmSkillsDetail</code></td><td><code>tblSkills</code></td><td>12 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblSkills&lt;/code&gt;. Contains 12 controls (5 Labels, 3 TextBoxs, 1 Subforms, 3 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmSkillsList</code></td><td><code>tblSkills</code></td><td>9 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblSkills&lt;/code&gt;. Contains 9 controls (4 Labels, 3 TextBoxs, 2 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmStatesList</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmSystemSettings</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmTasksDetail</code></td><td><code>tblTasks</code></td><td>21 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblTasks&lt;/code&gt;. Contains 21 controls (9 Labels, 4 ComboBoxs, 4 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmTasksList</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmUpcomingAppointments</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>sfrmGroupMembers</code></td><td><code>tblGroupMembers</code></td><td>6 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblGroupMembers&lt;/code&gt;. Contains 6 controls (3 Labels, 1 ComboBoxs, 2 TextBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>sfrmOrgDepartments</code></td><td><code>tblDepartments</code></td><td>8 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblDepartments&lt;/code&gt;. Contains 8 controls (4 Labels, 2 TextBoxs, 1 ComboBoxs, 1 CheckBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>sfrmPersonAddresses</code></td><td><code>tblAddresses</code></td><td>10 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblAddresses&lt;/code&gt;. Contains 10 controls (5 Labels, 2 ComboBoxs, 2 TextBoxs, 1 CheckBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>sfrmPersonEmails</code></td><td><code>tblEmails</code></td><td>6 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblEmails&lt;/code&gt;. Contains 6 controls (3 Labels, 1 ComboBoxs, 1 TextBoxs, 1 CheckBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>sfrmPersonNotes</code></td><td><code>tblNotes</code></td><td>6 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblNotes&lt;/code&gt;. Contains 6 controls (3 Labels, 3 TextBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>sfrmPersonPhones</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>sfrmPersonTasks</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>sfrmSkillPeople</code></td><td><code>qrySkillPeople</code></td><td>8 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;qrySkillPeople&lt;/code&gt;. Contains 8 controls (4 Labels, 3 TextBoxs, 1 CheckBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 11 &bull; Individual Form Inventory</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_12">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">12. Detailed Report Requirements</span>
+    <span class="report-page-num">Section Page 12</span>
+  </div>
+  <div class="section-number">SECTION 12</div>
+  <h1 class="section-title">Detailed Report Requirements</h1>
+  <p>Detailed specifications for structured document reports and analytical outputs.</p>
+<div class="table-wrapper"><table class="table-report-req"><thead><tr><th>Report Name</th><th>Record Source</th><th>Grouping & Aggregation Behavior</th></tr></thead><tbody><tr><td><code>rptAddressBook</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptBirthdaysThisMonth</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptEmploymentHistory</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptGroupMembership</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptPeopleCountByCity</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptPeopleCountByOrg</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptPeopleDirectory</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptRecentInteractions</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptSkillsReport</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptTasksOpen</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptTasksOverdue</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptUpcomingAppointments</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 12 &bull; Detailed Report Requirements</span>
+  </div>
+</div>
+</section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<section class="page" id="sec_13">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">13. Requirements Traceability Matrix</span>
+    <span class="report-page-num">Section Page 13</span>
+  </div>
+  <div class="section-number">SECTION 13</div>
+  <h1 class="section-title">Requirements Traceability Matrix</h1>
+  <p>Complete Requirements Traceability Matrix mapping every in-scope entity to its target application component (Target scope: <strong>Frontend</strong>).</p>
+<div class="table-wrapper"><table class="table-matrix"><colgroup><col style="width:15%;"><col style="width:25%;"><col style="width:25%;"><col style="width:20%;"><col style="width:15%;"></colgroup><thead><tr><th>Req ID</th><th>Functional Scope</th><th>Access Source Object</th><th>Target Component</th><th>Verification</th></tr></thead><tbody><tr><td>REQ-001</td><td>Interactive Form Screen</td><td><code>frmAddressesManage</code></td><td><code>frmAddressesManageView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-002</td><td>Interactive Form Screen</td><td><code>frmAppointmentsDetail</code></td><td><code>frmAppointmentsDetailView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-003</td><td>Interactive Form Screen</td><td><code>frmAppointmentsList</code></td><td><code>frmAppointmentsListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-004</td><td>Interactive Form Screen</td><td><code>frmBirthdayList</code></td><td><code>frmBirthdayListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-005</td><td>Interactive Form Screen</td><td><code>frmCitiesList</code></td><td><code>frmCitiesListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-006</td><td>Interactive Form Screen</td><td><code>frmCountriesList</code></td><td><code>frmCountriesListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-007</td><td>Interactive Form Screen</td><td><code>frmDashboard</code></td><td><code>frmDashboardView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-008</td><td>Interactive Form Screen</td><td><code>frmDepartmentsDetail</code></td><td><code>frmDepartmentsDetailView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-009</td><td>Interactive Form Screen</td><td><code>frmDepartmentsList</code></td><td><code>frmDepartmentsListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-010</td><td>Interactive Form Screen</td><td><code>frmDocumentsList</code></td><td><code>frmDocumentsListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-011</td><td>Interactive Form Screen</td><td><code>frmEmailsManage</code></td><td><code>frmEmailsManageView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-012</td><td>Interactive Form Screen</td><td><code>frmEmergencyContactsManage</code></td><td><code>frmEmergencyContactsManageView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-013</td><td>Interactive Form Screen</td><td><code>frmEmploymentHistoryDetail</code></td><td><code>frmEmploymentHistoryDetailView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-014</td><td>Interactive Form Screen</td><td><code>frmEmploymentHistoryList</code></td><td><code>frmEmploymentHistoryListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-015</td><td>Interactive Form Screen</td><td><code>frmGroupsDetail</code></td><td><code>frmGroupsDetailView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-016</td><td>Interactive Form Screen</td><td><code>frmGroupsList</code></td><td><code>frmGroupsListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-017</td><td>Interactive Form Screen</td><td><code>frmInteractionsDetail</code></td><td><code>frmInteractionsDetailView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-018</td><td>Interactive Form Screen</td><td><code>frmInteractionsList</code></td><td><code>frmInteractionsListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-019</td><td>Interactive Form Screen</td><td><code>frmLanguagesList</code></td><td><code>frmLanguagesListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-020</td><td>Interactive Form Screen</td><td><code>frmMainMenu</code></td><td><code>frmMainMenuView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-021</td><td>Interactive Form Screen</td><td><code>frmNotesDetail</code></td><td><code>frmNotesDetailView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-022</td><td>Interactive Form Screen</td><td><code>frmNotesList</code></td><td><code>frmNotesListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-023</td><td>Interactive Form Screen</td><td><code>frmOrganizationsDetail</code></td><td><code>frmOrganizationsDetailView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-024</td><td>Interactive Form Screen</td><td><code>frmOrganizationsList</code></td><td><code>frmOrganizationsListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-025</td><td>Interactive Form Screen</td><td><code>frmOverdueTasks</code></td><td><code>frmOverdueTasksView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-026</td><td>Interactive Form Screen</td><td><code>frmPeopleDetail</code></td><td><code>frmPeopleDetailView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-027</td><td>Interactive Form Screen</td><td><code>frmPeopleList</code></td><td><code>frmPeopleListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-028</td><td>Interactive Form Screen</td><td><code>frmPeopleSearch</code></td><td><code>frmPeopleSearchView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-029</td><td>Interactive Form Screen</td><td><code>frmPersonLanguagesManage</code></td><td><code>frmPersonLanguagesManageView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-030</td><td>Interactive Form Screen</td><td><code>frmPersonSkillsManage</code></td><td><code>frmPersonSkillsManageView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-031</td><td>Interactive Form Screen</td><td><code>frmPhoneNumbersManage</code></td><td><code>frmPhoneNumbersManageView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-032</td><td>Interactive Form Screen</td><td><code>frmPositionsDetail</code></td><td><code>frmPositionsDetailView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-033</td><td>Interactive Form Screen</td><td><code>frmPositionsList</code></td><td><code>frmPositionsListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-034</td><td>Interactive Form Screen</td><td><code>frmRelationshipsManage</code></td><td><code>frmRelationshipsManageView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-035</td><td>Interactive Form Screen</td><td><code>frmReportsMenu</code></td><td><code>frmReportsMenuView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-036</td><td>Interactive Form Screen</td><td><code>frmSkillsDetail</code></td><td><code>frmSkillsDetailView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-037</td><td>Interactive Form Screen</td><td><code>frmSkillsList</code></td><td><code>frmSkillsListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-038</td><td>Interactive Form Screen</td><td><code>frmStatesList</code></td><td><code>frmStatesListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-039</td><td>Interactive Form Screen</td><td><code>frmSystemSettings</code></td><td><code>frmSystemSettingsView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-040</td><td>Interactive Form Screen</td><td><code>frmTasksDetail</code></td><td><code>frmTasksDetailView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-041</td><td>Interactive Form Screen</td><td><code>frmTasksList</code></td><td><code>frmTasksListView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-042</td><td>Interactive Form Screen</td><td><code>frmUpcomingAppointments</code></td><td><code>frmUpcomingAppointmentsView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-043</td><td>Interactive Form Screen</td><td><code>sfrmGroupMembers</code></td><td><code>sfrmGroupMembersView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-044</td><td>Interactive Form Screen</td><td><code>sfrmOrgDepartments</code></td><td><code>sfrmOrgDepartmentsView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-045</td><td>Interactive Form Screen</td><td><code>sfrmPersonAddresses</code></td><td><code>sfrmPersonAddressesView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-046</td><td>Interactive Form Screen</td><td><code>sfrmPersonEmails</code></td><td><code>sfrmPersonEmailsView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-047</td><td>Interactive Form Screen</td><td><code>sfrmPersonNotes</code></td><td><code>sfrmPersonNotesView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-048</td><td>Interactive Form Screen</td><td><code>sfrmPersonPhones</code></td><td><code>sfrmPersonPhonesView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-049</td><td>Interactive Form Screen</td><td><code>sfrmPersonTasks</code></td><td><code>sfrmPersonTasksView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-050</td><td>Interactive Form Screen</td><td><code>sfrmSkillPeople</code></td><td><code>sfrmSkillPeopleView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-051</td><td>Structured Document Report</td><td><code>rptAddressBook</code></td><td><code>rptAddressBookReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-052</td><td>Structured Document Report</td><td><code>rptBirthdaysThisMonth</code></td><td><code>rptBirthdaysThisMonthReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-053</td><td>Structured Document Report</td><td><code>rptEmploymentHistory</code></td><td><code>rptEmploymentHistoryReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-054</td><td>Structured Document Report</td><td><code>rptGroupMembership</code></td><td><code>rptGroupMembershipReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-055</td><td>Structured Document Report</td><td><code>rptPeopleCountByCity</code></td><td><code>rptPeopleCountByCityReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-056</td><td>Structured Document Report</td><td><code>rptPeopleCountByOrg</code></td><td><code>rptPeopleCountByOrgReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-057</td><td>Structured Document Report</td><td><code>rptPeopleDirectory</code></td><td><code>rptPeopleDirectoryReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-058</td><td>Structured Document Report</td><td><code>rptRecentInteractions</code></td><td><code>rptRecentInteractionsReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-059</td><td>Structured Document Report</td><td><code>rptSkillsReport</code></td><td><code>rptSkillsReportReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-060</td><td>Structured Document Report</td><td><code>rptTasksOpen</code></td><td><code>rptTasksOpenReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-061</td><td>Structured Document Report</td><td><code>rptTasksOverdue</code></td><td><code>rptTasksOverdueReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-062</td><td>Structured Document Report</td><td><code>rptUpcomingAppointments</code></td><td><code>rptUpcomingAppointmentsReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+</tbody></table></div>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 13 &bull; Requirements Traceability Matrix</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_14">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">14. Acceptance Criteria</span>
+    <span class="report-page-num">Section Page 14</span>
+  </div>
+  <div class="section-number">SECTION 14</div>
+  <h1 class="section-title">Acceptance Criteria</h1>
+  <p>The following criteria must be met for the migrated system to be accepted based on the selected targets (<strong>Frontend</strong>):</p><ul><li><strong>UI Fidelity:</strong> All 50 forms must be accessible as responsive views in the React frontend.</li></ul>
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 14 &bull; Acceptance Criteria</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_15">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">PeopleManager111</span>
+    <span class="report-name">15. Appendices</span>
+    <span class="report-page-num">Section Page 15</span>
+  </div>
+  <div class="section-number">SECTION 15</div>
+  <h1 class="section-title">Appendices</h1>
+  <h2 class="sub-title">Appendix A — Database Object Inventory</h2>
+<p>Complete summary of all 126 database objects discovered in <code>PeopleManager 1 1 1.accdb</code>.</p>
+<div class="table-wrapper">
+  <table>
+    <thead><tr>      <th>Object Category</th><th>Count</th><th>Classification</th><th>Storage Engine</th><th>Scope & Status</th>    </tr></thead>
+    <tbody><tr><td>Business Tables</td><td>32</td><td>Relational Entities</td><td>Schema Data Storage</td><td>Excluded from Target Scope (Database Not Selected)</td></tr><tr><td>System Tables</td><td>0</td><td>Access Configuration</td><td>UI Metadata / Ribbons</td><td>Excluded from Data Migration</td></tr><tr><td>SQL Queries</td><td>20</td><td>Data Views & Filters</td><td>Query Engine</td><td>Excluded from Target Scope (Not Selected)</td></tr><tr><td>User Forms</td><td>50</td><td>Interactive Screens</td><td>Desktop UI / Workstation UI</td><td>Active / In Scope (React Views)</td></tr><tr><td>Output Reports</td><td>12</td><td>Printable Documents</td><td>Access Report Runtime</td><td>Active / In Scope (React Reports)</td></tr><tr><td>Macros</td><td>11</td><td>Event Procedures</td><td>Macro Actions</td><td>Excluded from Target Scope (Backend Not Selected)</td></tr><tr><td>VBA Code Modules</td><td>1</td><td>Business Logic (5,475 LOC)</td><td>VBA Engine</td><td>Excluded from Target Scope (Backend Not Selected)</td></tr></tbody>
+  </table>
+</div>
+<h2 class="sub-title">Appendix B — User Interface Screen Inventory</h2>
+<p>Inventory of all 50 form screens in scope for modern React frontend rendering.</p>
+<div class="table-wrapper">
+  <table>
+    <thead><tr>      <th>Form Name</th><th>Record Source</th><th>Controls</th><th>Classification</th><th>Functional Description</th>    </tr></thead>
+    <tbody><tr><td><code>frmAddressesManage</code></td><td><code>tblAddresses</code></td><td>23 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblAddresses&lt;/code&gt;. Contains 23 controls (10 Labels, 5 ComboBoxs, 3 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmAppointmentsDetail</code></td><td><code>tblAppointments</code></td><td>17 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblAppointments&lt;/code&gt;. Contains 17 controls (7 Labels, 1 ComboBoxs, 5 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmAppointmentsList</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmBirthdayList</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmCitiesList</code></td><td><code>tblCities</code></td><td>7 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblCities&lt;/code&gt;. Contains 7 controls (3 Labels, 1 TextBoxs, 1 ComboBoxs, 2 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmCountriesList</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmDashboard</code></td><td><code>Unbound Dialog</code></td><td>21 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 21 controls (9 Labels, 8 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmDepartmentsDetail</code></td><td><code>tblDepartments</code></td><td>15 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblDepartments&lt;/code&gt;. Contains 15 controls (6 Labels, 2 ComboBoxs, 2 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmDepartmentsList</code></td><td><code>tblDepartments</code></td><td>11 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblDepartments&lt;/code&gt;. Contains 11 controls (5 Labels, 2 TextBoxs, 1 ComboBoxs, 1 CheckBoxs, 2 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmDocumentsList</code></td><td><code>tblDocuments</code></td><td>11 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblDocuments&lt;/code&gt;. Contains 11 controls (5 Labels, 4 TextBoxs, 2 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmEmailsManage</code></td><td><code>tblEmails</code></td><td>13 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblEmails&lt;/code&gt;. Contains 13 controls (5 Labels, 2 ComboBoxs, 1 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmEmergencyContactsManage</code></td><td><code>tblEmergencyContacts</code></td><td>15 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblEmergencyContacts&lt;/code&gt;. Contains 15 controls (6 Labels, 1 ComboBoxs, 4 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmEmploymentHistoryDetail</code></td><td><code>tblEmploymentHistory</code></td><td>23 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblEmploymentHistory&lt;/code&gt;. Contains 23 controls (10 Labels, 4 ComboBoxs, 5 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmEmploymentHistoryList</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmGroupsDetail</code></td><td><code>tblGroups</code></td><td>12 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblGroups&lt;/code&gt;. Contains 12 controls (5 Labels, 2 TextBoxs, 1 CheckBoxs, 1 Subforms, 3 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmGroupsList</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmInteractionsDetail</code></td><td><code>tblInteractions</code></td><td>17 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblInteractions&lt;/code&gt;. Contains 17 controls (7 Labels, 1 ComboBoxs, 4 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmInteractionsList</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmLanguagesList</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmMainMenu</code></td><td><code>Unbound Dialog</code></td><td>20 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 20 controls (1 Labels, 19 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmNotesDetail</code></td><td><code>tblNotes</code></td><td>15 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblNotes&lt;/code&gt;. Contains 15 controls (6 Labels, 2 ComboBoxs, 3 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmNotesList</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmOrganizationsDetail</code></td><td><code>tblOrganizations</code></td><td>16 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblOrganizations&lt;/code&gt;. Contains 16 controls (7 Labels, 3 TextBoxs, 1 ComboBoxs, 1 CheckBoxs, 1 Subforms, 3 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmOrganizationsList</code></td><td><code>tblOrganizations</code></td><td>11 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblOrganizations&lt;/code&gt;. Contains 11 controls (5 Labels, 3 TextBoxs, 1 CheckBoxs, 2 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmOverdueTasks</code></td><td><code>qryOverdueTasks</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;qryOverdueTasks&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmPeopleDetail</code></td><td><code>tblPeople</code></td><td>46 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblPeople&lt;/code&gt;. Contains 46 controls (22 Labels, 11 TextBoxs, 4 ComboBoxs, 1 CheckBoxs, 5 Subforms, 3 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmPeopleList</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmPeopleSearch</code></td><td><code>Unbound Dialog</code></td><td>7 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 7 controls (3 Labels, 1 TextBoxs, 3 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmPersonLanguagesManage</code></td><td><code>tblPersonLanguages</code></td><td>11 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblPersonLanguages&lt;/code&gt;. Contains 11 controls (4 Labels, 2 ComboBoxs, 1 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmPersonSkillsManage</code></td><td><code>tblPersonSkills</code></td><td>15 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblPersonSkills&lt;/code&gt;. Contains 15 controls (6 Labels, 2 ComboBoxs, 2 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmPhoneNumbersManage</code></td><td><code>tblPhoneNumbers</code></td><td>15 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblPhoneNumbers&lt;/code&gt;. Contains 15 controls (6 Labels, 2 ComboBoxs, 2 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmPositionsDetail</code></td><td><code>tblPositions</code></td><td>15 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblPositions&lt;/code&gt;. Contains 15 controls (6 Labels, 1 ComboBoxs, 3 TextBoxs, 1 CheckBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmPositionsList</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmRelationshipsManage</code></td><td><code>tblPersonRelationships</code></td><td>13 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblPersonRelationships&lt;/code&gt;. Contains 13 controls (5 Labels, 2 ComboBoxs, 2 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmReportsMenu</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmSkillsDetail</code></td><td><code>tblSkills</code></td><td>12 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblSkills&lt;/code&gt;. Contains 12 controls (5 Labels, 3 TextBoxs, 1 Subforms, 3 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmSkillsList</code></td><td><code>tblSkills</code></td><td>9 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblSkills&lt;/code&gt;. Contains 9 controls (4 Labels, 3 TextBoxs, 2 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmStatesList</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmSystemSettings</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmTasksDetail</code></td><td><code>tblTasks</code></td><td>21 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblTasks&lt;/code&gt;. Contains 21 controls (9 Labels, 4 ComboBoxs, 4 TextBoxs, 4 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmTasksList</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmUpcomingAppointments</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>sfrmGroupMembers</code></td><td><code>tblGroupMembers</code></td><td>6 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblGroupMembers&lt;/code&gt;. Contains 6 controls (3 Labels, 1 ComboBoxs, 2 TextBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>sfrmOrgDepartments</code></td><td><code>tblDepartments</code></td><td>8 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblDepartments&lt;/code&gt;. Contains 8 controls (4 Labels, 2 TextBoxs, 1 ComboBoxs, 1 CheckBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>sfrmPersonAddresses</code></td><td><code>tblAddresses</code></td><td>10 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblAddresses&lt;/code&gt;. Contains 10 controls (5 Labels, 2 ComboBoxs, 2 TextBoxs, 1 CheckBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>sfrmPersonEmails</code></td><td><code>tblEmails</code></td><td>6 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblEmails&lt;/code&gt;. Contains 6 controls (3 Labels, 1 ComboBoxs, 1 TextBoxs, 1 CheckBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>sfrmPersonNotes</code></td><td><code>tblNotes</code></td><td>6 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblNotes&lt;/code&gt;. Contains 6 controls (3 Labels, 3 TextBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>sfrmPersonPhones</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>sfrmPersonTasks</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>sfrmSkillPeople</code></td><td><code>qrySkillPeople</code></td><td>8 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;qrySkillPeople&lt;/code&gt;. Contains 8 controls (4 Labels, 3 TextBoxs, 1 CheckBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+</tbody>
+  </table>
+</div>
+
+  <div class="report-footer">
+    <span>PeopleManager111</span>
+    <span>Section 15 &bull; Appendices</span>
+  </div>
+</div>
+</section>
+
+
+</body>
+</html>
