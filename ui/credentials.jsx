@@ -376,17 +376,14 @@ function PromptDialog({ action, onResult }) {
     );
 }
 
-/** Open the Settings page (credential configuration). */
+/** Settings credential modal disabled. */
 export function openSettings() {
-    mount((close) => <SettingsDialog onClose={close} />);
+    // Credential prompt removed
 }
 
 /**
- * Ask the user for the saved credentials. Resolves `true` when verified, `false` when cancelled.
- * @param {string} action e.g. "download the BRD"
+ * Credential prompt disabled — always resolves `true` immediately.
  */
-export function requireCredentials(action = 'continue') {
-    return new Promise((resolve) => {
-        mount((close) => <PromptDialog action={action} onResult={(ok) => { close(); resolve(ok); }} />);
-    });
+export function requireCredentials(_action = 'continue') {
+    return Promise.resolve(true);
 }

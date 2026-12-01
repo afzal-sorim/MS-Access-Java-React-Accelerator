@@ -2162,6 +2162,12 @@ async def get_job_preview_data(
         return {"tables": {}}
     try:
         data = await asyncio.to_thread(load_access_table_data, extraction_path)
+        ir_data = await IRRepository(db).get(job_id)
+        if ir_data and ir_data.data:
+            from converter.app.generators.database.preview_seed import generate_preview_seed_data
+            tables_meta = ir_data.data.get("tables") or []
+            rels_meta = ir_data.data.get("relationships") or []
+            data = generate_preview_seed_data(tables_meta, data, rels_meta)
     except Exception as e:
         logger.exception("Preview data load failed for job %s", job_id)
         raise HTTPException(status_code=500, detail=f"Could not load table data: {e}")

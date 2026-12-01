@@ -10,10 +10,13 @@ Must run on Windows with MS Access installed. COM is apartment-threaded, so
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 from pathlib import Path
 from typing import Any, Optional
+
+logger = logging.getLogger(__name__)
 
 from .compiled_analysis import (
     COMPILED_EXTENSIONS, EXTRACTED, NOT_EVIDENCED, PARTIAL, analyze_compiled,
@@ -582,28 +585,33 @@ class AccessExtractor:
         return source_db
 
     def _inventory(self, db, kind: str) -> list[str]:
-        """List object names of one kind from the source catalogue."""
-        names: list[str] = []
+        """List object names of one kind from MSysObjects and DAO Containers."""
+        from .object_classifier import merge_discovered_names
+
+        msys_names: list[str] = []
+        container_names: list[str] = []
         try:
             rs = db.OpenRecordset(
                 f"SELECT Name FROM MSysObjects WHERE Type = {MSYS_OBJECT_TYPES[kind]}", 4)
             while not rs.EOF:
                 name = str(rs.Fields("Name").Value)
                 if not name.startswith("~"):
-                    names.append(name)
+                    msys_names.append(name)
                 rs.MoveNext()
             rs.Close()
         except Exception as exc:
-            # Secured/legacy files deny read on MSysObjects; the DAO
-            # Containers collection lists the same documents without it.
-            container = {"FORM": "Forms", "REPORT": "Reports", "MACRO": "Scripts", "MODULE": "Modules"}[kind]
+            logger.debug("MSysObjects inventory unavailable for %s: %s", kind, exc)
+
+        container = {"FORM": "Forms", "REPORT": "Reports", "MACRO": "Scripts", "MODULE": "Modules"}.get(kind)
+        if container:
             try:
                 docs = db.Containers(container).Documents
-                names = [str(docs(i).Name) for i in range(docs.Count)
-                         if not str(docs(i).Name).startswith(("~", "MSys"))]
-            except Exception:
-                self.warnings.append(f"could not list {kind.lower()} objects: {exc}")
-        return names
+                container_names = [str(docs(i).Name) for i in range(docs.Count)]
+            except Exception as exc:
+                if not msys_names:
+                    self.warnings.append(f"could not list {kind.lower()} objects: {exc}")
+
+        return merge_discovered_names(msys_names, container_names, kind=kind)
 
     def _write_json(self, payload: dict) -> None:
         """Stream to disk (no giant intermediate string); compact when row data is large."""
@@ -811,13 +819,23 @@ class AccessExtractor:
 
     # ------------------------------------------------------------ tables
     def _extract_tables(self, db) -> list[dict]:
+        from .object_classifier import is_system_or_temp_table
+
         tables = []
+        seen_names: set[str] = set()
         total = db.TableDefs.Count
         for i in range(total):
             tdef = db.TableDefs(i)
             name = tdef.Name
-            if name.startswith("MSys") or name.startswith("~"):
+            attrs = _safe(lambda: int(tdef.Attributes), None)
+            is_sys, reason = is_system_or_temp_table(name, attributes=attrs)
+            if is_sys:
+                logger.debug("Excluding table '%s': %s", name, reason)
                 continue
+            if name.casefold() in seen_names:
+                continue
+            seen_names.add(name.casefold())
+            logger.debug("Including table '%s': %s", name, reason)
             self._progress("tables", f"Reading table {name} ({i + 1}/{total})...",
                            tables=len(tables), current=f"table:{name}")
             raw_connect = _safe(lambda: tdef.Connect, "") or ""

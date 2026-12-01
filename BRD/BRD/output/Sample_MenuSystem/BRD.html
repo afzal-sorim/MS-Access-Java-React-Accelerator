@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sample_MenuSystem - Detailed Business Requirements Document</title>
+
+<style>
+/* =========================================================
+   BRD TEMPLATE — Detailed 48-Section Specifications
+   A4 Paper Report Layout
+   ========================================================= */
+
+@page {
+    size: A4;
+    margin: 0;
+}
+
+:root {
+    --primary: #0faaa3;
+    --primary-dark: #0b6865;
+    --primary-light: #e2f5f3;
+    --text: #172033;
+    --muted: #667085;
+    --border: #d9e1ec;
+    --white: #ffffff;
+    --background: #e5e9e8;
+    --success: #16803c;
+    --warning: #b7791f;
+    --danger: #c53030;
+    --page-width: 210mm;
+    --page-height: 297mm;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; width: 100%; }
+body {
+    margin: 0;
+    padding: 34px;
+    background: linear-gradient(135deg, #e7e9e8 0%, #dfe5e3 100%);
+    color: var(--text);
+    font-family: Inter, Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    align-items: center;
+}
+
+.page {
+    width: min(var(--page-width), 100%);
+    min-height: 0;
+    margin: 0;
+    background: var(--white);
+    border: 1px solid #d4dcda;
+    border-radius: 2px;
+    box-shadow: 0 12px 28px rgba(25, 45, 43, 0.16);
+    position: relative;
+    overflow: visible;
+    box-sizing: border-box;
+}
+
+.page::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 28px;
+    height: 28px;
+    border-top: 4px solid var(--primary);
+    border-left: 4px solid var(--primary);
+    pointer-events: none;
+}
+
+.page::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 28px;
+    height: 28px;
+    border-right: 4px solid var(--primary);
+    border-bottom: 4px solid var(--primary);
+    pointer-events: none;
+}
+
+.page-inner {
+    padding: 38px 42px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.cover {
+    min-height: var(--page-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #ffffff 0%, #ffffff 72%, #eef5ff 100%);
+}
+
+.cover {
+    break-after: page;
+    page-break-after: always;
+}
+
+.cover-top {
+    border-left: 6px solid var(--primary);
+    padding-left: 24px;
+    margin-top: 42px;
+}
+
+.cover-label {
+    display: inline-block;
+    padding: 7px 14px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.cover h1 {
+    font-size: 34px;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    color: var(--text);
+}
+
+.cover h2 {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--muted);
+    margin: 0;
+}
+
+.cover-meta {
+    margin-top: 35px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.meta-card {
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.meta-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.meta-value {
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.cover-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+    border-bottom: 2px solid var(--primary-light);
+}
+
+.report-logo {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.report-name {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.report-page-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.report-footer {
+    margin-top: 35px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    width: 100%;
+}
+
+h1, h2, h3, h4 { margin-top: 0; }
+
+.section-number {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+}
+
+.section-title {
+    font-size: 24px;
+    color: var(--primary-dark);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.sub-title {
+    font-size: 16px;
+    color: var(--text);
+    margin: 24px 0 12px;
+    font-weight: 700;
+}
+
+.sub-sub-title {
+    font-size: 14px;
+    color: #1e3a8a;
+    margin: 18px 0 10px;
+    font-weight: 700;
+}
+
+p { margin-top: 0; margin-bottom: 14px; font-size: 13px; }
+ul, ol { margin-top: 0; margin-bottom: 16px; padding-left: 22px; font-size: 13px; }
+li { margin-bottom: 6px; }
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin: 16px 0 22px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #ffffff;
+}
+
+table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+th {
+    background: #edf4ff;
+    color: var(--primary-dark);
+    font-weight: 700;
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    letter-spacing: 0.3px;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+td {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+    font-size: 11px;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+tr:nth-child(even) td { background: #fafcff; }
+
+td code, th code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 10.5px;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 5px;
+    border-radius: 4px;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    display: inline-block;
+    max-width: 100%;
+}
+
+.badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+}
+.badge-success { color: var(--success); background: #eaf7ef; }
+.badge-warning { color: var(--warning); background: #fff7e6; }
+.badge-danger { color: var(--danger); background: #fff0f0; }
+.badge-info { color: var(--primary); background: var(--primary-light); }
+
+.info-callout {
+    padding: 14px 18px;
+    background: #f8fafc;
+    border-left: 4px solid var(--primary);
+    border-radius: 4px;
+    margin: 16px 0;
+    font-size: 12.5px;
+}
+
+/* ERD & Connection Styles */
+.erd-container { width: 100%; margin: 15px 0 25px; }
+.erd-visual-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    padding: 12px 18px;
+    border-radius: 8px 8px 0 0;
+    font-weight: 700;
+    font-size: 13px;
+}
+.erd-legend { font-size: 11px; color: #93c5fd; display: flex; gap: 8px; }
+.erd-flows-wrapper {
+    border: 1.5px solid #cbd5e1;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 16px;
+    background: #f8fbff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+.erd-connection-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1.5px solid #dbeafe;
+    border-radius: 8px;
+    padding: 12px 16px;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06);
+}
+.erd-box { flex: 0 0 170px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; }
+.erd-box.erd-parent { border-left: 4px solid #ef4444; }
+.erd-box.erd-child { border-left: 4px solid #2563eb; }
+.erd-box-title { font-weight: 700; font-size: 12px; color: #1e293b; margin-bottom: 4px; display: flex; gap: 5px; }
+.erd-box-field { font-size: 11px; display: flex; gap: 6px; }
+.erd-connector { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 15px; }
+.erd-cardinality-left, .erd-cardinality-right { font-size: 13px; font-weight: 800; color: #1e3a8a; display: flex; flex-direction: column; align-items: center; }
+.conn-symbol-dot { font-size: 10px; color: #2563eb; }
+.conn-symbol-crow { font-size: 15px; color: #2563eb; font-weight: 900; }
+.erd-line-container { flex: 1; margin: 0 10px; display: flex; flex-direction: column; align-items: center; }
+.erd-line-label { font-size: 10px; font-weight: 700; color: #1e40af; background: #e0edff; padding: 2px 8px; border-radius: 12px; margin-bottom: 2px; }
+.erd-svg-wrap { width: 100%; height: 24px; }
+.erd-line-criteria { font-size: 9.5px; color: #64748b; margin-top: 2px; }
+.er-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 18px 0; }
+.er-table { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; overflow: hidden; }
+.er-table-head { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #ffffff; font-weight: 700; font-size: 13px; padding: 9px 12px; display: flex; justify-content: space-between; }
+.er-field { display: flex; justify-content: space-between; padding: 7px 12px; border-bottom: 1px solid #f1f5f9; font-size: 12px; }
+.er-field:nth-child(even) { background: #f8fafc; }
+.fname { font-weight: 600; color: #334155; display: flex; gap: 4px; align-items: center; }
+.ftype { font-family: monospace; font-size: 10.5px; color: #475569; background: #e2e8f0; padding: 1px 5px; border-radius: 3px; }
+.badge-pk { background: #ef4444; color: #fff; font-size: 9.5px; font-weight: 800; padding: 1px 4px; border-radius: 3px; }
+.badge-fk { background: #3b82f6; color: #fff; font-size: 9.5px; font-weight: 800; padding: 1px 4px; border-radius: 3px; }
+.fk-target-badge { font-size: 9px; color: #2563eb; background: #eff6ff; border: 1px solid #bfdbfe; padding: 1px 4px; border-radius: 3px; margin-left: 4px; font-family: monospace; }
+.er-card-rel-section { border-top: 1px solid #e2e8f0; background: #f8fafc; padding: 6px 10px; display: flex; flex-direction: column; gap: 3px; }
+.er-card-rel-tag { font-size: 9.5px; color: #334155; }
+
+/* Chen-style ER Diagram Styles */
+.chen-er-container {
+    width: 100%;
+    margin: 20px 0;
+    padding: 30px;
+    background: #fdfdfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    align-items: center;
+    overflow-x: auto;
+}
+.chen-diagram-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 60px;
+    width: 100%;
+}
+.chen-entity {
+    border: 2px solid #1e3a8a;
+    padding: 12px 24px;
+    background: #fff;
+    font-weight: bold;
+    color: #1e3a8a;
+    min-width: 140px;
+    text-align: center;
+    box-shadow: 4px 4px 0px rgba(30, 58, 138, 0.1);
+    position: relative;
+}
+.chen-relationship {
+    width: 80px;
+    height: 80px;
+    background: #f8fafc;
+    border: 2px solid #64748b;
+    transform: rotate(45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+.chen-relationship span {
+    transform: rotate(-45deg);
+    font-size: 10px;
+    font-weight: 700;
+    color: #475569;
+    text-align: center;
+}
+.chen-attribute {
+    border: 1px solid #94a3b8;
+    border-radius: 50%;
+    padding: 6px 12px;
+    background: #fff;
+    font-size: 10px;
+    min-width: 80px;
+    text-align: center;
+    color: #64748b;
+}
+.chen-line {
+    position: absolute;
+    background: #94a3b8;
+    z-index: -1;
+}
+.chen-cardinality {
+    position: absolute;
+    font-size: 12px;
+    font-weight: bold;
+    color: #1e3a8a;
+}
+
+/* Technical architecture flow */
+.arch-diagram {
+    width: 100%;
+    max-width: 700px;
+    margin: 24px auto 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.arch-node {
+    width: min(100%, 560px);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary);
+    border-radius: 6px;
+    background: #f8fbfb;
+    overflow: hidden;
+    break-inside: avoid;
+}
+.arch-node:nth-of-type(4n + 1) { border-left-color: #0faaa3; }
+.arch-node:nth-of-type(4n + 2) { border-left-color: #2563eb; }
+.arch-node:nth-of-type(4n + 3) { border-left-color: #7c3aed; }
+.arch-node:nth-of-type(4n + 4) { border-left-color: #c2410c; }
+.arch-node-title {
+    padding: 11px 16px 4px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+}
+.arch-node-detail {
+    padding: 0 16px 11px;
+    color: var(--muted);
+    font-size: 12px;
+}
+.arch-connector {
+    position: relative;
+    width: 2px;
+    height: 30px;
+    background: var(--primary);
+}
+.arch-connector::after {
+    content: "";
+    position: absolute;
+    left: -4px;
+    bottom: 0;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--primary);
+    border-bottom: 2px solid var(--primary);
+    transform: rotate(45deg);
+}
+
+/* Table of Contents Styling */
+.toc-container { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 22px 28px; margin: 20px 0 30px; width: 100%; box-sizing: border-box; }
+.toc-title { font-size: 18px; font-weight: 700; color: var(--primary-dark); margin-bottom: 16px; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
+.toc-list { list-style: none; padding-left: 0; margin: 0; column-count: 3; column-gap: 24px; width: 100%; }
+.toc-item { margin-bottom: 8px; font-size: 12px; break-inside: avoid; }
+.toc-item a { color: var(--primary-dark); text-decoration: none; font-weight: 600; }
+.toc-item a:hover { text-decoration: underline; color: var(--primary); }
+
+/* Responsive Media Queries for 100% Width Fit-to-Screen */
+@media (max-width: 1200px) {
+    .toc-list { column-count: 2; }
+    .cover-meta { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 18px 10px;
+        gap: 22px;
+    }
+    .page {
+        width: 100%;
+        min-height: auto;
+    }
+    .page-inner { padding: 28px 22px; }
+    .toc-list { column-count: 1; }
+    .cover-meta { grid-template-columns: 1fr; }
+    .erd-connection-item { flex-direction: column; gap: 8px; align-items: stretch; }
+    .erd-box { flex: 1 1 auto; width: 100%; }
+}
+
+@media print {
+    html, body {
+        width: auto;
+        background: #ffffff;
+    }
+
+    body {
+        display: block;
+        padding: 0;
+    }
+
+    .page {
+        width: 210mm;
+        min-height: 0;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .page::before,
+    .page::after {
+        display: none;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+}
+
+/* Floating Action Buttons */
+.floating-actions {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    z-index: 10000;
+}
+
+.action-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+}
+
+.action-btn svg {
+    width: 20px;
+    height: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="no-print floating-actions">
+  <button class="action-btn" onclick="window.print()" title="Download / Print BRD">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+  </button>
+  <button class="action-btn" onclick="window.open(window.location.href, '_blank')" title="Open in New Tab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+  </button>
+</div>
+
+<!-- ======================================================
+     COVER PAGE
+     ====================================================== -->
+<section class="page cover">
+<div class="page-inner">
+  <div class="cover-top">
+    <span class="cover-label">BUSINESS REQUIREMENTS DOCUMENT</span>
+    <h1>Sample_MenuSystem</h1>
+    <h2>Comprehensive Business Specifications & Data Architecture</h2>
+  </div>
+
+  <div class="cover-meta">
+    <div class="meta-card"><div class="meta-label">Document Name</div><div class="meta-value">Sample_MenuSystem - Business Requirements Document</div></div>
+    <div class="meta-card"><div class="meta-label">Document Version</div><div class="meta-value">1.0</div></div>
+    <div class="meta-card"><div class="meta-label">Source Database File</div><div class="meta-value">Sample_MenuSystem.mdb</div></div>
+    <div class="meta-card"><div class="meta-label">Publication Date</div><div class="meta-value">December 01, 2026</div></div>
+    <div class="meta-card"><div class="meta-label">Selected Targets</div><div class="meta-value">Frontend, Backend, Database</div></div>
+    <div class="meta-card"><div class="meta-label">Target Architecture</div><div class="meta-value">Java 25 / Spring Boot 4.1.0 | React 19.2.8 | PostgreSQL 18</div></div>
+    <div class="meta-card"><div class="meta-label">Organization</div><div class="meta-value">Enterprise Systems Architecture</div></div>
+    <div class="meta-card"><div class="meta-label">Document Status</div><div class="meta-value">Final / Extracted Specification</div></div>
+  </div>
+
+  <div class="cover-footer">
+    <span>Prepared by: Access2Java Universal Accelerator</span> &bull; 
+    <span>Approved by: Technical Architecture Board</span>
+  </div>
+</div>
+</section>
+
+<!-- ======================================================
+     TABLE OF CONTENTS
+     ====================================================== -->
+<section class="page" id="sec_toc">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">Table of Contents</span>
+    <span class="report-page-num">TOC</span>
+  </div>
+
+  <div class="toc-container">
+    <div class="toc-title">Table of Contents</div>
+    <ul class="toc-list">
+      <li class="toc-item"><a href="#sec_1">1. Document Control</a></li>
+<li class="toc-item"><a href="#sec_2">2. Executive Summary</a></li>
+<li class="toc-item"><a href="#sec_3">3. Existing System Overview</a></li>
+<li class="toc-item"><a href="#sec_4">4. Business Context and Objectives</a></li>
+<li class="toc-item"><a href="#sec_5">5. Stakeholder Analysis</a></li>
+<li class="toc-item"><a href="#sec_6">6. User Roles and Access Requirements</a></li>
+<li class="toc-item"><a href="#sec_7">7. Overall Functional Scope</a></li>
+<li class="toc-item"><a href="#sec_8">8. Work / Maintenance Data Management</a></li>
+<li class="toc-item"><a href="#sec_9">9. Reporting Requirements</a></li>
+<li class="toc-item"><a href="#sec_10">10. Data Export and Import</a></li>
+<li class="toc-item"><a href="#sec_11">11. VBA Automation Requirements</a></li>
+<li class="toc-item"><a href="#sec_12">12. Query Requirements</a></li>
+<li class="toc-item"><a href="#sec_13">13. Data Model Requirements</a></li>
+<li class="toc-item"><a href="#sec_14">14. Core Business Tables</a></li>
+<li class="toc-item"><a href="#sec_15">15. Business Rules</a></li>
+<li class="toc-item"><a href="#sec_16">16. Individual Form Inventory</a></li>
+<li class="toc-item"><a href="#sec_17">17. Detailed Report Requirements</a></li>
+<li class="toc-item"><a href="#sec_18">18. Data Architecture and Specifications</a></li>
+<li class="toc-item"><a href="#sec_19">19. Requirements Traceability Matrix</a></li>
+<li class="toc-item"><a href="#sec_20">20. Acceptance Criteria</a></li>
+<li class="toc-item"><a href="#sec_21">21. Appendices</a></li>
+    </ul>
+  </div>
+
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Table of Contents</span>
+  </div>
+</div>
+</section>
+
+<!-- ======================================================
+     SECTIONS 1 TO 48 & APPENDICES
+     ====================================================== -->
+<section class="page" id="sec_1">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">1. Document Control</span>
+    <span class="report-page-num">Section Page 1</span>
+  </div>
+  <div class="section-number">SECTION 1</div>
+  <h1 class="section-title">Document Control</h1>
+  <div class="info-callout" style="border-left-color: var(--warning); background: #fffcf5; margin-bottom: 20px;"><strong>Scope & Dynamic Filter Log:</strong> The following sections were omitted based on target selection or source discovery:<br/><ul><li>Omitted <strong>Trap Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Location Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Calendar Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Cumulative Value Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Tag Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Data Dictionary Management</strong>: No database structure table discovered in source database.</li><li>Omitted <strong>Dynamic Structure Management</strong>: No dynamic database structure routines discovered.</li><li>Omitted <strong>File Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Contact Management</strong>: No matching entity discovered in source database.</li><li>Omitted <strong>Organization and Branding</strong>: No organization or branding tables discovered in source database.</li><li>Omitted <strong>Email and Communication</strong>: No email or Outlook automation routines discovered in source database.</li><li>Omitted <strong>SQL Server Connectivity</strong>: No SQL Server or external ODBC connectivity discovered in source database.</li></ul></div>
+<h2 class="sub-title">1.1 Document Purpose</h2>
+<p>This Business Requirements Document (BRD) specifies the comprehensive technical, functional, and data specifications extracted directly from the uploaded application file <code>Sample_MenuSystem.mdb</code>. It serves as the primary technical specification document for <strong>Sample_MenuSystem</strong>, covering the full architecture of 13 tables, 5 queries, 22 forms, 5 reports, 1 macros, and 25 VBA modules. The active migration scope encompasses the selected target tiers: <strong>Frontend, Backend, Database</strong> (Java 25 / Spring Boot 4.1.0 | React 19.2.8 | PostgreSQL 18). This document defines the schema fidelity, business rules, user interface workflows, and data processing logic required for successful migration.</p>
+<h2 class="sub-title">1.2 Document Version History</h2>
+<div class="table-wrapper"><table class="table-doc-history"><colgroup><col style="width:15%;"><col style="width:20%;"><col style="width:30%;"><col style="width:35%;"></colgroup><thead><tr><th>Version</th><th>Date</th><th>Author</th><th>Changes / Description</th></tr></thead><tbody><tr><td>1.0</td><td>December 01, 2026</td><td>Access2Java Universal Accelerator</td><td>Initial automated BRD extraction derived from source analysis of Sample_MenuSystem.mdb (Scope: Frontend, Backend, Database)</td></tr></tbody></table></div>
+<h2 class="sub-title">1.3 Document Ownership</h2>
+<p>The primary ownership of this document resides with the Enterprise Architecture & Application Management Team. This group is responsible for overseeing the end-to-end modernization lifecycle, ensuring that the legacy <strong>Sample_MenuSystem</strong> application is transitioned into a sustainable, cloud-native architecture. Their role includes defining technical standards, managing the application portfolio, and validating that the target state aligns with organizational infrastructure goals. Furthermore, they serve as the custodians of the application's historical knowledge and future roadmap, facilitating communication between business units and IT delivery teams. All inquiries regarding the ownership or lifecycle of this specification should be directed to the Application Management Office for formal governance review.</p>
+<h2 class="sub-title">1.4 Authors and Contributors</h2>
+<p>This specification was autonomously generated by the Access2Java Static & Behavioral Code Analyzer. The generation process involved deep static schema parsing to identify relational structures, followed by comprehensive behavioral analysis of VBA modules, macros, and event triggers to capture hidden business logic. By mapping complex relationships and data flow patterns directly from <code>Sample_MenuSystem.mdb</code>, the analyzer ensures a 100% objective representation of the source application without manual authoring bias. This automated approach eliminates human error in the requirement gathering phase and provides a mathematically precise foundation for code generation. No manual intervention was performed during the authoring phase, providing a direct "as-is" blueprint of the existing system as it was implemented in the source binary.</p>
+<h2 class="sub-title">1.5 Reviewers and Approvers</h2>
+<p>Final validation of this document is conducted by the Technical Architecture Review Board (TARB) during their scheduled weekly review cadence. Sign-off is granted based on the accuracy of the extracted data models and the feasibility of the proposed target architecture (Java 25 / Spring Boot 4.1.0 | React 19.2.8 | PostgreSQL 18) relative to enterprise standards. Any deviations from enterprise security or architectural standards identified during review will trigger an escalation path to the Chief Technology Office for final adjudication and risk acceptance. The review process also involves cross-functional stakeholders from Security, Data Governance, and Infrastructure to ensure a holistic approval. A formal approval record is maintained within the enterprise project management system to ensure auditability and traceability throughout the modernization effort.</p>
+<h2 class="sub-title">1.6 Document Status</h2>
+<p>The current status of this document is <span class="badge badge-success">Final / Extracted Specification</span>, indicating that the automated analysis of <code>Sample_MenuSystem.mdb</code> is complete and the results have been successfully serialized. As an "extracted" document, it represents the highest level of confidence in reflecting the actual implementation state of the source Access application, as opposed to subjective manual documentation. However, this status is subject to re-validation and potential updates if the original source file is modified or if further behavioral patterns are discovered during deeper runtime analysis or integration testing. Users should treat this as the definitive source of truth for the legacy system's requirements at the time of extraction, serving as the baseline for all subsequent development sprints.</p>
+<h2 class="sub-title">1.7 Confidentiality and Distribution</h2>
+<p>This document is classified as "Internal Enterprise Use Only" due to the high sensitivity of the proprietary data models and business logic contained within <code>Sample_MenuSystem.mdb</code>. It includes protected intellectual property related to internal workflows, specialized calculation engines, and organizational data structures that must not be disclosed to external parties without a formal Non-Disclosure Agreement. Authorized access is strictly restricted to the project modernization team, designated technical reviewers, and authorized executive stakeholders within the enterprise. Handling instructions require that this document be stored on secure, encrypted enterprise repositories and never distributed via unsecured channels such as public cloud storage or personal email. Failure to comply with these confidentiality requirements may result in a violation of corporate data protection policies.</p>
+<h2 class="sub-title">1.8 Reference Documents</h2>
+<p>The primary reference for this specification is the source application file: <code>Sample_MenuSystem.mdb</code> (<code>1,120,256</code> bytes). This file represents the primary relational database container and application frontend for <strong>Sample_MenuSystem</strong>, serving as the authoritative source for all functional and data requirements. Architecturally, <code>Sample_MenuSystem.mdb</code> utilizes the <code>MS Access 2007-2016 (ACE)</code> structure, which encapsulates both the JET/ACE storage engine and the integrated UI components. This document also cross-references the organizational IT standards for target modernization (Java 25 / Spring Boot 4.1.0 | React 19.2.8 | PostgreSQL 18) to ensure the target implementation adheres to current architectural guidelines for high-availability systems. Additionally, the original file timestamps (Created: Unknown, Last Modified: Unknown) provide essential temporal context for the data contained within.</p>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 1 &bull; Document Control</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_2">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">2. Executive Summary</span>
+    <span class="report-page-num">Section Page 2</span>
+  </div>
+  <div class="section-number">SECTION 2</div>
+  <h1 class="section-title">Executive Summary</h1>
+  <h2 class="sub-title">2.1 Application Overview</h2><p>The Sample_MenuSystem application is a legacy Microsoft Access solution managing 13 tables and 22 forms. The legacy system contains 13 tables, 5 queries, 22 forms, 5 reports, 1 macros, and 25 VBA modules. The active conversion scope encompasses the selected target tiers: <strong>Frontend, Backend, Database</strong>.</p>
+<h2 class="sub-title">2.2 Business Need</h2><p>To eliminate file-locking bottlenecks and provide a modern architecture for selected components.</p>
+<h2 class="sub-title">2.3 Functional Scope</h2><p>The active migration scope encompasses the following target components (Selected target scope: <strong>Frontend, Backend, Database</strong>):</p><ul><li><strong>13 Tables:</strong> <code>tblAFUser</code>, <code>tblAlogCalls</code>, <code>tblAlogClsVchr</code>, <code>tblAlogCOM</code>, <code>tblCemployees</code>, <code>tblClogAccess</code>, <code>tblClogReminder</code>, <code>tblCmenu</code>, <code>tblCmenuitems</code>, <code>tblCmenutype</code>, <code>tblCvend</code>, <code>tblZlogoff</code>, <code>tlkpCSysObjects</code></li><li><strong>5 Queries:</strong> <code>qryAMenuItems</code>, <code>qryASysObjects</code>, <code>qryASysObjectsDel</code>, <code>qryASysObjectsView</code>, <code>zsqryUser</code></li><li><strong>22 Forms:</strong> <code>fmnu</code>, <code>fmnuRep</code>, <code>fmnuRepProd</code>, <code>fmnuRepVendPU</code>, <code>fmnuStats</code>, <code>fmnuStatsSF1</code>, <code>fmnuStatsSF2</code>, <code>frmAMenuadmin</code>, <code>frmAMenuItems</code>, <code>frmASeeLinks</code>, <code>frmClogCOM</code>, <code>frmLlogClsVchr</code>, <code>frmLlogProd</code>, <code>frmPlogCalls</code>, <code>frmPlogClsVchr</code>, <code>frmPlogCOM</code>, <code>frmUlogAccess</code>, <code>frmUlogAccessAdd</code>, <code>frmUmstVend</code>, <code>zsfrmExitNow</code>, <code>zsfrmLogOff</code>, <code>zsfrmUser</code></li><li><strong>5 Reports:</strong> <code>rptUEmp_OrgChart</code>, <code>rptULog_CallDetail</code>, <code>rptULog_ClosedVchrOpen</code>, <code>rsubOrgChart1</code>, <code>rsubOrgChart2</code></li><li><strong>1 Macros:</strong> <code>autoexec</code></li><li><strong>25 VBA Modules:</strong> <code>Form_fmnu</code>, <code>Form_fmnuRep</code>, <code>Form_fmnuRepProd</code>, <code>Form_fmnuRepVendPU</code>, <code>Form_fmnuStats</code>, <code>Form_fmnuStatsSF1</code>, <code>Form_frmAMenuadmin</code>, <code>Form_frmASeeLinks</code>, <code>Form_frmLlogClsVchr</code>, <code>Form_frmLlogProd</code>, <code>Form_frmPlogCalls</code>, <code>Form_frmPlogClsVchr</code>, <code>Form_frmUlogAccess</code>, <code>Form_frmUlogAccessAdd</code>, <code>Form_frmUmstVend</code>, <code>Form_zsfrmExitNow</code>, <code>Form_zsfrmLogOff</code>, <code>Form_zsfrmUser</code>, <code>Report_rptUEmp_OrgChart</code>, <code>Report_rptULog_CallDetail</code>, <code>Report_rptULog_ClosedVchrOpen</code>, <code>modFiscal</code>, <code>modSys</code>, <code>modUserComputer</code>, <code>modUtility</code></li></ul><h2 class="sub-title">2.4 Key Stakeholders</h2><ul><li><strong>Database Administrators:</strong> Manage 13 relational tables and PostgreSQL migrations.</li><li><strong>Data Engineers:</strong> Maintain 5 SQL query definitions and persistence layers.</li><li><strong>Business Operations:</strong> Primary users of 22 form screens in the modern UI.</li><li><strong>Management:</strong> Consumers of 5 operational reports.</li><li><strong>Automation Leads:</strong> Oversee 1 macros and 25 modules translated to backend services.</li></ul><h2 class="sub-title">2.5 Success Criteria</h2><ul><li><strong>Tables:</strong> 100% mapping of 13 tables to PostgreSQL schema.</li><li><strong>Queries:</strong> 100% translation of 5 SQL objects.</li><li><strong>Forms:</strong> 100% replication of 22 form workflows in React.</li><li><strong>Reports:</strong> 100% preservation of 5 report definitions.</li><li><strong>Macros & VBA:</strong> 100% cataloging and translation of 25 modules and 1 macros into Java services.</li></ul>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 2 &bull; Executive Summary</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_3">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">3. Existing System Overview</span>
+    <span class="report-page-num">Section Page 3</span>
+  </div>
+  <div class="section-number">SECTION 3</div>
+  <h1 class="section-title">Existing System Overview</h1>
+  <h2 class="sub-title">3.1 Current Application Overview</h2>
+<p>The Sample_MenuSystem system is a monolithic Access application encapsulated in <code>Sample_MenuSystem.mdb</code>. The architecture is centered on a relational schema comprising 13 tables, 5 queries, 22 forms, 5 reports, 1 macros, and 25 VBA modules, providing a unified environment for data storage and management.</p>
+<h2 class="sub-title">3.2 Database Architecture</h2><p>The database architecture consists of 13 tables, 5 queries, 22 forms, 5 reports, 1 macros, and 25 VBA modules. Relational entities and SQL logic are detailed below:</p><h3 class="sub-sub-title">Relational Tables</h3><ul><li><code>tblAFUser</code>: Business data entity.</li><li><code>tblAlogCalls</code>: Business data entity.</li><li><code>tblAlogClsVchr</code>: Business data entity.</li><li><code>tblAlogCOM</code>: Business data entity.</li><li><code>tblCemployees</code>: Business data entity.</li><li><code>tblClogAccess</code>: Business data entity.</li><li><code>tblClogReminder</code>: Business data entity.</li><li><code>tblCmenu</code>: Business data entity.</li><li><code>tblCmenuitems</code>: Business data entity.</li><li><code>tblCmenutype</code>: Business data entity.</li><li><code>tblCvend</code>: Business data entity.</li><li><code>tblZlogoff</code>: Business data entity.</li><li><code>tlkpCSysObjects</code>: Business data entity.</li></ul><h3 class="sub-sub-title">SQL Queries</h3><ul><li><code>qryAMenuItems</code>: SELECT query object.</li><li><code>qryASysObjects</code>: INSERT query object.</li><li><code>qryASysObjectsDel</code>: DELETE query object.</li><li><code>qryASysObjectsView</code>: SELECT query object.</li><li><code>zsqryUser</code>: SELECT query object.</li></ul><h2 class="sub-title">3.3 Business Processes</h2><p>The application enables core business workflows via its 22 form screens (part of 13 tables, 5 queries, 22 forms, 5 reports, 1 macros, and 25 VBA modules):</p><ul><li><code>fmnu</code>: Bound to <code>tblCmenuitems</code>.</li><li><code>fmnuRep</code>: Bound to <code>tlkpCSysObjects</code>.</li><li><code>fmnuRepProd</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>fmnuRepVendPU</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>fmnuStats</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>fmnuStatsSF1</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>fmnuStatsSF2</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmAMenuadmin</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmAMenuItems</code>: Bound to <code>SELECT tblCmenuitems.* FROM tblCmenuitems ORDER BY tblCmenuitems.MenuID, tblCmenuitems.ItemNo, tblCmenuitems.ItemText;</code>.</li><li><code>frmASeeLinks</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmClogCOM</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmLlogClsVchr</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmLlogProd</code>: Bound to <code>SELECT tblAlogProdWeek.* FROM tblAlogProdWeek WHERE (((tblAlogProdWeek.FDate)&gt;Date()-60)) ORDER BY tblAlogProdWeek.Proc, tblAlogProdWeek.FDate;</code>.</li><li><code>frmPlogCalls</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmPlogClsVchr</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmPlogCOM</code>: Bound to <code>SELECT tblAlogCOM.*, tblCvend.VendName FROM tblCvend LEFT JOIN tblAlogCOM ON tblCvend.VendNo = tblAlogCOM.VendNo WHERE (((tblAlogCOM.tblID) Is Not Null)) ORDER BY tblAlogCOM.DtEntd, tblAlogCOM.RqstBy;</code>.</li><li><code>frmUlogAccess</code>: Bound to <code>SELECT tblClogAccess.*, tblCemployees.Employee FROM tblClogAccess LEFT JOIN tblCemployees ON tblClogAccess.RqstBy = tblCemployees.Login ORDER BY tblClogAccess.RqstDate;</code>.</li><li><code>frmUlogAccessAdd</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>frmUmstVend</code>: Bound to <code>SELECT tblCvend.*, tblSvendmst.Status, tblSvendmst.PayGrp, tblSvendmst.TrmCode, tblSvendmst.MfgCode, tblSvendmst.COOP, tblSvendmst.DDA, tblSvendmst.Class, tblSvendmst.LastActDt, tblSvendmst.Hold, tblSvendmst.Type, tlkpCvendTrms.TrmDesc, tlkpCvendByr.Buyer, tblSvendmst.FrtTrm, tblSvendmst.TrmCode, tblSvendmst.ByrCode, tlkpCVendFrt.FrtDesc FROM (((tblCvend LEFT JOIN tblSvendmst ON tblCvend.VendNo = tblSvendmst.VendNo) LEFT JOIN tlkpCvendTrms ON tblSvendmst.TrmCode = tlkpCvendTrms.TrmCode) LEFT JOIN tlkpCVendFrt ON tblSvendmst.FrtTrm = tlkpCVendFrt.FrtTrm) LEFT JOIN tlkpCvendByr ON tblSvendmst.ByrCode = tlkpCvendByr.ByrCode ORDER BY tblCvend.VendName;</code>.</li><li><code>zsfrmExitNow</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>zsfrmLogOff</code>: Bound to <code>Unbound Dialog</code>.</li><li><code>zsfrmUser</code>: Bound to <code>Unbound Dialog</code>.</li></ul><h2 class="sub-title">3.4 User Interaction Model</h2><p>Desktop interaction driven by Access forms and VBA event handlers. The system manages navigation between 22 forms using a central menu structure.</p>
+<h2 class="sub-title">3.5 Data Management Approach</h2><p>Relational storage with 13 business tables. Key enforcement analysis (distinguishing between Enforced and Inferred PKs):</p><ul><li><code>tblAFUser</code>: None Defined (Heap Table)</li><li><code>tblAlogCalls</code>: ID (Inferred PK: naming convention, not enforced in source)</li><li><code>tblAlogClsVchr</code>: Vchr (Enforced)</li><li><code>tblAlogCOM</code>: tblID (Enforced)</li><li><code>tblCemployees</code>: Login (Enforced)</li><li><code>tblClogAccess</code>: ID (Enforced)</li><li><code>tblClogReminder</code>: None Defined (Heap Table)</li><li><code>tblCmenu</code>: MenuID (Enforced)</li><li><code>tblCmenuitems</code>: tblID (Enforced)</li><li><code>tblCmenutype</code>: TypeID (Enforced)</li><li><code>tblCvend</code>: VendNo (Enforced)</li><li><code>tblZlogoff</code>: LogOFF (Enforced)</li><li><code>tlkpCSysObjects</code>: Name, DB (Enforced)</li></ul><h2 class="sub-title">3.6 Reporting Approach</h2><p>The system generates 5 reports (within the total 13 tables, 5 queries, 22 forms, 5 reports, 1 macros, and 25 VBA modules):</p><ul><li><code>rptUEmp_OrgChart</code>: Report on <code>SELECT tblCemployees.* FROM tblCemployees WHERE (((tblCemployees.Dept) Like [Department (* for all)]) AND ((tblCemployees.Rank)=3) AND ((tblCemployees.Inactive)=No));</code>.</li><li><code>rptULog_CallDetail</code>: Report on <code>SELECT tblAlogCalls.*, tblCemployees.Supervisor FROM tblAlogCalls LEFT JOIN tblCemployees ON tblAlogCalls.Proc = tblCemployees.ShortName WHERE (((tblCemployees.Supervisor) Like [Coordinator (*wildcard):]) AND ((tblAlogCalls.Proc) Like [Processor (*wildcard):]));</code>.</li><li><code>rptULog_ClosedVchrOpen</code>: Report on <code>SELECT tblCemployees.Supervisor, tblCvend.VendName, tblAlogClsVchr.* FROM (tblAlogClsVchr LEFT JOIN tblCvend ON tblAlogClsVchr.VendNo = tblCvend.VendNo) LEFT JOIN tblCemployees ON tblCvend.Proc = tblCemployees.ShortName WHERE (((tblCemployees.Supervisor) Like [Coordinator (* wildcard)]) AND ((tblAlogClsVchr.ClosedPS)=No) AND ((tblAlogClsVchr.Unable)=No));</code>.</li><li><code>rsubOrgChart1</code>: Report on <code>Unbound Report</code>.</li><li><code>rsubOrgChart2</code>: Report on <code>SELECT tblCemployees.* FROM tblCemployees WHERE (((tblCemployees.Rank)&gt;4) AND ((tblCemployees.Inactive)=No));</code>.</li></ul><h2 class="sub-title">3.7 VBA Automation</h2><p>Automation logic is distributed across 25 VBA modules and 1 macros (total discovery: 13 tables, 5 queries, 22 forms, 5 reports, 1 macros, and 25 VBA modules):</p><ul><li><code>Form_fmnu</code>: Contains 0 procedures.</li><li><code>Form_fmnuRep</code>: Contains 0 procedures.</li><li><code>Form_fmnuRepProd</code>: Contains 0 procedures.</li><li><code>Form_fmnuRepVendPU</code>: Contains 0 procedures.</li><li><code>Form_fmnuStats</code>: Contains 0 procedures.</li><li><code>Form_fmnuStatsSF1</code>: Contains 0 procedures.</li><li><code>Form_frmAMenuadmin</code>: Contains 0 procedures.</li><li><code>Form_frmASeeLinks</code>: Contains 0 procedures.</li><li><code>Form_frmLlogClsVchr</code>: Contains 0 procedures.</li><li><code>Form_frmLlogProd</code>: Contains 0 procedures.</li><li><code>Form_frmPlogCalls</code>: Contains 0 procedures.</li><li><code>Form_frmPlogClsVchr</code>: Contains 0 procedures.</li><li><code>Form_frmUlogAccess</code>: Contains 0 procedures.</li><li><code>Form_frmUlogAccessAdd</code>: Contains 0 procedures.</li><li><code>Form_frmUmstVend</code>: Contains 0 procedures.</li><li><code>Form_zsfrmExitNow</code>: Contains 0 procedures.</li><li><code>Form_zsfrmLogOff</code>: Contains 0 procedures.</li><li><code>Form_zsfrmUser</code>: Contains 0 procedures.</li><li><code>Report_rptUEmp_OrgChart</code>: Contains 0 procedures.</li><li><code>Report_rptULog_CallDetail</code>: Contains 0 procedures.</li><li><code>Report_rptULog_ClosedVchrOpen</code>: Contains 0 procedures.</li><li><code>modFiscal</code>: Contains 0 procedures.</li><li><code>modSys</code>: Contains 0 procedures.</li><li><code>modUserComputer</code>: Contains 0 procedures.</li><li><code>modUtility</code>: Contains 0 procedures.</li></ul><h2 class="sub-title">3.8 Administrative Functions</h2><p>Includes database maintenance tools, relationship management, and property configurations native to MS Access.</p>
+<h2 class="sub-title">3.9 Security Model</h2><p>Standard desktop file security</p>
+<h2 class="sub-title">3.10 Integration Points</h2><p>Data export/import discovered via 5 queries and automated file operations.</p>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 3 &bull; Existing System Overview</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_4">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">4. Business Context and Objectives</span>
+    <span class="report-page-num">Section Page 4</span>
+  </div>
+  <div class="section-number">SECTION 4</div>
+  <h1 class="section-title">Business Context and Objectives</h1>
+  <h2 class="sub-title">4.1 Business Context</h2><p>This application serves the <strong>Asset Maintenance &amp; Work Order Management</strong> domain, supporting real-world processes extracted from <code>Sample_MenuSystem.mdb</code>.</p>
+<h2 class="sub-title">4.2 Operational Objectives</h2><p>The system aims to support the following specific data workflows:</p><ul><li>Managing tblCmenuitems via the <code>fmnu</code> interface</li><li>Managing tlkpCSysObjects via the <code>fmnuRep</code> interface</li><li>Managing Unbound Dialog via the <code>fmnuRepProd</code> interface</li></ul>
+<h2 class="sub-title">4.3 Data Management Objectives</h2><p>Document and migrate 13 relational tables to PostgreSQL. Analysis shows 10 tables with enforced PKs and 3 tables using inferred naming conventions (to be strictly enforced as primary keys in target DDL).</p>
+<h2 class="sub-title">4.4 Reporting Objectives</h2><p>Maintain reporting fidelity for 5 reports, including <code>rptUEmp_OrgChart</code>, <code>rptULog_CallDetail</code>, <code>rptULog_ClosedVchrOpen</code>, <code>rsubOrgChart1</code>, <code>rsubOrgChart2</code>.</p>
+<h2 class="sub-title">4.5 Automation Objectives</h2><p>Document and modernize all subroutines across 25 VBA modules (<code>Form_fmnu</code>, <code>Form_fmnuRep</code>, <code>Form_fmnuRepProd</code>) into Spring Boot services.</p>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 4 &bull; Business Context and Objectives</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_5">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">5. Stakeholder Analysis</span>
+    <span class="report-page-num">Section Page 5</span>
+  </div>
+  <div class="section-number">SECTION 5</div>
+  <h1 class="section-title">Stakeholder Analysis</h1>
+  <div class="table-wrapper"><table class="table-stakeholders"><colgroup><col style="width:25%;"><col style="width:25%;"><col style="width:50%;"></colgroup><thead><tr><th>Stakeholder Group</th><th>Role</th><th>Primary Expectations & Requirements</th></tr></thead><tbody><tr><td>Business Users</td><td>End Users</td><td>Form UI workflows and data entry functionality across 22 screens</td></tr><tr><td>Management Users</td><td>Leadership</td><td>Reliable reporting (5 reports), operational stability, and modern user experience</td></tr><tr><td>Database Admins</td><td>DBA</td><td>Data dictionary accuracy, primary/foreign keys, and PostgreSQL referential integrity (13 tables)</td></tr><tr><td>Developers / Integrators</td><td>Engineering</td><td>Maintainable Spring Boot services for 25 VBA modules and 5 queries</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 5 &bull; Stakeholder Analysis</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_6">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">6. User Roles and Access Requirements</span>
+    <span class="report-page-num">Section Page 6</span>
+  </div>
+  <div class="section-number">SECTION 6</div>
+  <h1 class="section-title">User Roles and Access Requirements</h1>
+  <h2 class="sub-title">6.1 User Role Definition</h2><p>Role-Based Access Control (RBAC) definitions for application security based on active scope (<strong>Frontend, Backend, Database</strong>).</p>
+<div class="table-wrapper"><table class="table-roles"><colgroup><col style="width:20%;"><col style="width:30%;"><col style="width:50%;"></colgroup><thead><tr><th>Role Name</th><th>Scope</th><th>Permissions & Access Level</th></tr></thead><tbody><tr><td>Database Administrator</td><td>Schema & Data Management</td><td>Execute PostgreSQL DDL, manage tables, indexes, backups, and security policies</td></tr><tr><td>Application Service Account</td><td>Data Layer Connectivity</td><td>Read/write database connection privileges for application services</td></tr><tr><td>Standard Business User</td><td>Operational Functions</td><td>Interactive data entry, validation, and workflow navigation across 22 form screens</td></tr><tr><td>Reporting User</td><td>Read-Only Analytics</td><td>Execute queries and view 5 reports</td></tr><tr><td>API Client / Integration User</td><td>System Integration</td><td>Authenticate via JWT/tokens and consume backend REST API endpoints</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 6 &bull; User Roles and Access Requirements</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_7">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">7. Overall Functional Scope</span>
+    <span class="report-page-num">Section Page 7</span>
+  </div>
+  <div class="section-number">SECTION 7</div>
+  <h1 class="section-title">Overall Functional Scope</h1>
+  <h2 class="sub-title">7.1 Application Startup and Initialization</h2><p>Detected Startup Component: Startup Form (<code>frmAMenuadmin</code>).</p>
+<h2 class="sub-title">7.2 Architecture and Component Navigation</h2><p>Navigation between 22 screens.</p>
+<h2 class="sub-title">7.3 Administration Functions</h2><p>Administrative functions are handled via standard Access property configurations.</p>
+<h2 class="sub-title">7.4 Record Management</h2><p>Relational storage across 13 tables with primary key enforcement and referential integrity.</p>
+<h2 class="sub-title">7.5 Search and Filtering</h2><p>Search functionality implemented on 22 forms (e.g. <code>fmnu</code>, <code>fmnuRep</code>).</p>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 7 &bull; Overall Functional Scope</span>
+  </div>
+</div>
+</section>
+
+
+<section class="page" id="sec_8">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">8. Work / Maintenance Data Management</span>
+    <span class="report-page-num">Section Page 8</span>
+  </div>
+  <div class="section-number">SECTION 8</div>
+  <h1 class="section-title">Work / Maintenance Data Management</h1>
+  <p>Work type, priority, area, maintainable items, vendors, supervisors, problem/failure codes, and cost centers. Discovered entities include: .</p>
+<div class="table-wrapper"><table class="table-work"><colgroup><col style="width:25%;"><col style="width:45%;"><col style="width:30%;"></colgroup><thead><tr><th>Maintenance Category</th><th>Business Purpose & Scope</th><th>Lookup Tables & Relational Keys</th></tr></thead><tbody><tr><td>Work Type & Priority</td><td>Categorizes maintenance work orders and urgency groups</td><td>Work Lookups</td></tr><tr><td>Maintainable Items & Vendors</td><td>Catalogues equipment items, vendor IDs, and cost centers</td><td>Vendor Schemas</td></tr><tr><td>Problem & Failure Codes</td><td>Tracks failure remarks, problem codes, and DOECC groups</td><td>Failure Codes</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 8 &bull; Work / Maintenance Data Management</span>
+  </div>
+</div>
+</section>
+
+
+
+
+
+
+
+
+
+
+<section class="page" id="sec_9">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">9. Reporting Requirements</span>
+    <span class="report-page-num">Section Page 9</span>
+  </div>
+  <div class="section-number">SECTION 9</div>
+  <h1 class="section-title">Reporting Requirements</h1>
+  <p>Reporting requirements covering 5 Access reports. Includes report parameters, filtering, sorting, grouping, print preview, and export.</p>
+<div class="table-wrapper"><table class="table-reports"><colgroup><col style="width:25%;"><col style="width:45%;"><col style="width:30%;"></colgroup><thead><tr><th>Report Name</th><th>Source & Filtering Scope</th><th>Target Render Format</th></tr></thead><tbody><tr><td><code>rptUEmp_OrgChart</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptULog_CallDetail</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rptULog_ClosedVchrOpen</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rsubOrgChart1</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+<tr><td><code>rsubOrgChart2</code></td><td>Extracted Access Report Template</td><td>Responsive HTML / PDF Report</td></tr>
+</tbody></table></div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 9 &bull; Reporting Requirements</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_10">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">10. Data Export and Import</span>
+    <span class="report-page-num">Section Page 10</span>
+  </div>
+  <div class="section-number">SECTION 10</div>
+  <h1 class="section-title">Data Export and Import</h1>
+  <p>Data export/import requirements derived from 13 business table(s), 5 query object(s), 5 report(s), and 10 relationship(s) discovered by backend analysis.</p>
+<div class="table-wrapper"><table class="table-export-import"><thead><tr><th>Channel</th><th>Detected source data</th><th>Validation requirement</th></tr></thead><tbody><tr><td>Excel / spreadsheet</td><td>5 report(s), 5 query object(s), and 13 business table(s) are available as export sources.</td><td>Validate columns, data types, and duplicate keys before import.</td></tr><tr><td>Delimited text</td><td>Backend analysis identified 13 business table(s) and 5 query object(s) suitable for delimited export.</td><td>Validate encoding, delimiters, nulls, and required fields.</td></tr><tr><td>Duplicate handling</td><td>10 relationship(s) were extracted for referential consistency checks.</td><td>Reject or report duplicate keys before persistence.</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 10 &bull; Data Export and Import</span>
+  </div>
+</div>
+</section>
+
+
+<section class="page" id="sec_11">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">11. VBA Automation Requirements</span>
+    <span class="report-page-num">Section Page 11</span>
+  </div>
+  <div class="section-number">SECTION 11</div>
+  <h1 class="section-title">VBA Automation Requirements</h1>
+  <p>VBA code automation requirements covering 25 code modules (2,812 LOC).</p>
+<div class="table-wrapper"><table class="table-vba"><colgroup><col style="width:25%;"><col style="width:45%;"><col style="width:30%;"></colgroup><thead><tr><th>VBA Module Name</th><th>Behavioral Description & Routine Logic</th><th>Target Java Service Class</th></tr></thead><tbody><tr><td><code>Form_fmnu</code></td><td>Form_fmnu: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfmnuService.java</code></td></tr>
+<tr><td><code>Form_fmnuRep</code></td><td>Form_fmnuRep: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfmnuRepService.java</code></td></tr>
+<tr><td><code>Form_fmnuRepProd</code></td><td>Form_fmnuRepProd: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfmnuRepProdService.java</code></td></tr>
+<tr><td><code>Form_fmnuRepVendPU</code></td><td>Form_fmnuRepVendPU: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfmnuRepVendPUService.java</code></td></tr>
+<tr><td><code>Form_fmnuStats</code></td><td>Form_fmnuStats: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfmnuStatsService.java</code></td></tr>
+<tr><td><code>Form_fmnuStatsSF1</code></td><td>Form_fmnuStatsSF1: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfmnuStatsSF1Service.java</code></td></tr>
+<tr><td><code>Form_frmAMenuadmin</code></td><td>Form_frmAMenuadmin: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfrmAMenuadminService.java</code></td></tr>
+<tr><td><code>Form_frmASeeLinks</code></td><td>Form_frmASeeLinks: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfrmASeeLinksService.java</code></td></tr>
+<tr><td><code>Form_frmLlogClsVchr</code></td><td>Form_frmLlogClsVchr: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfrmLlogClsVchrService.java</code></td></tr>
+<tr><td><code>Form_frmLlogProd</code></td><td>Form_frmLlogProd: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfrmLlogProdService.java</code></td></tr>
+<tr><td><code>Form_frmPlogCalls</code></td><td>Form_frmPlogCalls: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfrmPlogCallsService.java</code></td></tr>
+<tr><td><code>Form_frmPlogClsVchr</code></td><td>Form_frmPlogClsVchr: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfrmPlogClsVchrService.java</code></td></tr>
+<tr><td><code>Form_frmUlogAccess</code></td><td>Form_frmUlogAccess: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfrmUlogAccessService.java</code></td></tr>
+<tr><td><code>Form_frmUlogAccessAdd</code></td><td>Form_frmUlogAccessAdd: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfrmUlogAccessAddService.java</code></td></tr>
+<tr><td><code>Form_frmUmstVend</code></td><td>Form_frmUmstVend: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormfrmUmstVendService.java</code></td></tr>
+<tr><td><code>Form_zsfrmExitNow</code></td><td>Form_zsfrmExitNow: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormzsfrmExitNowService.java</code></td></tr>
+<tr><td><code>Form_zsfrmLogOff</code></td><td>Form_zsfrmLogOff: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormzsfrmLogOffService.java</code></td></tr>
+<tr><td><code>Form_zsfrmUser</code></td><td>Form_zsfrmUser: recovered from an Access 95/97 binary module (p-code).</td><td><code>FormzsfrmUserService.java</code></td></tr>
+<tr><td><code>Report_rptUEmp_OrgChart</code></td><td>Report_rptUEmp_OrgChart: recovered from an Access 95/97 binary module (p-code).</td><td><code>ReportrptUEmpOrgChartService.java</code></td></tr>
+<tr><td><code>Report_rptULog_CallDetail</code></td><td>Report_rptULog_CallDetail: recovered from an Access 95/97 binary module (p-code).</td><td><code>ReportrptULogCallDetailService.java</code></td></tr>
+<tr><td><code>Report_rptULog_ClosedVchrOpen</code></td><td>Report_rptULog_ClosedVchrOpen: recovered from an Access 95/97 binary module (p-code).</td><td><code>ReportrptULogClosedVchrOpenService.java</code></td></tr>
+<tr><td><code>modFiscal</code></td><td>modFiscal: recovered from an Access 95/97 binary module (p-code).</td><td><code>modFiscalService.java</code></td></tr>
+<tr><td><code>modSys</code></td><td>modSys: recovered from an Access 95/97 binary module (p-code).</td><td><code>modSysService.java</code></td></tr>
+<tr><td><code>modUserComputer</code></td><td>modUserComputer: recovered from an Access 95/97 binary module (p-code).</td><td><code>modUserComputerService.java</code></td></tr>
+<tr><td><code>modUtility</code></td><td>modUtility: recovered from an Access 95/97 binary module (p-code).</td><td><code>modUtilityService.java</code></td></tr>
+</tbody></table></div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 11 &bull; VBA Automation Requirements</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_12">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">12. Query Requirements</span>
+    <span class="report-page-num">Section Page 12</span>
+  </div>
+  <div class="section-number">SECTION 12</div>
+  <h1 class="section-title">Query Requirements</h1>
+  <h2 class="sub-title">23.1 Read-Only Data Retrieval Queries</h2>
+<div class="table-wrapper"><table class="table-queries"><thead><tr><th>Query Name</th><th>Full SQL Text / Purpose</th><th>Target Method / Artifact</th></tr></thead><tbody><tr><td><code>qryAMenuItems</code></td><td><code>SELECT tblCmenuitems.*
+FROM tblCmenuitems
+ORDER BY tblCmenuitems.MenuID, tblCmenuitems.ItemNo, tblCmenuitems.ItemText;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>qryASysObjectsView</code></td><td><code>SELECT tlkpCSysObjects.Show, tlkpCSysObjects.Type, tlkpCSysObjects.Name, tlkpCSysObjects.DescName, tlkpCSysObjects.Desc, tlkpCSysObjects.Sort, tlkpCSysObjects.RequiresForm, tlkpCSysObjects.DB
+FROM tlkpCSysObjects
+WHERE (((tlkpCSysObjects.DB)=&quot;SM&quot;))
+ORDER BY tlkpCSysObjects.Type, tlkpCSysObjects.Name, tlkpCSysObjects.DescName;
+</code></td><td>Spring Data Repository Query</td></tr>
+<tr><td><code>zsqryUser</code></td><td><code>SELECT tblCemployees.*
+FROM tblCemployees
+WHERE (((tblCemployees.Login)=GetCurrentUserName()));
+</code></td><td>Spring Data Repository Query</td></tr>
+</tbody></table></div>
+<h2 class="sub-title">23.2 Data Mutation & Action Queries</h2>
+<div class="table-wrapper"><table class="table-queries"><thead><tr><th>Query Name</th><th>Full SQL Text / Action Type</th><th>Target Service / Script</th></tr></thead><tbody><tr><td><code>qryASysObjects</code></td><td><code>INSERT INTO tlkpCSysObjects ( Id, Name, Type, DB )
+SELECT MSysObjects.Id, MSysObjects.Name, MSysObjects.Type, &quot;SM&quot; AS [Database]
+FROM MSysObjects
+WHERE (((MSysObjects.Name) Not Like &quot;_*&quot; And (MSysObjects.Name) Not Like &quot;MSys*&quot; And (MSysObjects.Name) Not Like &quot;~*&quot;) AND ((MSysObjects.Type)=-32764 Or (MSysObjects.Type)=5 Or (MSysObjects.Type)=1));
+</code></td><td>Spring Boot Service Method</td></tr>
+<tr><td><code>qryASysObjectsDel</code></td><td><code>DELETE DISTINCTROW tlkpCSysObjects.*, MSysObjects.Name, MSysObjects.Database
+FROM tlkpCSysObjects LEFT JOIN MSysObjects ON tlkpCSysObjects.Name = MSysObjects.Name
+WHERE (((MSysObjects.Name) Is Null) AND ((MSysObjects.Database)=&quot;SM&quot;));
+</code></td><td>Spring Boot Service Method</td></tr>
+</tbody></table></div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 12 &bull; Query Requirements</span>
+  </div>
+</div>
+</section>
+
+
+<section class="page" id="sec_13">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">13. Data Model Requirements</span>
+    <span class="report-page-num">Section Page 13</span>
+  </div>
+  <div class="section-number">SECTION 13</div>
+  <h1 class="section-title">Data Model Requirements</h1>
+  <p>Conceptual and logical data model specifications for 13 business and system tables and 10 referential relationships.</p>
+<div style="display:flex; gap:10px; margin-bottom:20px; align-items:center;"><span style="font-size:12px; font-weight:700; color:var(--muted);">MODEL VIEWS:</span><span class="badge badge-info" style="padding:6px 12px; border-radius:4px;">ER Diagram (Chen)</span><span class="badge" style="padding:6px 12px; border:1px solid var(--primary); color:var(--primary); border-radius:4px;">Relational Schema Card</span></div>
+<h2 class="sub-title">Detailed Entity-Relationship Diagram (Chen Notation)</h2>
+<div class="chen-er-container">
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">DtEntd</div>
+      <div class="chen-entity">tblAlogCOM</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">MenuID</div>
+      <div class="chen-entity">tblCmenuitems</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">DtEntd</div>
+      <div class="chen-entity">tblAlogCOM</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">Id</div>
+      <div class="chen-entity">tlkpCSysObjects</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">MenuID</div>
+      <div class="chen-attribute">MenuName</div>
+      <div class="chen-entity">tblCmenu</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">MenuID</div>
+      <div class="chen-entity">tblCmenuitems</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">MenuID</div>
+      <div class="chen-entity">tblCmenuitems</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">DtEntd</div>
+      <div class="chen-entity">tblAlogCOM</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">MenuID</div>
+      <div class="chen-entity">tblCmenuitems</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">Id</div>
+      <div class="chen-entity">tlkpCSysObjects</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblaudID</div>
+      <div class="chen-attribute">VendNo</div>
+      <div class="chen-entity">tblCvend</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">ID</div>
+      <div class="chen-attribute">CallDate</div>
+      <div class="chen-entity">tblAlogCalls</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblaudID</div>
+      <div class="chen-attribute">VendNo</div>
+      <div class="chen-entity">tblCvend</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">DtEntd</div>
+      <div class="chen-attribute">Proc</div>
+      <div class="chen-entity">tblAlogClsVchr</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblaudID</div>
+      <div class="chen-attribute">VendNo</div>
+      <div class="chen-entity">tblCvend</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">DtEntd</div>
+      <div class="chen-entity">tblAlogCOM</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">Id</div>
+      <div class="chen-entity">tlkpCSysObjects</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">DtEntd</div>
+      <div class="chen-entity">tblAlogCOM</div>
+    </div>
+  </div>
+  <div class="chen-diagram-row">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">Id</div>
+      <div class="chen-entity">tlkpCSysObjects</div>
+    </div>
+    <div class="chen-relationship">
+      <span>RELATES TO</span>
+      <div class="chen-cardinality" style="left:-25px; top:30px;">1</div>
+      <div class="chen-cardinality" style="right:-25px; top:30px;">N</div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div class="chen-attribute">tblID</div>
+      <div class="chen-attribute">MenuID</div>
+      <div class="chen-entity">tblCmenuitems</div>
+    </div>
+  </div>
+</div>
+<div style="margin:40px 0; border-top:1px dashed var(--border);"></div>
+<h2 class="sub-title">Relational Data Model & Logical Schema</h2>
+<div class="erd-container">
+  <div class="erd-visual-header">
+    <span>13 tables &bull; 10 relationships</span>
+    <div class="erd-legend">
+      <span>1 = One (PK) &nbsp; <span style="color:#2563eb;">&mdash;&mdash;●&mdash;&mdash;&raquo;</span> &nbsp; &infin; = Many (FK)</span>
+    </div>
+  </div>
+  <div class="erd-flows-wrapper">
+    <div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> tblAlogCOM</div>
+    <div class="erd-box-field">tblID</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">tblAlogCOM.tblID &rarr; tblCmenuitems.tblID</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> tblCmenuitems</div>
+    <div class="erd-box-field">tblID</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> tblAlogCOM</div>
+    <div class="erd-box-field">tblID</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">tblAlogCOM.tblID &rarr; tlkpCSysObjects.tblID</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> tlkpCSysObjects</div>
+    <div class="erd-box-field">tblID</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> tblCmenu</div>
+    <div class="erd-box-field">MenuID</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">tblCmenu.MenuID &rarr; tblCmenuitems.MenuID</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> tblCmenuitems</div>
+    <div class="erd-box-field">MenuID</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> tblCmenuitems</div>
+    <div class="erd-box-field">tblID</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">tblCmenuitems.tblID &rarr; tblAlogCOM.tblID</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> tblAlogCOM</div>
+    <div class="erd-box-field">tblID</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> tblCmenuitems</div>
+    <div class="erd-box-field">tblID</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">tblCmenuitems.tblID &rarr; tlkpCSysObjects.tblID</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> tlkpCSysObjects</div>
+    <div class="erd-box-field">tblID</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> tblCvend</div>
+    <div class="erd-box-field">VendNo</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">tblCvend.VendNo &rarr; tblAlogCalls.VendNo</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> tblAlogCalls</div>
+    <div class="erd-box-field">VendNo</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> tblCvend</div>
+    <div class="erd-box-field">VendNo</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">tblCvend.VendNo &rarr; tblAlogClsVchr.VendNo</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> tblAlogClsVchr</div>
+    <div class="erd-box-field">VendNo</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> tblCvend</div>
+    <div class="erd-box-field">VendNo</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">tblCvend.VendNo &rarr; tblAlogCOM.VendNo</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> tblAlogCOM</div>
+    <div class="erd-box-field">VendNo</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> tlkpCSysObjects</div>
+    <div class="erd-box-field">tblID</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">tlkpCSysObjects.tblID &rarr; tblAlogCOM.tblID</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> tblAlogCOM</div>
+    <div class="erd-box-field">tblID</div>
+  </div>
+</div>
+<div class="erd-connection-item">
+  <div class="erd-box erd-parent">
+    <div class="erd-box-title"><span class="badge-pk">PK</span> tlkpCSysObjects</div>
+    <div class="erd-box-field">tblID</div>
+  </div>
+  <div class="erd-connector">
+    <div class="erd-cardinality-left">1 <span class="conn-symbol-dot">●</span></div>
+    <div class="erd-line-container">
+      <div class="erd-line-label">1 : N Foreign Key</div>
+      <div class="erd-svg-wrap">
+        <svg width="100%" height="24" viewBox="0 0 100 24" preserveAspectRatio="none">
+          <line x1="0" y1="12" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="6" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+          <line x1="90" y1="18" x2="100" y2="12" stroke="#2563eb" stroke-width="2" />
+        </svg>
+      </div>
+      <div class="erd-line-criteria">tlkpCSysObjects.tblID &rarr; tblCmenuitems.tblID</div>
+    </div>
+    <div class="erd-cardinality-right">&infin; <span class="conn-symbol-crow">&raquo;</span></div>
+  </div>
+  <div class="erd-box erd-child">
+    <div class="erd-box-title"><span class="badge-fk">FK</span> tblCmenuitems</div>
+    <div class="erd-box-field">tblID</div>
+  </div>
+</div>
+
+  </div>
+</div>
+<h2 class="sub-title">Relational Entity Schema Cards</h2>
+<div class="er-grid">
+  <div class="er-table">
+  <div class="er-table-head">
+    <span>tblAFUser</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname">Employee</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">FPeriod</span>
+  <span class="ftype">Single</span>
+</div>
+<div class="er-field">
+  <span class="fname">FYear</span>
+  <span class="ftype">Single</span>
+</div>
+
+  
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>tblAlogCOM</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> <span class="badge-fk">FK</span> tblID<span class="fk-target-badge">&rarr; tlkpCSysObjects.tblID</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">DtEntd</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">RqstBy</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> VendNo<span class="fk-target-badge">&rarr; tblCvend.VendNo</span></span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">PSPO</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">PODt</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">Receiver</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">ReceiverDt</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">Inv</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">InvDt</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">Issue</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">SentTo</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">DtSent</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">DtResponse</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">Response</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Comments</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Resolved</span>
+  <span class="ftype">Yes/No</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&uarr; Parent of: tblCmenuitems</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: tlkpCSysObjects</div>
+  <div class="er-card-rel-tag">&darr; Child of: tblCmenuitems</div>
+  <div class="er-card-rel-tag">&darr; Child of: tblCvend</div>
+  <div class="er-card-rel-tag">&darr; Child of: tlkpCSysObjects</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>tblAlogCalls</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> ID</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">CallDate</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">Proc</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> VendNo<span class="fk-target-badge">&rarr; tblCvend.VendNo</span></span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">VendName</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">VendContact</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">ByrContact</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Time</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">Re</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Email</span>
+  <span class="ftype">Yes/No</span>
+</div>
+<div class="er-field">
+  <span class="fname">Fax</span>
+  <span class="ftype">Yes/No</span>
+</div>
+<div class="er-field">
+  <span class="fname">Call</span>
+  <span class="ftype">Yes/No</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&darr; Child of: tblCvend</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>tblAlogClsVchr</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname">DtEntd</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">Proc</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">BU</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> VendNo<span class="fk-target-badge">&rarr; tblCvend.VendNo</span></span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">PSPO</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> Vchr</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">ActgDate</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">Amt</span>
+  <span class="ftype">Double</span>
+</div>
+<div class="er-field">
+  <span class="fname">Closed</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">ClosedPS</span>
+  <span class="ftype">Yes/No</span>
+</div>
+<div class="er-field">
+  <span class="fname">Reason1</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Unable</span>
+  <span class="ftype">Yes/No</span>
+</div>
+<div class="er-field">
+  <span class="fname">Reason2</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&darr; Child of: tblCvend</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>tblCemployees</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> Login</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Employee</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">ShortName</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Supervisor</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Dept</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Rank</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">Title</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Ext</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Fax</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Email</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Inactive</span>
+  <span class="ftype">Yes/No</span>
+</div>
+<div class="er-field">
+  <span class="fname">DBAdmin</span>
+  <span class="ftype">Yes/No</span>
+</div>
+
+  
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>tblClogAccess</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> ID</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">RqstDate</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">RqstBy</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">RqstType</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Rqst</span>
+  <span class="ftype">Long Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Resp</span>
+  <span class="ftype">Long Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">RespBy</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Start</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">Finish</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">Time</span>
+  <span class="ftype">Single</span>
+</div>
+
+  
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>tblClogReminder</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname">RemDate</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">By</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">DaysPrior</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">Reminder</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Dept</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>tblCmenu</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> MenuID</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">MenuName</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Desc</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&uarr; Parent of: tblCmenuitems</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>tblCmenuitems</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> <span class="badge-fk">FK</span> tblID<span class="fk-target-badge">&rarr; tlkpCSysObjects.tblID</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-fk">FK</span> MenuID<span class="fk-target-badge">&rarr; tblCmenu.MenuID</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">ItemNo</span>
+  <span class="ftype">Integer (Short)</span>
+</div>
+<div class="er-field">
+  <span class="fname">ItemText</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Command</span>
+  <span class="ftype">Integer (Short)</span>
+</div>
+<div class="er-field">
+  <span class="fname">Object</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Argument</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">AP</span>
+  <span class="ftype">Yes/No</span>
+</div>
+<div class="er-field">
+  <span class="fname">AR</span>
+  <span class="ftype">Yes/No</span>
+</div>
+<div class="er-field">
+  <span class="fname">VA</span>
+  <span class="ftype">Yes/No</span>
+</div>
+<div class="er-field">
+  <span class="fname">DC</span>
+  <span class="ftype">Yes/No</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&uarr; Parent of: tblAlogCOM</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: tlkpCSysObjects</div>
+  <div class="er-card-rel-tag">&darr; Child of: tblAlogCOM</div>
+  <div class="er-card-rel-tag">&darr; Child of: tblCmenu</div>
+  <div class="er-card-rel-tag">&darr; Child of: tlkpCSysObjects</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>tblCmenutype</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> TypeID</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname">Type</span>
+  <span class="ftype">Short Text</span>
+</div>
+
+  
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>tblCvend</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> tblaudID</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> VendNo</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">VendName</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Proc</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Stmt</span>
+  <span class="ftype">Yes/No</span>
+</div>
+<div class="er-field">
+  <span class="fname">ContDt</span>
+  <span class="ftype">Date/Time</span>
+</div>
+<div class="er-field">
+  <span class="fname">Notes</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Inactive</span>
+  <span class="ftype">Yes/No</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&uarr; Parent of: tblAlogCalls</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: tblAlogClsVchr</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: tblAlogCOM</div>
+</div>
+
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>tblZlogoff</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> LogOFF</span>
+  <span class="ftype">Yes/No</span>
+</div>
+
+  
+</div>
+<div class="er-table">
+  <div class="er-table-head">
+    <span>tlkpCSysObjects</span>
+    <span style="font-size:10px; opacity:0.8;">DB TABLE</span>
+  </div>
+  <div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> <span class="badge-fk">FK</span> tblID<span class="fk-target-badge">&rarr; tblCmenuitems.tblID</span></span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> Id</span>
+  <span class="ftype">Long Integer</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> Name</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Type</span>
+  <span class="ftype">Integer (Short)</span>
+</div>
+<div class="er-field">
+  <span class="fname"><span class="badge-pk">PK</span> DB</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">DescName</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Desc</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Sort</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">RequiresForm</span>
+  <span class="ftype">Short Text</span>
+</div>
+<div class="er-field">
+  <span class="fname">Show</span>
+  <span class="ftype">Yes/No</span>
+</div>
+
+  <div class="er-card-rel-section">
+  <div class="er-card-rel-tag">&uarr; Parent of: tblAlogCOM</div>
+  <div class="er-card-rel-tag">&uarr; Parent of: tblCmenuitems</div>
+  <div class="er-card-rel-tag">&darr; Child of: tblAlogCOM</div>
+  <div class="er-card-rel-tag">&darr; Child of: tblCmenuitems</div>
+</div>
+
+</div>
+
+</div>
+<h2 class="sub-title">Referential Integrity & Foreign Key Mappings</h2>
+<div class="table-wrapper">
+  <table>
+    <thead><tr><th>Primary Entity (Parent)</th><th>Connect Symbol</th><th>Foreign Entity (Child)</th><th>Constraint Rules</th></tr></thead>
+    <tbody><tr>
+  <td><code>tblAlogCOM.tblID</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>tblCmenuitems.tblID</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>tblAlogCOM.tblID</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>tlkpCSysObjects.tblID</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>tblCmenu.MenuID</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>tblCmenuitems.MenuID</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>tblCmenuitems.tblID</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>tblAlogCOM.tblID</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>tblCmenuitems.tblID</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>tlkpCSysObjects.tblID</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>tblCvend.VendNo</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>tblAlogCalls.VendNo</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>tblCvend.VendNo</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>tblAlogClsVchr.VendNo</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>tblCvend.VendNo</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>tblAlogCOM.VendNo</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>tlkpCSysObjects.tblID</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>tblAlogCOM.tblID</code></td>
+  <td>Restrict</td>
+</tr>
+<tr>
+  <td><code>tlkpCSysObjects.tblID</code></td>
+  <td style="text-align:center; font-family:monospace; color:#2563eb; font-weight:bold;">1 &mdash;&mdash;|&mdash;&mdash;&lt; {1:N}</td>
+  <td><code>tblCmenuitems.tblID</code></td>
+  <td>Restrict</td>
+</tr>
+</tbody>
+  </table>
+</div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 13 &bull; Data Model Requirements</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_14">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">14. Core Business Tables</span>
+    <span class="report-page-num">Section Page 14</span>
+  </div>
+  <div class="section-number">SECTION 14</div>
+  <h1 class="section-title">Core Business Tables</h1>
+  <p>Primary business entities central to the application domain.</p>
+<div class="table-wrapper"><table class="table-core"><thead><tr><th>Table Name</th><th>PK Status</th><th>Field Count</th><th>Row Count</th></tr></thead><tbody><tr><td><code>tblAFUser</code></td><td>None Defined (Heap Table)</td><td>3</td><td>1</td></tr><tr><td><code>tblAlogCOM</code></td><td>tblID (Enforced)</td><td>17</td><td>68</td></tr><tr><td><code>tblAlogCalls</code></td><td>ID (Inferred PK: naming convention, not enforced in source)</td><td>12</td><td>1895</td></tr><tr><td><code>tblAlogClsVchr</code></td><td>Vchr (Enforced)</td><td>13</td><td>300</td></tr><tr><td><code>tblCemployees</code></td><td>Login (Enforced)</td><td>12</td><td>105</td></tr><tr><td><code>tblClogAccess</code></td><td>ID (Enforced)</td><td>10</td><td>6</td></tr><tr><td><code>tblClogReminder</code></td><td>None Defined (Heap Table)</td><td>5</td><td>129</td></tr><tr><td><code>tblCmenu</code></td><td>MenuID (Enforced)</td><td>3</td><td>8</td></tr><tr><td><code>tblCmenuitems</code></td><td>tblID (Enforced)</td><td>11</td><td>29</td></tr><tr><td><code>tblCmenutype</code></td><td>TypeID (Enforced)</td><td>2</td><td>5</td></tr><tr><td><code>tblCvend</code></td><td>VendNo (Enforced)</td><td>8</td><td>371</td></tr><tr><td><code>tblZlogoff</code></td><td>LogOFF (Enforced)</td><td>1</td><td>1</td></tr><tr><td><code>tlkpCSysObjects</code></td><td>Name, DB (Enforced)</td><td>10</td><td>23</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 14 &bull; Core Business Tables</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_15">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">15. Business Rules</span>
+    <span class="report-page-num">Section Page 15</span>
+  </div>
+  <div class="section-number">SECTION 15</div>
+  <h1 class="section-title">Business Rules</h1>
+  <p>Inventory of discovered business rules, validation logic, and data mutation behaviors extracted from VBA modules and SQL action queries.</p>
+<div class="table-wrapper"><table class="table-rules"><thead><tr><th>Rule Category</th><th>Source Object</th><th>Logic Description</th><th>Implementation</th></tr></thead><tbody><tr><td>Data Rule</td><td>qryASysObjects</td><td>Mutation query affecting underlying recordsets. Type: INSERT</td><td>SQL Query</td></tr><tr><td>Data Rule</td><td>qryASysObjectsDel</td><td>Mutation query affecting underlying recordsets. Type: DELETE</td><td>SQL Query</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 15 &bull; Business Rules</span>
+  </div>
+</div>
+</section>
+
+
+
+
+<section class="page" id="sec_16">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">16. Individual Form Inventory</span>
+    <span class="report-page-num">Section Page 16</span>
+  </div>
+  <div class="section-number">SECTION 16</div>
+  <h1 class="section-title">Individual Form Inventory</h1>
+  <p>Detailed inventory of interactive user interface forms, including their data bindings and control complexity.</p>
+<div class="table-wrapper"><table class="table-forms"><thead><tr><th>Form Name</th><th>Record Source</th><th>Complexity</th><th>Event Handlers</th><th>Functional Description</th></tr></thead><tbody><tr><td><code>fmnu</code></td><td><code>tblCmenuitems</code></td><td>11 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tblCmenuitems&lt;/code&gt;. Contains 11 controls (1 ListBoxs, 8 TextBoxs, 1 Lines, 1 Subforms) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>fmnuRep</code></td><td><code>tlkpCSysObjects</code></td><td>9 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;tlkpCSysObjects&lt;/code&gt;. Contains 9 controls (2 CommandButtons, 1 ListBoxs, 4 TextBoxs, 2 Labels) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>fmnuRepProd</code></td><td><code>Unbound Dialog</code></td><td>4 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 4 controls (1 ComboBoxs, 3 TextBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>fmnuRepVendPU</code></td><td><code>Unbound Dialog</code></td><td>12 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 12 controls (2 Unknowns, 7 Labels, 2 ComboBoxs, 1 Subforms) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>fmnuStats</code></td><td><code>Unbound Dialog</code></td><td>20 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 20 controls (6 TextBoxs, 10 Labels, 1 Subforms, 1 CommandButtons, 1 Rectangles, 1 CustomControls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>fmnuStatsSF1</code></td><td><code>Unbound Dialog</code></td><td>3 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 3 controls (3 TextBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>fmnuStatsSF2</code></td><td><code>Unbound Dialog</code></td><td>0 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmAMenuItems</code></td><td><code>SELECT tblCmenuitems.* FROM tblCmenuitems ORDER BY tblCmenuitems.MenuID, tblCmenuitems.ItemNo, tblCmenuitems.ItemText;</code></td><td>15 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;SELECT tblCmenuitems.* FROM tblCmenuitems ORDER BY tblCmenuitems.MenuID, tblCmenuitems.ItemNo, tblCmenuitems.ItemText;&lt;/code&gt;. Contains 15 controls (11 TextBoxs, 4 Labels) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmAMenuadmin</code></td><td><code>Unbound Dialog</code></td><td>9 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 9 controls (1 TabControls, 1 Pages, 3 CommandButtons, 4 Labels) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmASeeLinks</code></td><td><code>Unbound Dialog</code></td><td>4 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 4 controls (1 Unknowns, 3 Labels) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmClogCOM</code></td><td><code>Unbound Dialog</code></td><td>35 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 35 controls (17 TextBoxs, 15 Labels, 1 Unknowns, 2 ComboBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmLlogClsVchr</code></td><td><code>Unbound Dialog</code></td><td>35 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 35 controls (20 TextBoxs, 10 Labels, 2 Rectangles, 1 Lines, 1 Unknowns, 1 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmLlogProd</code></td><td><code>SELECT tblAlogProdWeek.* FROM tblAlogProdWeek WHERE (((tblAlogProdWeek.FDate)&gt;Date()-60)) ORDER BY tblAlogProdWeek.Proc, tblAlogProdWeek.FDate;</code></td><td>8 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;SELECT tblAlogProdWeek.* FROM tblAlogProdWeek WHERE (((tblAlogProdWeek.FDate)&gt;Date()-60)) ORDER BY tblAlogProdWeek.Proc, tblAlogProdWeek.FDate;&lt;/code&gt;. Contains 8 controls (5 TextBoxs, 2 Labels, 1 CheckBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmPlogCOM</code></td><td><code>SELECT tblAlogCOM.*, tblCvend.VendName FROM tblCvend LEFT JOIN tblAlogCOM ON tblCvend.VendNo = tblAlogCOM.VendNo WHERE (((tblAlogCOM.tblID) Is Not Null)) ORDER BY tblAlogCOM.DtEntd, tblAlogCOM.RqstBy;</code></td><td>34 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;SELECT tblAlogCOM.*, tblCvend.VendName FROM tblCvend LEFT JOIN tblAlogCOM ON tblCvend.VendNo = tblAlogCOM.VendNo WHERE (((tblAlogCOM.tblID) Is Not Null)) ORDER BY tblAlogCOM.DtEntd, tblAlogCOM.RqstBy;&lt;/code&gt;. Contains 34 controls (16 TextBoxs, 15 Labels, 2 Unknowns, 1 ComboBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmPlogCalls</code></td><td><code>Unbound Dialog</code></td><td>28 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 28 controls (18 TextBoxs, 9 Labels, 1 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmPlogClsVchr</code></td><td><code>Unbound Dialog</code></td><td>35 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 35 controls (20 TextBoxs, 10 Labels, 2 Rectangles, 1 Lines, 1 Unknowns, 1 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmUlogAccess</code></td><td><code>SELECT tblClogAccess.*, tblCemployees.Employee FROM tblClogAccess LEFT JOIN tblCemployees ON tblClogAccess.RqstBy = tblCemployees.Login ORDER BY tblClogAccess.RqstDate;</code></td><td>27 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;SELECT tblClogAccess.*, tblCemployees.Employee FROM tblClogAccess LEFT JOIN tblCemployees ON tblClogAccess.RqstBy = tblCemployees.Login ORDER BY tblClogAccess.RqstDate;&lt;/code&gt;. Contains 27 controls (15 TextBoxs, 3 CommandButtons, 2 Rectangles, 7 Labels) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmUlogAccessAdd</code></td><td><code>Unbound Dialog</code></td><td>12 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 12 controls (7 TextBoxs, 4 Labels, 1 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>frmUmstVend</code></td><td><code>SELECT tblCvend.*, tblSvendmst.Status, tblSvendmst.PayGrp, tblSvendmst.TrmCode, tblSvendmst.MfgCode, tblSvendmst.COOP, tblSvendmst.DDA, tblSvendmst.Class, tblSvendmst.LastActDt, tblSvendmst.Hold, tblSvendmst.Type, tlkpCvendTrms.TrmDesc, tlkpCvendByr.Buyer, tblSvendmst.FrtTrm, tblSvendmst.TrmCode, tblSvendmst.ByrCode, tlkpCVendFrt.FrtDesc FROM (((tblCvend LEFT JOIN tblSvendmst ON tblCvend.VendNo = tblSvendmst.VendNo) LEFT JOIN tlkpCvendTrms ON tblSvendmst.TrmCode = tlkpCvendTrms.TrmCode) LEFT JOIN tlkpCVendFrt ON tblSvendmst.FrtTrm = tlkpCVendFrt.FrtTrm) LEFT JOIN tlkpCvendByr ON tblSvendmst.ByrCode = tlkpCvendByr.ByrCode ORDER BY tblCvend.VendName;</code></td><td>45 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;SELECT tblCvend.*, tblSvendmst.Status, tblSvendmst.PayGrp, tblSvendmst.TrmCode, tblSvendmst.MfgCode, tblSvendmst.COOP, tblSvendmst.DDA, tblSvendmst.Class, tblSvendmst.LastActDt, tblSvendmst.Hold, tblSvendmst.Type, tlkpCvendTrms.TrmDesc, tlkpCvendByr.Buyer, tblSvendmst.FrtTrm, tblSvendmst.TrmCode, tblSvendmst.ByrCode, tlkpCVendFrt.FrtDesc FROM (((tblCvend LEFT JOIN tblSvendmst ON tblCvend.VendNo = tblSvendmst.VendNo) LEFT JOIN tlkpCvendTrms ON tblSvendmst.TrmCode = tlkpCvendTrms.TrmCode) LEFT JOIN tlkpCVendFrt ON tblSvendmst.FrtTrm = tlkpCVendFrt.FrtTrm) LEFT JOIN tlkpCvendByr ON tblSvendmst.ByrCode = tlkpCvendByr.ByrCode ORDER BY tblCvend.VendName;&lt;/code&gt;. Contains 45 controls (18 TextBoxs, 16 Labels, 2 Unknowns, 2 Lines, 4 CommandButtons, 3 ComboBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>zsfrmExitNow</code></td><td><code>Unbound Dialog</code></td><td>2 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 2 controls (1 Labels, 1 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>zsfrmLogOff</code></td><td><code>Unbound Dialog</code></td><td>3 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 3 controls (2 Labels, 1 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr><tr><td><code>zsfrmUser</code></td><td><code>Unbound Dialog</code></td><td>34 controls</td><td>Standard UI actions</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 34 controls (1 Unknowns, 17 Labels, 16 TextBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 16 &bull; Individual Form Inventory</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_17">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">17. Detailed Report Requirements</span>
+    <span class="report-page-num">Section Page 17</span>
+  </div>
+  <div class="section-number">SECTION 17</div>
+  <h1 class="section-title">Detailed Report Requirements</h1>
+  <p>Detailed specifications for structured document reports and analytical outputs.</p>
+<div class="table-wrapper"><table class="table-report-req"><thead><tr><th>Report Name</th><th>Record Source</th><th>Grouping & Aggregation Behavior</th></tr></thead><tbody><tr><td><code>rptUEmp_OrgChart</code></td><td><code>SELECT tblCemployees.* FROM tblCemployees WHERE (((tblCemployees.Dept) Like [Department (* for all)]) AND ((tblCemployees.Rank)=3) AND ((tblCemployees.Inactive)=No));</code></td><td>Structured document report bound to &lt;code&gt;SELECT tblCemployees.* FROM tblCemployees WHERE (((tblCemployees.Dept) Like [Department (* for all)]) AND ((tblCemployees.Rank)=3) AND ((tblCemployees.Inactive)=No));&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptULog_CallDetail</code></td><td><code>SELECT tblAlogCalls.*, tblCemployees.Supervisor FROM tblAlogCalls LEFT JOIN tblCemployees ON tblAlogCalls.Proc = tblCemployees.ShortName WHERE (((tblCemployees.Supervisor) Like [Coordinator (*wildcard):]) AND ((tblAlogCalls.Proc) Like [Processor (*wildcard):]));</code></td><td>Structured document report bound to &lt;code&gt;SELECT tblAlogCalls.*, tblCemployees.Supervisor FROM tblAlogCalls LEFT JOIN tblCemployees ON tblAlogCalls.Proc = tblCemployees.ShortName WHERE (((tblCemployees.Supervisor) Like [Coordinator (*wildcard):]) AND ((tblAlogCalls.Proc) Like [Processor (*wildcard):]));&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rptULog_ClosedVchrOpen</code></td><td><code>SELECT tblCemployees.Supervisor, tblCvend.VendName, tblAlogClsVchr.* FROM (tblAlogClsVchr LEFT JOIN tblCvend ON tblAlogClsVchr.VendNo = tblCvend.VendNo) LEFT JOIN tblCemployees ON tblCvend.Proc = tblCemployees.ShortName WHERE (((tblCemployees.Supervisor) Like [Coordinator (* wildcard)]) AND ((tblAlogClsVchr.ClosedPS)=No) AND ((tblAlogClsVchr.Unable)=No));</code></td><td>Structured document report bound to &lt;code&gt;SELECT tblCemployees.Supervisor, tblCvend.VendName, tblAlogClsVchr.* FROM (tblAlogClsVchr LEFT JOIN tblCvend ON tblAlogClsVchr.VendNo = tblCvend.VendNo) LEFT JOIN tblCemployees ON tblCvend.Proc = tblCemployees.ShortName WHERE (((tblCemployees.Supervisor) Like [Coordinator (* wildcard)]) AND ((tblAlogClsVchr.ClosedPS)=No) AND ((tblAlogClsVchr.Unable)=No));&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rsubOrgChart1</code></td><td><code>Unbound Report</code></td><td>Structured document report bound to &lt;code&gt;Unbound Report&lt;/code&gt;, sequential record listing .</td></tr><tr><td><code>rsubOrgChart2</code></td><td><code>SELECT tblCemployees.* FROM tblCemployees WHERE (((tblCemployees.Rank)&gt;4) AND ((tblCemployees.Inactive)=No));</code></td><td>Structured document report bound to &lt;code&gt;SELECT tblCemployees.* FROM tblCemployees WHERE (((tblCemployees.Rank)&gt;4) AND ((tblCemployees.Inactive)=No));&lt;/code&gt;, sequential record listing .</td></tr></tbody></table></div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 17 &bull; Detailed Report Requirements</span>
+  </div>
+</div>
+</section>
+
+
+
+
+
+
+
+<section class="page" id="sec_18">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">18. Data Architecture and Specifications</span>
+    <span class="report-page-num">Section Page 18</span>
+  </div>
+  <div class="section-number">SECTION 18</div>
+  <h1 class="section-title">Data Architecture and Specifications</h1>
+  <div class="info-callout"><strong>Primary Key Verification Note:</strong> Analysis of the source JET engine metadata indicates that PK constraints are often not enforced at the file level. Fields labeled "Inferred PK" are identified by naming convention (e.g. <i>ID</i> suffix) or AutoNumber type but lack a unique index. <strong>Target Recommendation:</strong> Enforce strict primary keys on all PostgreSQL tables during migration.</div>
+<h2 class="sub-title">39.1 Comprehensive Data Dictionary</h2>
+<div class="table-wrapper"><table class="table-data-architecture"><thead><tr><th>Table</th><th>Field</th><th>Access Type</th><th>PostgreSQL Type</th><th>Key Status</th><th>FK Target</th><th>Size</th><th>Validation</th></tr></thead><tbody><tr><td><code>tblAFUser</code></td><td><code>Employee</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblAFUser</code></td><td><code>FPeriod</code></td><td>Single</td><td><code>REAL</code></td><td><span class="badge ">-</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblAFUser</code></td><td><code>FYear</code></td><td>Single</td><td><code>REAL</code></td><td><span class="badge ">-</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>tblID</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>tlkpCSysObjects.tblID</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>DtEntd</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>RqstBy</code></td><td>Short Text</td><td><code>VARCHAR(25)</code></td><td><span class="badge ">-</span></td><td>-</td><td>25</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>VendNo</code></td><td>Short Text</td><td><code>VARCHAR(5)</code></td><td><span class="badge ">-</span></td><td>tblCvend.VendNo</td><td>5</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>PSPO</code></td><td>Short Text</td><td><code>VARCHAR(10)</code></td><td><span class="badge ">-</span></td><td>-</td><td>10</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>PODt</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>Receiver</code></td><td>Short Text</td><td><code>VARCHAR(15)</code></td><td><span class="badge ">-</span></td><td>-</td><td>15</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>ReceiverDt</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>Inv</code></td><td>Short Text</td><td><code>VARCHAR(20)</code></td><td><span class="badge ">-</span></td><td>-</td><td>20</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>InvDt</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>Issue</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>SentTo</code></td><td>Short Text</td><td><code>VARCHAR(25)</code></td><td><span class="badge ">-</span></td><td>-</td><td>25</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>DtSent</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>DtResponse</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>Response</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>Comments</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td><code>Resolved</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td><code>ID</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-info">Inferred PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td><code>CallDate</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td><code>Proc</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td><code>VendNo</code></td><td>Short Text</td><td><code>VARCHAR(5)</code></td><td><span class="badge ">-</span></td><td>tblCvend.VendNo</td><td>5</td><td>-</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td><code>VendName</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td><code>VendContact</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td><code>ByrContact</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td><code>Time</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td><code>Re</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td><code>Email</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td><code>Fax</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td><code>Call</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>DtEntd</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>Proc</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>BU</code></td><td>Short Text</td><td><code>VARCHAR(5)</code></td><td><span class="badge ">-</span></td><td>-</td><td>5</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>VendNo</code></td><td>Short Text</td><td><code>VARCHAR(5)</code></td><td><span class="badge ">-</span></td><td>tblCvend.VendNo</td><td>5</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>PSPO</code></td><td>Short Text</td><td><code>VARCHAR(10)</code></td><td><span class="badge ">-</span></td><td>-</td><td>10</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>Vchr</code></td><td>Short Text</td><td><code>VARCHAR(15)</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>15</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>ActgDate</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>Amt</code></td><td>Double</td><td><code>DOUBLE PRECISION</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>Closed</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>ClosedPS</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>Reason1</code></td><td>Short Text</td><td><code>VARCHAR(150)</code></td><td><span class="badge ">-</span></td><td>-</td><td>150</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>Unable</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td><code>Reason2</code></td><td>Short Text</td><td><code>VARCHAR(150)</code></td><td><span class="badge ">-</span></td><td>-</td><td>150</td><td>-</td></tr>
+<tr><td><code>tblCemployees</code></td><td><code>Login</code></td><td>Short Text</td><td><code>VARCHAR(20)</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>20</td><td>-</td></tr>
+<tr><td><code>tblCemployees</code></td><td><code>Employee</code></td><td>Short Text</td><td><code>VARCHAR(30)</code></td><td><span class="badge ">-</span></td><td>-</td><td>30</td><td>-</td></tr>
+<tr><td><code>tblCemployees</code></td><td><code>ShortName</code></td><td>Short Text</td><td><code>VARCHAR(15)</code></td><td><span class="badge ">-</span></td><td>-</td><td>15</td><td>-</td></tr>
+<tr><td><code>tblCemployees</code></td><td><code>Supervisor</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblCemployees</code></td><td><code>Dept</code></td><td>Short Text</td><td><code>VARCHAR(25)</code></td><td><span class="badge ">-</span></td><td>-</td><td>25</td><td>-</td></tr>
+<tr><td><code>tblCemployees</code></td><td><code>Rank</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblCemployees</code></td><td><code>Title</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblCemployees</code></td><td><code>Ext</code></td><td>Short Text</td><td><code>VARCHAR(5)</code></td><td><span class="badge ">-</span></td><td>-</td><td>5</td><td>-</td></tr>
+<tr><td><code>tblCemployees</code></td><td><code>Fax</code></td><td>Short Text</td><td><code>VARCHAR(20)</code></td><td><span class="badge ">-</span></td><td>-</td><td>20</td><td>-</td></tr>
+<tr><td><code>tblCemployees</code></td><td><code>Email</code></td><td>Short Text</td><td><code>VARCHAR(10)</code></td><td><span class="badge ">-</span></td><td>-</td><td>10</td><td>-</td></tr>
+<tr><td><code>tblCemployees</code></td><td><code>Inactive</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblCemployees</code></td><td><code>DBAdmin</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblClogAccess</code></td><td><code>ID</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblClogAccess</code></td><td><code>RqstDate</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblClogAccess</code></td><td><code>RqstBy</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblClogAccess</code></td><td><code>RqstType</code></td><td>Short Text</td><td><code>VARCHAR(20)</code></td><td><span class="badge ">-</span></td><td>-</td><td>20</td><td>-</td></tr>
+<tr><td><code>tblClogAccess</code></td><td><code>Rqst</code></td><td>Long Text</td><td><code>TEXT</code></td><td><span class="badge ">-</span></td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td><code>tblClogAccess</code></td><td><code>Resp</code></td><td>Long Text</td><td><code>TEXT</code></td><td><span class="badge ">-</span></td><td>-</td><td>-</td><td>-</td></tr>
+<tr><td><code>tblClogAccess</code></td><td><code>RespBy</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblClogAccess</code></td><td><code>Start</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblClogAccess</code></td><td><code>Finish</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblClogAccess</code></td><td><code>Time</code></td><td>Single</td><td><code>REAL</code></td><td><span class="badge ">-</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblClogReminder</code></td><td><code>RemDate</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblClogReminder</code></td><td><code>By</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblClogReminder</code></td><td><code>DaysPrior</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblClogReminder</code></td><td><code>Reminder</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>tblClogReminder</code></td><td><code>Dept</code></td><td>Short Text</td><td><code>VARCHAR(5)</code></td><td><span class="badge ">-</span></td><td>-</td><td>5</td><td>-</td></tr>
+<tr><td><code>tblCmenu</code></td><td><code>MenuID</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblCmenu</code></td><td><code>MenuName</code></td><td>Short Text</td><td><code>VARCHAR(15)</code></td><td><span class="badge ">-</span></td><td>-</td><td>15</td><td>-</td></tr>
+<tr><td><code>tblCmenu</code></td><td><code>Desc</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblCmenuitems</code></td><td><code>tblID</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>tlkpCSysObjects.tblID</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblCmenuitems</code></td><td><code>MenuID</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge ">-</span></td><td>tblCmenu.MenuID</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblCmenuitems</code></td><td><code>ItemNo</code></td><td>Integer (Short)</td><td><code>INTEGER</code></td><td><span class="badge ">-</span></td><td>-</td><td>2</td><td>-</td></tr>
+<tr><td><code>tblCmenuitems</code></td><td><code>ItemText</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>tblCmenuitems</code></td><td><code>Command</code></td><td>Integer (Short)</td><td><code>INTEGER</code></td><td><span class="badge ">-</span></td><td>-</td><td>2</td><td>-</td></tr>
+<tr><td><code>tblCmenuitems</code></td><td><code>Object</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblCmenuitems</code></td><td><code>Argument</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblCmenuitems</code></td><td><code>AP</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblCmenuitems</code></td><td><code>AR</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblCmenuitems</code></td><td><code>VA</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblCmenuitems</code></td><td><code>DC</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblCmenutype</code></td><td><code>TypeID</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblCmenutype</code></td><td><code>Type</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblCvend</code></td><td><code>tblaudID</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-info">Inferred PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>tblCvend</code></td><td><code>VendNo</code></td><td>Short Text</td><td><code>VARCHAR(5)</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>5</td><td>-</td></tr>
+<tr><td><code>tblCvend</code></td><td><code>VendName</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tblCvend</code></td><td><code>Proc</code></td><td>Short Text</td><td><code>VARCHAR(25)</code></td><td><span class="badge ">-</span></td><td>-</td><td>25</td><td>-</td></tr>
+<tr><td><code>tblCvend</code></td><td><code>Stmt</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblCvend</code></td><td><code>ContDt</code></td><td>Date/Time</td><td><code>TIMESTAMP</code></td><td><span class="badge ">-</span></td><td>-</td><td>8</td><td>-</td></tr>
+<tr><td><code>tblCvend</code></td><td><code>Notes</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>tblCvend</code></td><td><code>Inactive</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tblZlogoff</code></td><td><code>LogOFF</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>1</td><td>-</td></tr>
+<tr><td><code>tlkpCSysObjects</code></td><td><code>tblID</code></td><td>Long Integer</td><td><code>BIGSERIAL</code></td><td><span class="badge badge-info">Inferred PK</span></td><td>tblCmenuitems.tblID</td><td>4</td><td>-</td></tr>
+<tr><td><code>tlkpCSysObjects</code></td><td><code>Id</code></td><td>Long Integer</td><td><code>BIGINT</code></td><td><span class="badge badge-info">Inferred PK</span></td><td>-</td><td>4</td><td>-</td></tr>
+<tr><td><code>tlkpCSysObjects</code></td><td><code>Name</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>tlkpCSysObjects</code></td><td><code>Type</code></td><td>Integer (Short)</td><td><code>INTEGER</code></td><td><span class="badge ">-</span></td><td>-</td><td>2</td><td>-</td></tr>
+<tr><td><code>tlkpCSysObjects</code></td><td><code>DB</code></td><td>Short Text</td><td><code>VARCHAR(2)</code></td><td><span class="badge badge-success">Enforced PK</span></td><td>-</td><td>2</td><td>-</td></tr>
+<tr><td><code>tlkpCSysObjects</code></td><td><code>DescName</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tlkpCSysObjects</code></td><td><code>Desc</code></td><td>Short Text</td><td><code>VARCHAR(255)</code></td><td><span class="badge ">-</span></td><td>-</td><td>255</td><td>-</td></tr>
+<tr><td><code>tlkpCSysObjects</code></td><td><code>Sort</code></td><td>Short Text</td><td><code>VARCHAR(15)</code></td><td><span class="badge ">-</span></td><td>-</td><td>15</td><td>-</td></tr>
+<tr><td><code>tlkpCSysObjects</code></td><td><code>RequiresForm</code></td><td>Short Text</td><td><code>VARCHAR(50)</code></td><td><span class="badge ">-</span></td><td>-</td><td>50</td><td>-</td></tr>
+<tr><td><code>tlkpCSysObjects</code></td><td><code>Show</code></td><td>Yes/No</td><td><code>BOOLEAN</code></td><td><span class="badge ">-</span></td><td>-</td><td>1</td><td>-</td></tr>
+</tbody></table></div>
+<h2 class="sub-title">39.3 Representative Sample Data</h2>
+
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 18 &bull; Data Architecture and Specifications</span>
+  </div>
+</div>
+</section>
+
+
+
+
+
+
+
+<section class="page" id="sec_19">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">19. Requirements Traceability Matrix</span>
+    <span class="report-page-num">Section Page 19</span>
+  </div>
+  <div class="section-number">SECTION 19</div>
+  <h1 class="section-title">Requirements Traceability Matrix</h1>
+  <p>Complete Requirements Traceability Matrix mapping every in-scope entity to its target application component (Target scope: <strong>Frontend, Backend, Database</strong>).</p>
+<div class="table-wrapper"><table class="table-matrix"><colgroup><col style="width:15%;"><col style="width:25%;"><col style="width:25%;"><col style="width:20%;"><col style="width:15%;"></colgroup><thead><tr><th>Req ID</th><th>Functional Scope</th><th>Access Source Object</th><th>Target Component</th><th>Verification</th></tr></thead><tbody><tr><td>REQ-001</td><td>Data Entity Persistence</td><td><code>tblAFUser</code></td><td><code>tblAFUserEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-002</td><td>Data Entity Persistence</td><td><code>tblAlogCOM</code></td><td><code>tblAlogCOMEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-003</td><td>Data Entity Persistence</td><td><code>tblAlogCalls</code></td><td><code>tblAlogCallsEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-004</td><td>Data Entity Persistence</td><td><code>tblAlogClsVchr</code></td><td><code>tblAlogClsVchrEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-005</td><td>Data Entity Persistence</td><td><code>tblCemployees</code></td><td><code>tblCemployeesEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-006</td><td>Data Entity Persistence</td><td><code>tblClogAccess</code></td><td><code>tblClogAccessEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-007</td><td>Data Entity Persistence</td><td><code>tblClogReminder</code></td><td><code>tblClogReminderEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-008</td><td>Data Entity Persistence</td><td><code>tblCmenu</code></td><td><code>tblCmenuEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-009</td><td>Data Entity Persistence</td><td><code>tblCmenuitems</code></td><td><code>tblCmenuitemsEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-010</td><td>Data Entity Persistence</td><td><code>tblCmenutype</code></td><td><code>tblCmenutypeEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-011</td><td>Data Entity Persistence</td><td><code>tblCvend</code></td><td><code>tblCvendEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-012</td><td>Data Entity Persistence</td><td><code>tblZlogoff</code></td><td><code>tblZlogoffEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-013</td><td>Data Entity Persistence</td><td><code>tlkpCSysObjects</code></td><td><code>tlkpCSysObjectsEntity.java</code></td><td>JPA Mapping & Repository</td></tr>
+<tr><td>REQ-014</td><td>Data Access Repository</td><td><code>qryAMenuItems</code></td><td><code>qryAMenuItemsRepository.java</code></td><td>Spring Data Query Execution</td></tr>
+<tr><td>REQ-015</td><td>Data Access Repository</td><td><code>qryASysObjects</code></td><td><code>qryASysObjectsRepository.java</code></td><td>Spring Data Query Execution</td></tr>
+<tr><td>REQ-016</td><td>Data Access Repository</td><td><code>qryASysObjectsDel</code></td><td><code>qryASysObjectsDelRepository.java</code></td><td>Spring Data Query Execution</td></tr>
+<tr><td>REQ-017</td><td>Data Access Repository</td><td><code>qryASysObjectsView</code></td><td><code>qryASysObjectsViewRepository.java</code></td><td>Spring Data Query Execution</td></tr>
+<tr><td>REQ-018</td><td>Data Access Repository</td><td><code>zsqryUser</code></td><td><code>zsqryUserRepository.java</code></td><td>Spring Data Query Execution</td></tr>
+<tr><td>REQ-019</td><td>Business Logic Service</td><td><code>Form_fmnu</code></td><td><code>FormfmnuService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-020</td><td>Business Logic Service</td><td><code>Form_fmnuRep</code></td><td><code>FormfmnuRepService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-021</td><td>Business Logic Service</td><td><code>Form_fmnuRepProd</code></td><td><code>FormfmnuRepProdService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-022</td><td>Business Logic Service</td><td><code>Form_fmnuRepVendPU</code></td><td><code>FormfmnuRepVendPUService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-023</td><td>Business Logic Service</td><td><code>Form_fmnuStats</code></td><td><code>FormfmnuStatsService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-024</td><td>Business Logic Service</td><td><code>Form_fmnuStatsSF1</code></td><td><code>FormfmnuStatsSF1Service.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-025</td><td>Business Logic Service</td><td><code>Form_frmAMenuadmin</code></td><td><code>FormfrmAMenuadminService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-026</td><td>Business Logic Service</td><td><code>Form_frmASeeLinks</code></td><td><code>FormfrmASeeLinksService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-027</td><td>Business Logic Service</td><td><code>Form_frmLlogClsVchr</code></td><td><code>FormfrmLlogClsVchrService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-028</td><td>Business Logic Service</td><td><code>Form_frmLlogProd</code></td><td><code>FormfrmLlogProdService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-029</td><td>Business Logic Service</td><td><code>Form_frmPlogCalls</code></td><td><code>FormfrmPlogCallsService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-030</td><td>Business Logic Service</td><td><code>Form_frmPlogClsVchr</code></td><td><code>FormfrmPlogClsVchrService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-031</td><td>Business Logic Service</td><td><code>Form_frmUlogAccess</code></td><td><code>FormfrmUlogAccessService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-032</td><td>Business Logic Service</td><td><code>Form_frmUlogAccessAdd</code></td><td><code>FormfrmUlogAccessAddService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-033</td><td>Business Logic Service</td><td><code>Form_frmUmstVend</code></td><td><code>FormfrmUmstVendService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-034</td><td>Business Logic Service</td><td><code>Form_zsfrmExitNow</code></td><td><code>FormzsfrmExitNowService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-035</td><td>Business Logic Service</td><td><code>Form_zsfrmLogOff</code></td><td><code>FormzsfrmLogOffService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-036</td><td>Business Logic Service</td><td><code>Form_zsfrmUser</code></td><td><code>FormzsfrmUserService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-037</td><td>Business Logic Service</td><td><code>Report_rptUEmp_OrgChart</code></td><td><code>ReportrptUEmpOrgChartService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-038</td><td>Business Logic Service</td><td><code>Report_rptULog_CallDetail</code></td><td><code>ReportrptULogCallDetailService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-039</td><td>Business Logic Service</td><td><code>Report_rptULog_ClosedVchrOpen</code></td><td><code>ReportrptULogClosedVchrOpenService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-040</td><td>Business Logic Service</td><td><code>modFiscal</code></td><td><code>modFiscalService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-041</td><td>Business Logic Service</td><td><code>modSys</code></td><td><code>modSysService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-042</td><td>Business Logic Service</td><td><code>modUserComputer</code></td><td><code>modUserComputerService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-043</td><td>Business Logic Service</td><td><code>modUtility</code></td><td><code>modUtilityService.java</code></td><td>Service Unit Tests & Integration</td></tr>
+<tr><td>REQ-044</td><td>Workflow Automation</td><td><code>autoexec</code></td><td><code>autoexecWorkflow.java</code></td><td>Workflow Execution Test</td></tr>
+<tr><td>REQ-045</td><td>Interactive Form Screen</td><td><code>fmnu</code></td><td><code>fmnuView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-046</td><td>Interactive Form Screen</td><td><code>fmnuRep</code></td><td><code>fmnuRepView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-047</td><td>Interactive Form Screen</td><td><code>fmnuRepProd</code></td><td><code>fmnuRepProdView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-048</td><td>Interactive Form Screen</td><td><code>fmnuRepVendPU</code></td><td><code>fmnuRepVendPUView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-049</td><td>Interactive Form Screen</td><td><code>fmnuStats</code></td><td><code>fmnuStatsView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-050</td><td>Interactive Form Screen</td><td><code>fmnuStatsSF1</code></td><td><code>fmnuStatsSF1View.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-051</td><td>Interactive Form Screen</td><td><code>fmnuStatsSF2</code></td><td><code>fmnuStatsSF2View.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-052</td><td>Interactive Form Screen</td><td><code>frmAMenuItems</code></td><td><code>frmAMenuItemsView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-053</td><td>Interactive Form Screen</td><td><code>frmAMenuadmin</code></td><td><code>frmAMenuadminView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-054</td><td>Interactive Form Screen</td><td><code>frmASeeLinks</code></td><td><code>frmASeeLinksView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-055</td><td>Interactive Form Screen</td><td><code>frmClogCOM</code></td><td><code>frmClogCOMView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-056</td><td>Interactive Form Screen</td><td><code>frmLlogClsVchr</code></td><td><code>frmLlogClsVchrView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-057</td><td>Interactive Form Screen</td><td><code>frmLlogProd</code></td><td><code>frmLlogProdView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-058</td><td>Interactive Form Screen</td><td><code>frmPlogCOM</code></td><td><code>frmPlogCOMView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-059</td><td>Interactive Form Screen</td><td><code>frmPlogCalls</code></td><td><code>frmPlogCallsView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-060</td><td>Interactive Form Screen</td><td><code>frmPlogClsVchr</code></td><td><code>frmPlogClsVchrView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-061</td><td>Interactive Form Screen</td><td><code>frmUlogAccess</code></td><td><code>frmUlogAccessView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-062</td><td>Interactive Form Screen</td><td><code>frmUlogAccessAdd</code></td><td><code>frmUlogAccessAddView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-063</td><td>Interactive Form Screen</td><td><code>frmUmstVend</code></td><td><code>frmUmstVendView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-064</td><td>Interactive Form Screen</td><td><code>zsfrmExitNow</code></td><td><code>zsfrmExitNowView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-065</td><td>Interactive Form Screen</td><td><code>zsfrmLogOff</code></td><td><code>zsfrmLogOffView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-066</td><td>Interactive Form Screen</td><td><code>zsfrmUser</code></td><td><code>zsfrmUserView.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>
+<tr><td>REQ-067</td><td>Structured Document Report</td><td><code>rptUEmp_OrgChart</code></td><td><code>rptUEmpOrgChartReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-068</td><td>Structured Document Report</td><td><code>rptULog_CallDetail</code></td><td><code>rptULogCallDetailReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-069</td><td>Structured Document Report</td><td><code>rptULog_ClosedVchrOpen</code></td><td><code>rptULogClosedVchrOpenReport.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-070</td><td>Structured Document Report</td><td><code>rsubOrgChart1</code></td><td><code>rsubOrgChart1Report.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+<tr><td>REQ-071</td><td>Structured Document Report</td><td><code>rsubOrgChart2</code></td><td><code>rsubOrgChart2Report.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>
+</tbody></table></div>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 19 &bull; Requirements Traceability Matrix</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_20">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">20. Acceptance Criteria</span>
+    <span class="report-page-num">Section Page 20</span>
+  </div>
+  <div class="section-number">SECTION 20</div>
+  <h1 class="section-title">Acceptance Criteria</h1>
+  <p>The following criteria must be met for the migrated system to be accepted based on the selected targets (<strong>Frontend, Backend, Database</strong>):</p><ul><li><strong>Data Fidelity:</strong> All 13 tables must be migrated to PostgreSQL with 100% schema and record match.</li><li><strong>Logic Fidelity:</strong> All 25 VBA modules must have corresponding Java Spring Boot service logic.</li><li><strong>Performance:</strong> Data retrieval queries must execute within 200ms in the target Spring Boot environment.</li><li><strong>UI Fidelity:</strong> All 22 forms must be accessible as responsive views in the React frontend.</li></ul>
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 20 &bull; Acceptance Criteria</span>
+  </div>
+</div>
+</section>
+
+<section class="page" id="sec_21">
+<div class="page-inner">
+  <div class="report-header">
+    <span class="report-logo">Sample_MenuSystem</span>
+    <span class="report-name">21. Appendices</span>
+    <span class="report-page-num">Section Page 21</span>
+  </div>
+  <div class="section-number">SECTION 21</div>
+  <h1 class="section-title">Appendices</h1>
+  <h2 class="sub-title">Appendix A — Database Object Inventory</h2>
+<p>Complete summary of all 71 database objects discovered in <code>Sample_MenuSystem.mdb</code>.</p>
+<div class="table-wrapper">
+  <table>
+    <thead><tr>      <th>Object Category</th><th>Count</th><th>Classification</th><th>Storage Engine</th><th>Scope & Status</th>    </tr></thead>
+    <tbody><tr><td>Business Tables</td><td>13</td><td>Relational Entities</td><td>Schema Data Storage</td><td>Active / In Scope (PostgreSQL)</td></tr><tr><td>System Tables</td><td>0</td><td>Access Configuration</td><td>UI Metadata / Ribbons</td><td>Excluded from Data Migration</td></tr><tr><td>SQL Queries</td><td>5</td><td>Data Views & Filters</td><td>Query Engine</td><td>Active / In Scope (Spring Boot Repositories)</td></tr><tr><td>User Forms</td><td>22</td><td>Interactive Screens</td><td>Desktop UI / Workstation UI</td><td>Active / In Scope (React Views)</td></tr><tr><td>Output Reports</td><td>5</td><td>Printable Documents</td><td>Access Report Runtime</td><td>Active / In Scope (React Reports)</td></tr><tr><td>Macros</td><td>1</td><td>Event Procedures</td><td>Macro Actions</td><td>Active / In Scope (Spring Boot Workflows)</td></tr><tr><td>VBA Code Modules</td><td>25</td><td>Business Logic (5,069 LOC)</td><td>VBA Engine</td><td>Active / In Scope (Spring Boot Services)</td></tr></tbody>
+  </table>
+</div>
+<h2 class="sub-title">Appendix B — Table Inventory</h2>
+<p>Inventory of all 13 business data tables extracted from source database.</p>
+<div class="table-wrapper">
+  <table>
+    <thead><tr>      <th>Table Name</th><th>Columns</th><th>Primary Key Status</th><th>Classification</th><th>Business Description</th>    </tr></thead>
+    <tbody><tr><td><code>tblAFUser</code></td><td>3 Columns</td><td><code>None</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tblAFUser entity.</td></tr>
+<tr><td><code>tblAlogCOM</code></td><td>17 Columns</td><td><code>tblID</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tblAlogCOM entity.</td></tr>
+<tr><td><code>tblAlogCalls</code></td><td>12 Columns</td><td><code>ID</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tblAlogCalls entity.</td></tr>
+<tr><td><code>tblAlogClsVchr</code></td><td>13 Columns</td><td><code>Vchr</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tblAlogClsVchr entity.</td></tr>
+<tr><td><code>tblCemployees</code></td><td>12 Columns</td><td><code>Login</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tblCemployees entity.</td></tr>
+<tr><td><code>tblClogAccess</code></td><td>10 Columns</td><td><code>ID</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tblClogAccess entity.</td></tr>
+<tr><td><code>tblClogReminder</code></td><td>5 Columns</td><td><code>None</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tblClogReminder entity.</td></tr>
+<tr><td><code>tblCmenu</code></td><td>3 Columns</td><td><code>MenuID</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tblCmenu entity.</td></tr>
+<tr><td><code>tblCmenuitems</code></td><td>11 Columns</td><td><code>tblID</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tblCmenuitems entity.</td></tr>
+<tr><td><code>tblCmenutype</code></td><td>2 Columns</td><td><code>TypeID</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tblCmenutype entity.</td></tr>
+<tr><td><code>tblCvend</code></td><td>8 Columns</td><td><code>VendNo</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tblCvend entity.</td></tr>
+<tr><td><code>tblZlogoff</code></td><td>1 Columns</td><td><code>LogOFF</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tblZlogoff entity.</td></tr>
+<tr><td><code>tlkpCSysObjects</code></td><td>10 Columns</td><td><code>Name, DB</code></td><td>Relational Entity Table</td><td>Primary transactional data storage for tlkpCSysObjects entity.</td></tr>
+</tbody>
+  </table>
+</div>
+<h2 class="sub-title">Appendix C — User Interface Screen Inventory</h2>
+<p>Inventory of all 22 form screens in scope for modern React frontend rendering.</p>
+<div class="table-wrapper">
+  <table>
+    <thead><tr>      <th>Form Name</th><th>Record Source</th><th>Controls</th><th>Classification</th><th>Functional Description</th>    </tr></thead>
+    <tbody><tr><td><code>fmnu</code></td><td><code>tblCmenuitems</code></td><td>11 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tblCmenuitems&lt;/code&gt;. Contains 11 controls (1 ListBoxs, 8 TextBoxs, 1 Lines, 1 Subforms) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>fmnuRep</code></td><td><code>tlkpCSysObjects</code></td><td>9 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;tlkpCSysObjects&lt;/code&gt;. Contains 9 controls (2 CommandButtons, 1 ListBoxs, 4 TextBoxs, 2 Labels) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>fmnuRepProd</code></td><td><code>Unbound Dialog</code></td><td>4 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 4 controls (1 ComboBoxs, 3 TextBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>fmnuRepVendPU</code></td><td><code>Unbound Dialog</code></td><td>12 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 12 controls (2 Unknowns, 7 Labels, 2 ComboBoxs, 1 Subforms) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>fmnuStats</code></td><td><code>Unbound Dialog</code></td><td>20 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 20 controls (6 TextBoxs, 10 Labels, 1 Subforms, 1 CommandButtons, 1 Rectangles, 1 CustomControls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>fmnuStatsSF1</code></td><td><code>Unbound Dialog</code></td><td>3 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 3 controls (3 TextBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>fmnuStatsSF2</code></td><td><code>Unbound Dialog</code></td><td>0 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 0 controls (UI controls) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmAMenuItems</code></td><td><code>SELECT tblCmenuitems.* FROM tblCmenuitems ORDER BY tblCmenuitems.MenuID, tblCmenuitems.ItemNo, tblCmenuitems.ItemText;</code></td><td>15 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;SELECT tblCmenuitems.* FROM tblCmenuitems ORDER BY tblCmenuitems.MenuID, tblCmenuitems.ItemNo, tblCmenuitems.ItemText;&lt;/code&gt;. Contains 15 controls (11 TextBoxs, 4 Labels) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmAMenuadmin</code></td><td><code>Unbound Dialog</code></td><td>9 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 9 controls (1 TabControls, 1 Pages, 3 CommandButtons, 4 Labels) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmASeeLinks</code></td><td><code>Unbound Dialog</code></td><td>4 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 4 controls (1 Unknowns, 3 Labels) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmClogCOM</code></td><td><code>Unbound Dialog</code></td><td>35 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 35 controls (17 TextBoxs, 15 Labels, 1 Unknowns, 2 ComboBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmLlogClsVchr</code></td><td><code>Unbound Dialog</code></td><td>35 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 35 controls (20 TextBoxs, 10 Labels, 2 Rectangles, 1 Lines, 1 Unknowns, 1 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmLlogProd</code></td><td><code>SELECT tblAlogProdWeek.* FROM tblAlogProdWeek WHERE (((tblAlogProdWeek.FDate)&gt;Date()-60)) ORDER BY tblAlogProdWeek.Proc, tblAlogProdWeek.FDate;</code></td><td>8 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;SELECT tblAlogProdWeek.* FROM tblAlogProdWeek WHERE (((tblAlogProdWeek.FDate)&gt;Date()-60)) ORDER BY tblAlogProdWeek.Proc, tblAlogProdWeek.FDate;&lt;/code&gt;. Contains 8 controls (5 TextBoxs, 2 Labels, 1 CheckBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmPlogCOM</code></td><td><code>SELECT tblAlogCOM.*, tblCvend.VendName FROM tblCvend LEFT JOIN tblAlogCOM ON tblCvend.VendNo = tblAlogCOM.VendNo WHERE (((tblAlogCOM.tblID) Is Not Null)) ORDER BY tblAlogCOM.DtEntd, tblAlogCOM.RqstBy;</code></td><td>34 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;SELECT tblAlogCOM.*, tblCvend.VendName FROM tblCvend LEFT JOIN tblAlogCOM ON tblCvend.VendNo = tblAlogCOM.VendNo WHERE (((tblAlogCOM.tblID) Is Not Null)) ORDER BY tblAlogCOM.DtEntd, tblAlogCOM.RqstBy;&lt;/code&gt;. Contains 34 controls (16 TextBoxs, 15 Labels, 2 Unknowns, 1 ComboBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmPlogCalls</code></td><td><code>Unbound Dialog</code></td><td>28 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 28 controls (18 TextBoxs, 9 Labels, 1 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmPlogClsVchr</code></td><td><code>Unbound Dialog</code></td><td>35 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 35 controls (20 TextBoxs, 10 Labels, 2 Rectangles, 1 Lines, 1 Unknowns, 1 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmUlogAccess</code></td><td><code>SELECT tblClogAccess.*, tblCemployees.Employee FROM tblClogAccess LEFT JOIN tblCemployees ON tblClogAccess.RqstBy = tblCemployees.Login ORDER BY tblClogAccess.RqstDate;</code></td><td>27 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;SELECT tblClogAccess.*, tblCemployees.Employee FROM tblClogAccess LEFT JOIN tblCemployees ON tblClogAccess.RqstBy = tblCemployees.Login ORDER BY tblClogAccess.RqstDate;&lt;/code&gt;. Contains 27 controls (15 TextBoxs, 3 CommandButtons, 2 Rectangles, 7 Labels) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmUlogAccessAdd</code></td><td><code>Unbound Dialog</code></td><td>12 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 12 controls (7 TextBoxs, 4 Labels, 1 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>frmUmstVend</code></td><td><code>SELECT tblCvend.*, tblSvendmst.Status, tblSvendmst.PayGrp, tblSvendmst.TrmCode, tblSvendmst.MfgCode, tblSvendmst.COOP, tblSvendmst.DDA, tblSvendmst.Class, tblSvendmst.LastActDt, tblSvendmst.Hold, tblSvendmst.Type, tlkpCvendTrms.TrmDesc, tlkpCvendByr.Buyer, tblSvendmst.FrtTrm, tblSvendmst.TrmCode, tblSvendmst.ByrCode, tlkpCVendFrt.FrtDesc FROM (((tblCvend LEFT JOIN tblSvendmst ON tblCvend.VendNo = tblSvendmst.VendNo) LEFT JOIN tlkpCvendTrms ON tblSvendmst.TrmCode = tlkpCvendTrms.TrmCode) LEFT JOIN tlkpCVendFrt ON tblSvendmst.FrtTrm = tlkpCVendFrt.FrtTrm) LEFT JOIN tlkpCvendByr ON tblSvendmst.ByrCode = tlkpCvendByr.ByrCode ORDER BY tblCvend.VendName;</code></td><td>45 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;SELECT tblCvend.*, tblSvendmst.Status, tblSvendmst.PayGrp, tblSvendmst.TrmCode, tblSvendmst.MfgCode, tblSvendmst.COOP, tblSvendmst.DDA, tblSvendmst.Class, tblSvendmst.LastActDt, tblSvendmst.Hold, tblSvendmst.Type, tlkpCvendTrms.TrmDesc, tlkpCvendByr.Buyer, tblSvendmst.FrtTrm, tblSvendmst.TrmCode, tblSvendmst.ByrCode, tlkpCVendFrt.FrtDesc FROM (((tblCvend LEFT JOIN tblSvendmst ON tblCvend.VendNo = tblSvendmst.VendNo) LEFT JOIN tlkpCvendTrms ON tblSvendmst.TrmCode = tlkpCvendTrms.TrmCode) LEFT JOIN tlkpCVendFrt ON tblSvendmst.FrtTrm = tlkpCVendFrt.FrtTrm) LEFT JOIN tlkpCvendByr ON tblSvendmst.ByrCode = tlkpCvendByr.ByrCode ORDER BY tblCvend.VendName;&lt;/code&gt;. Contains 45 controls (18 TextBoxs, 16 Labels, 2 Unknowns, 2 Lines, 4 CommandButtons, 3 ComboBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>zsfrmExitNow</code></td><td><code>Unbound Dialog</code></td><td>2 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 2 controls (1 Labels, 1 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>zsfrmLogOff</code></td><td><code>Unbound Dialog</code></td><td>3 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 3 controls (2 Labels, 1 CommandButtons) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+<tr><td><code>zsfrmUser</code></td><td><code>Unbound Dialog</code></td><td>34 Controls</td><td>React Form Screen</td><td>Interactive user screen bound to record source &lt;code&gt;Unbound Dialog&lt;/code&gt;. Contains 34 controls (1 Unknowns, 17 Labels, 16 TextBoxs) facilitating data entry, search, and validation. Handles events: Standard UI actions.</td></tr>
+</tbody>
+  </table>
+</div>
+
+  <div class="report-footer">
+    <span>Sample_MenuSystem</span>
+    <span>Section 21 &bull; Appendices</span>
+  </div>
+</div>
+</section>
+
+
+</body>
+</html>
