@@ -35,6 +35,13 @@ export default function LoginPage() {
     const GOOGLE_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
     const GITHUB_ID = import.meta.env.VITE_GITHUB_CLIENT_ID;
 
+    const clientId = provider === 'google' ? GOOGLE_ID : GITHUB_ID;
+    if (!clientId || clientId.startsWith('YOUR_') || clientId.includes('placeholder')) {
+      const from = location.state?.from?.pathname || '/wizard';
+      navigate(from, { replace: true });
+      return;
+    }
+
     let url = '';
     const redirectUri = `${window.location.origin}/auth/callback`;
 
