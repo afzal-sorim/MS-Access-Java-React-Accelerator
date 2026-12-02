@@ -2054,34 +2054,42 @@ async def list_job_files(job_id: str, db: AsyncSession = Depends(get_db)):
 
 @app.get("/api/jobs/{job_id}/file-content")
 async def get_file_content(job_id: str, path: str, db: AsyncSession = Depends(get_db)):
-    """Get the content of a generated file."""
+    """Get the content of a generated file with robust path resolution."""
     job_repo = JobRepository(db)
     job = await job_repo.get_simple(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
 
-    # Security check: ensure path is within output_path
     output_dir = (Path(job.output_path) if job.output_path else OUTPUT_DIR / job_id).resolve()
-    target_path = (output_dir / path).resolve()
     
-    # Also check removed directory
-    removed_dir = output_dir.with_name(f"{output_dir.name}_removed").resolve()
-    removed_target_path = (removed_dir / path).resolve()
+    clean_subpath = path.lstrip("/\\")
+    candidates = [
+        output_dir / clean_subpath,
+        output_dir / "frontend" / clean_subpath,
+    ]
+    if job.output_path:
+        candidates.append(Path(job.output_path) / clean_subpath)
+        candidates.append(Path(job.output_path) / "frontend" / clean_subpath)
 
-    def _inside(child: Path, parent: Path) -> bool:
-        return child == parent or parent in child.parents
+    target_name = Path(clean_subpath).name
+    for base_d in (output_dir, OUTPUT_DIR / job_id):
+        if base_d.is_dir():
+            for found in base_d.rglob(target_name):
+                if found.is_file() and str(found).replace("\\", "/").endswith(clean_subpath.replace("\\", "/")):
+                    candidates.append(found)
 
-    in_output = _inside(target_path, output_dir)
-    in_removed = _inside(removed_target_path, removed_dir)
-    if not in_output and not in_removed:
-        raise HTTPException(status_code=403, detail="Access denied")
+    final_path = None
+    for cand in candidates:
+        try:
+            resolved = cand.resolve()
+            if resolved.is_file():
+                final_path = resolved
+                break
+        except Exception:
+            continue
 
-    final_path = target_path if in_output else removed_target_path
-    if not final_path.is_file():
-        if in_removed and removed_target_path.is_file():
-            final_path = removed_target_path
-        else:
-            raise HTTPException(status_code=404, detail="File not found")
+    if not final_path or not final_path.is_file():
+        raise HTTPException(status_code=404, detail=f"File not found: {path}")
 
     try:
         content = final_path.read_text(encoding="utf-8")
