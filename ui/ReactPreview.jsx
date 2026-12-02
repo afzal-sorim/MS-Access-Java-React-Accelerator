@@ -161,6 +161,7 @@ export default function ReactPreview({ jobId }) {
             ]);
             setTableData(fetchedData || {});
             
+            console.log('Fetched frontend files:', fetchedFiles);
             if (!fetchedFiles || Object.keys(fetchedFiles).length === 0) {
                 setError('No frontend source files found for this job. Make sure code generation completed.');
             } else {
@@ -297,129 +298,14 @@ export default function ReactPreview({ jobId }) {
             hidden: true,
         };
 
-        // Make root App.js load the real generated App dynamically with data/capture initialized
-        const appCandidates = ['src/App.jsx', 'src/App.tsx', 'src/App.js', 'src/App.ts'];
-        const appPath =
-            appCandidates.find((p) => files[p]?.code) ||
-            Object.keys(files).find((p) => /(?:^|\/)App\.(jsx|tsx|js|ts)$/i.test(p) && files[p]?.code);
-
-        if (appPath) {
-            files['App.js'] = {
-                code:
-                    `import "./src/__a2j_data.js";\n` +
-                    `import "./src/__a2j_capture.js";\n` +
-                    `import GeneratedApp from "./${appPath}";\n` +
-                    `export default function App() {\n` +
-                    `  return <GeneratedApp />;\n` +
-                    `}\n`,
-            };
+        // Find main entry point (src/main.jsx or src/index.jsx) and prepend data/capture imports
+        const mainKey = Object.keys(files).find((p) => /^src\/main\.jsx?$/.test(p) || /^src\/index\.jsx?$/.test(p)) || 'src/main.jsx';
+        if (files[mainKey]) {
+            files[mainKey].code = `import "./__a2j_data.js";\nimport "./__a2j_capture.js";\n` + files[mainKey].code;
         } else {
-            // Fallback: dynamically render generated page/component files if App.* is absent
-            const componentPaths = Object.keys(files)
-                .filter((p) => /\.(jsx|tsx)$/i.test(p) && !/(__a2j_|\/(main|index)\.(jsx|tsx)$)/i.test(p))
-                .sort((a, b) => {
-                    const score = (p) => (p.includes('/pages/') ? 0 : p.includes('/components/') ? 1 : 2);
-                    return score(a) - score(b);
-                });
-
-            if (componentPaths.length === 1) {
-                files['App.js'] = {
-                    code:
-                        `import "./src/__a2j_data.js";\n` +
-                        `import "./src/__a2j_capture.js";\n` +
-                        `import DynamicView from "./${componentPaths[0]}";\n` +
-                        `export default function App() {\n` +
-                        `  return <DynamicView />;\n` +
-                        `}\n`,
-                };
-            } else if (componentPaths.length > 1) {
-                const imports = componentPaths
-                    .map((p, idx) => `import Comp${idx} from "./${p}";`)
-                    .join('\n');
-                const entries = componentPaths
-                    .map((p, idx) => `  { name: ${JSON.stringify(p.replace(/^src\//, ''))}, Component: Comp${idx} }`)
-                    .join(',\n');
-                files['App.js'] = {
-                    code:
-                        `import React, { useState } from "react";\n` +
-                        `import "./src/__a2j_data.js";\n` +
-                        `import "./src/__a2j_capture.js";\n` +
-                        `${imports}\n\n` +
-                        `const VIEWS = [\n${entries}\n];\n\n` +
-                        `export default function App() {\n` +
-                        `  const [activeIdx, setActiveIdx] = useState(0);\n` +
-                        `  const ActiveComponent = VIEWS[activeIdx]?.Component;\n` +
-                        `  return (\n` +
-                        `    <div style={{ fontFamily: "system-ui, sans-serif" }}>\n` +
-                        `      <div style={{ display: "flex", gap: "8px", padding: "10px 14px", background: "#f8fafc", borderBottom: "1px solid #e2e8f0", flexWrap: "wrap" }}>\n` +
-                        `        {VIEWS.map((v, i) => (\n` +
-                        `          <button\n` +
-                        `            key={v.name}\n` +
-                        `            onClick={() => setActiveIdx(i)}\n` +
-                        `            style={{ padding: "6px 12px", borderRadius: "6px", border: "1px solid #cbd5e1", cursor: "pointer", fontSize: "12px", fontWeight: 600, background: i === activeIdx ? "#2563eb" : "#fff", color: i === activeIdx ? "#fff" : "#334155" }}\n` +
-                        `          >\n` +
-                        `            {v.name}\n` +
-                        `          </button>\n` +
-                        `        ))}\n` +
-                        `      </div>\n` +
-                        `      <div>{ActiveComponent ? <ActiveComponent /> : null}</div>\n` +
-                        `    </div>\n` +
-                        `  );\n` +
-                        `}\n`,
-                };
-            } else {
-                let fallbackHtml = files['dist/index.html']?.code || files['index.html']?.code || '';
-                if (fallbackHtml) {
-                    // Inline any matching local CSS/JS assets from `files` so srcdoc never
-                    // requests `/assets/...` from Sandpack's origin (which returns text/html 404).
-                    fallbackHtml = fallbackHtml.replace(
-                        /<link[^>]+rel=["']stylesheet["'][^>]+href=["']([^"']+)["'][^>]*\/?>/gi,
-                        (tag, href) => {
-                            const clean = href.replace(/^\.?\//, '');
-                            const asset = files[`dist/${clean}`]?.code || files[clean]?.code;
-                            return asset ? `<style>${asset}</style>` : '';
-                        }
-                    );
-                    fallbackHtml = fallbackHtml.replace(
-                        /<script[^>]+src=["']([^"']+)["'][^>]*><\/script>/gi,
-                        (tag, src) => {
-                            const clean = src.replace(/^\.?\//, '');
-                            const asset = files[`dist/${clean}`]?.code || files[clean]?.code;
-                            return asset ? `<script type="module">${asset}</script>` : '';
-                        }
-                    );
-                    files['App.js'] = {
-                        code:
-                            `import "./src/__a2j_data.js";\n` +
-                            `import "./src/__a2j_capture.js";\n` +
-                            `const HTML_DOC = ${JSON.stringify(fallbackHtml)};\n` +
-                            `export default function App() {\n` +
-                            `  return (\n` +
-                            `    <iframe\n` +
-                            `      title="Generated UI Preview"\n` +
-                            `      srcDoc={HTML_DOC}\n` +
-                            `      style={{ width: "100%", height: "100vh", border: "none", display: "block" }}\n` +
-                            `      sandbox="allow-scripts allow-same-origin allow-forms"\n` +
-                            `    />\n` +
-                            `  );\n` +
-                            `}\n`,
-                    };
-                } else {
-                    files['App.js'] = {
-                        code:
-                            `import "./src/__a2j_data.js";\n` +
-                            `import "./src/__a2j_capture.js";\n` +
-                            `export default function App() {\n` +
-                            `  return (\n` +
-                            `    <div style={{ padding: "24px", fontFamily: "system-ui, sans-serif", color: "#334155" }}>\n` +
-                            `      <h3 style={{ margin: "0 0 8px" }}>No renderable React components found</h3>\n` +
-                            `      <p style={{ margin: 0, fontSize: "14px", color: "#64748b" }}>Loaded files: ${Object.keys(files).join(', ')}</p>\n` +
-                            `    </div>\n` +
-                            `  );\n` +
-                            `}\n`,
-                    };
-                }
-            }
+            files['src/main.jsx'] = {
+                code: `import "./__a2j_data.js";\nimport "./__a2j_capture.js";\nimport React from 'react';\nimport ReactDOM from 'react-dom/client';\nimport App from './App';\nReactDOM.createRoot(document.getElementById('root')).render(<App />);`
+            };
         }
 
         // Route axios through the real-data adapter (match any apiClient.js path).
@@ -441,6 +327,7 @@ export default function ReactPreview({ jobId }) {
         delete files['package.json'];
         delete files['vite.config.js'];
         
+        console.log('Sandpack final files:', files);
         return files;
     }, [rawFiles, tableData]);
 
@@ -738,8 +625,9 @@ export default function ReactPreview({ jobId }) {
                         options={{
                             recompileMode: 'delayed',
                             recompileDelay: 400,
-                            activeFile: 'src/App.jsx',
-                            visibleFiles: ['src/App.jsx', 'src/main.jsx'],
+                            main: 'src/main.jsx',
+                            activeFile: 'src/main.jsx',
+                            visibleFiles: ['src/main.jsx', 'src/App.jsx'],
                         }}
                     >
                         <SandpackLayout style={{
