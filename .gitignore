@@ -17,7 +17,7 @@ venv/
 # Generated files and runtime data
 outputs/
 uploads/
-storage/
+/storage/
 
 # Database files
 *.db
@@ -33,7 +33,7 @@ htmlcov/
 node_modules/
 **/node_modules/
 dist/
-build/
+/build/
 
 # System files
 .DS_Store

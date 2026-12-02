@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import './workbench.css';
 
-export default function Modal({ title, subtitle, onClose, children, actions, width = '92vw' }) {
+export default function Modal({ title, subtitle, onClose, children, actions, width = '92vw', className = '' }) {
     useEffect(() => {
         const onKey = (e) => e.key === 'Escape' && onClose?.();
         window.addEventListener('keydown', onKey);
@@ -12,7 +12,7 @@ export default function Modal({ title, subtitle, onClose, children, actions, wid
 
     return createPortal(
         <div className="wb-backdrop" onClick={onClose}>
-            <div className="wb-modal" style={{ width }} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <div className={`wb-modal ${className}`.trim()} style={{ width }} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
                 <header className="wb-header">
                     <div>
                         <h2>{title}</h2>

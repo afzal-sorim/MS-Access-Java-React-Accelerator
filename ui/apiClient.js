@@ -387,6 +387,11 @@ export async function getHistory(limit = 50) {
     return response.json();
 }
 
+export async function getBuildLogs(jobId) {
+    const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}/build-logs`);
+    return response.json();
+}
+
 // --- Analysis cache ---
 
 export async function getAnalysisCache() {
