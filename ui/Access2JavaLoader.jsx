@@ -1,109 +1,145 @@
-import React, { memo, useEffect, useRef, useState } from 'react';
-import { Timer } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Blocks,
+  Check,
+  Circle,
+  Cpu,
+  Database,
+  Layout,
+  ShieldCheck,
+  Sparkles,
+  Table2,
+  Timer,
+} from 'lucide-react';
 import './Access2JavaLoader.css';
 
+const ANALYSIS_CARDS = [
+  { title: 'Engine Init', icon: Sparkles },
+  { title: 'Tables & Queries', icon: Database },
+  { title: 'Relationships', icon: Table2 },
+  { title: 'Forms & Reports', icon: Layout },
+  { title: 'VBA & Macros', icon: Cpu },
+  { title: 'Discovery', icon: ShieldCheck },
+];
+const PIPELINE_CARD_TITLES = ['Engine Init', 'Schema Mapping', 'SQL & JPA', 'Spring API', 'React UI', 'Build & Package'];
+
 export default function Access2JavaLoader({ isVisible = true, ...props }) {
-  // Hooks must not run conditionally: render the inner component only when visible.
   if (!isVisible) return null;
   return <Access2JavaLoaderInner {...props} />;
 }
 
-function Access2JavaLoaderInner({ 
+function Access2JavaLoaderInner({
   databaseName = 'Database.accdb',
+  fileSize,
+  jobId,
   scannedData = null,
   isComplete = false,
   onDurationRecorded = null,
   customStages = null,
   estimatedTimeSeconds = null,
-  fullScreen = false
+  progressPercent = null,
+  statusText = null,
+  elapsedLabel = null,
+  durationHint = null,
+  completionMessage = 'Analysis complete. Discovery results are ready.',
+  logTitle = 'access2java-analysis.log',
+  fullScreen = false,
 }) {
-  const [percentage, setPercentage] = useState(estimatedTimeSeconds ? 0 : 12);
+  const [percentage, setPercentage] = useState(
+    typeof progressPercent === 'number' ? progressPercent : estimatedTimeSeconds ? 0 : 12,
+  );
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
-
-  const dynamicStages = [
-    {
-      label: `Reading database binary catalog (${databaseName})...`,
-      targetPct: 20
-    },
-    {
-      label: `Extracting relational tables & schema definitions...`,
-      targetPct: 40
-    },
-    {
-      label: `Parsing SQL queries & join expressions...`,
-      targetPct: 60
-    },
-    {
-      label: `Analyzing UI forms & report layouts...`,
-      targetPct: 75
-    },
-    {
-      label: `Inspecting VBA business logic & procedures...`,
-      targetPct: 88
-    },
-    {
-      label: `Building dependency graph & finalizing discovery...`,
-      targetPct: 100
-    }
-  ];
-
-  const activeStages = customStages || dynamicStages;
-
+  const [logEntries, setLogEntries] = useState([]);
   const elapsedSecondsRef = useRef(0);
+  const onDurationRecordedRef = useRef(onDurationRecorded);
+  const progressPercentRef = useRef(progressPercent);
+  const startTimeRef = useRef(Date.now());
+
+  const dynamicStages = useMemo(() => [
+    { label: `Reading database binary catalog (${databaseName})...`, category: 'Engine Bootstrap', targetPct: 20 },
+    { label: 'Extracting relational tables & schema definitions...', category: 'Tables & Queries', targetPct: 40 },
+    { label: 'Parsing SQL queries & join expressions...', category: 'Relationships & SQL', targetPct: 60 },
+    { label: 'Analyzing UI forms & report layouts...', category: 'Forms & Reports', targetPct: 75 },
+    { label: 'Inspecting VBA business logic & procedures...', category: 'VBA & Macros', targetPct: 88 },
+    { label: 'Building dependency graph & finalizing discovery...', category: 'Discovery Summary', targetPct: 100 },
+  ], [databaseName]);
+  const activeStages = customStages || dynamicStages;
+  const stageCards = customStages
+    ? customStages.map((stage, index) => ({
+        title: stage.shortTitle || PIPELINE_CARD_TITLES[index] || stage.label.split(/[&,.]/)[0].trim(),
+        icon: ANALYSIS_CARDS[index % ANALYSIS_CARDS.length].icon,
+      }))
+    : ANALYSIS_CARDS;
+  const activeStagesRef = useRef(activeStages);
+
+  useEffect(() => {
+    activeStagesRef.current = activeStages;
+  }, [activeStages]);
+
+  useEffect(() => {
+    progressPercentRef.current = progressPercent;
+  }, [progressPercent]);
+
+  const discoveredObjectCount = useMemo(() => {
+    if (!scannedData) return 0;
+    return ['tables', 'queries', 'forms', 'reports', 'vba', 'macros', 'dependencies']
+      .reduce((total, key) => {
+        const category = scannedData[key];
+        const count = Number(category?.count);
+        return total + (Number.isFinite(count) && count > 0
+          ? count
+          : Array.isArray(category?.items) ? category.items.length : 0);
+      }, 0);
+  }, [scannedData]);
 
   useEffect(() => {
     elapsedSecondsRef.current = elapsedSeconds;
   }, [elapsedSeconds]);
 
-  const onDurationRecordedRef = useRef(onDurationRecorded);
   useEffect(() => {
     onDurationRecordedRef.current = onDurationRecorded;
   }, [onDurationRecorded]);
 
-  // When loader unmounts, accurately pass elapsed loader time once
-  useEffect(() => {
-    return () => {
-      if (typeof onDurationRecordedRef.current === 'function' && elapsedSecondsRef.current > 0) {
-        const secs = elapsedSecondsRef.current;
-        const h = String(Math.floor(secs / 3600)).padStart(2, '0');
-        const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
-        const s = String(secs % 60).padStart(2, '0');
-        onDurationRecordedRef.current(`${h}:${m}:${s}`);
-      }
-    };
+  useEffect(() => () => {
+    if (typeof onDurationRecordedRef.current === 'function' && elapsedSecondsRef.current > 0) {
+      const secs = elapsedSecondsRef.current;
+      const h = String(Math.floor(secs / 3600)).padStart(2, '0');
+      const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      onDurationRecordedRef.current(`${h}:${m}:${s}`);
+    }
   }, []);
 
   useEffect(() => {
-    const startTime = Date.now();
     const interval = setInterval(() => {
-      const elapsedMs = Date.now() - startTime;
-      const elapsedSec = Math.floor(elapsedMs / 1000);
+      const stages = activeStagesRef.current;
+      const elapsedSec = Math.floor((Date.now() - startTimeRef.current) / 1000);
       setElapsedSeconds(elapsedSec);
 
       if (isComplete) {
         setPercentage(100);
-        setCurrentStepIdx(activeStages.length - 1);
-      } else {
-        let progressVal;
-        if (estimatedTimeSeconds) {
-            progressVal = Math.min(99, (elapsedSec / estimatedTimeSeconds) * 100);
-        } else {
-            progressVal = 12 + 83 * (1 - Math.exp(-elapsedSec / 16));
-        }
-        
-        const newPct = Math.min(estimatedTimeSeconds ? 99 : 95, Math.round(progressVal));
-        setPercentage(newPct);
-
-        // Calculate current step index based on progress and activeStages
-        let stepIdx = 0;
-        for (let i = 0; i < activeStages.length; i++) {
-            if (newPct >= (activeStages[i].targetPct || ((i + 1) / activeStages.length * 100))) {
-                stepIdx = i;
-            }
-        }
-        setCurrentStepIdx(Math.min(stepIdx, activeStages.length - 1));
+        setCurrentStepIdx(stages.length - 1);
+        return;
       }
+
+      const progressValue = progressPercentRef.current !== null
+        ? progressPercentRef.current
+        : estimatedTimeSeconds
+          ? Math.min(99, (elapsedSec / estimatedTimeSeconds) * 100)
+          : 12 + 83 * (1 - Math.exp(-elapsedSec / 16));
+      const newPercentage = Math.min(
+        progressPercentRef.current !== null ? 99 : estimatedTimeSeconds ? 99 : 95,
+        Math.max(0, Math.round(progressValue)),
+      );
+      setPercentage(newPercentage);
+
+      let stepIndex = 0;
+      for (let index = 0; index < stages.length; index += 1) {
+        const target = stages[index].targetPct || ((index + 1) / stages.length * 100);
+        if (newPercentage >= target) stepIndex = index;
+      }
+      setCurrentStepIdx(Math.min(stepIndex, stages.length - 1));
     }, 100);
 
     return () => clearInterval(interval);
@@ -111,108 +147,158 @@ function Access2JavaLoaderInner({
 
   const currentStage = activeStages[currentStepIdx] || activeStages[0];
 
+  useEffect(() => {
+    if (!currentStage) return;
+    const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+    const seconds = String(elapsedSeconds % 60).padStart(2, '0');
+    const tenths = Math.floor((Date.now() % 1000) / 100);
+    const prefix = isComplete ? 'DONE' : customStages ? 'PIPELINE' : 'ANALYSIS';
+    const message = isComplete
+      ? completionMessage
+      : statusText || currentStage.label;
+    const id = `${prefix}-${currentStepIdx}-${isComplete}-${message}`;
+
+    setLogEntries((entries) => {
+      const nextEntry = `[${minutes}:${seconds}.${tenths}] [${prefix}] ${message}`;
+      if (entries[entries.length - 1]?.id === id) return entries;
+      return [...entries, { id, message: nextEntry }].slice(-4);
+    });
+  }, [currentStage, currentStepIdx, elapsedSeconds, isComplete, customStages, statusText, completionMessage]);
+
   const formatTimer = (secs) => {
     const mm = String(Math.floor(secs / 60)).padStart(2, '0');
     const ss = String(secs % 60).padStart(2, '0');
     return `${mm}:${ss}`;
   };
 
+  const objectSummary = discoveredObjectCount > 0
+    ? `${discoveredObjectCount} objects discovered`
+    : customStages ? 'Modernization in progress' : 'Scanning Access objects';
+
   return (
     <div className={`a2j-loader-overlay${fullScreen ? ' a2j-loader-overlay-fullscreen' : ''}`}>
-      <div className="a2j-loader-container">
-        {/* Animated 3D Logo Rings */}
-        <div className="a2j-loader-rings">
-          <div className="a2j-loader-halo" />
-
-          <svg width="140" height="140" viewBox="0 0 150 150" className="a2j-loader-ring-svg">
-            <defs>
-              <linearGradient id="a2jArcGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#991B1B" />
-                <stop offset="45%" stopColor="#D97706" />
-                <stop offset="100%" stopColor="#3730A3" />
-              </linearGradient>
-            </defs>
-            <circle cx="75" cy="75" r="60" fill="none" stroke="#eef1f6" strokeWidth="2.5" />
-            <g className="a2j-loader-ring-outer">
-              <circle
-                cx="75" cy="75" r="60" fill="none"
-                stroke="url(#a2jArcGradient)" strokeWidth="3.5" strokeLinecap="round"
-                strokeDasharray="150 227"
-              />
-              <circle cx="75" cy="15" r="5.5" fill="#991B1B" />
-            </g>
-            <g className="a2j-loader-ring-inner" opacity={0.28}>
-              <circle
-                cx="75" cy="75" r="47" fill="none"
-                stroke="#3730A3" strokeWidth="1.5" strokeDasharray="3 8"
-              />
-            </g>
-          </svg>
-
-          {/* Centered Java Teacup Icon (Exactly matching reference logo) */}
-          <div className="a2j-loader-center-content" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg 
-              width="44" 
-              height="44" 
-              viewBox="0 0 128 128" 
-              style={{ 
-                display: 'block', 
-                overflow: 'visible',
-                filter: 'drop-shadow(0 2px 6px rgba(55, 48, 163, 0.15))' 
-              }}
-            >
-              {/* Saucer / Base Arcs (Java Blue) */}
-              <path fill="#5382A1" d="M47.617 98.12s-4.767 2.774 3.397 3.71c9.892 1.13 14.947.968 25.845-1.092 0 0 2.871 1.795 6.873 3.351-24.439 10.47-55.308-.607-36.115-5.969zm-2.988-13.665s-5.348 3.959 2.823 4.805c10.567 1.091 18.91 1.18 33.354-1.6 0 0 1.993 2.025 5.132 3.131-29.542 8.64-62.446.68-41.309-6.336z"/>
-              {/* Right Steam Flame (Java Orange) */}
-              <path fill="#E76F00" d="M69.802 61.271c6.025 6.935-1.58 13.17-1.58 13.17s15.289-7.891 8.269-17.777c-6.559-9.215-11.587-13.792 15.635-29.58 0 .001-42.731 10.67-22.324 34.187z"/>
-              {/* Cup Rim & Handle (Java Blue) */}
-              <path fill="#5382A1" d="M102.123 108.229s3.529 2.91-3.888 5.159c-14.102 4.272-58.706 5.56-71.094.171-4.451-1.938 3.899-4.625 6.526-5.192 2.739-.593 4.303-.485 4.303-.485-4.953-3.487-32.013 6.85-13.743 9.815 49.821 8.076 90.817-3.637 77.896-9.468zM49.912 70.294s-22.686 5.389-8.033 7.348c6.188.828 18.518.638 30.011-.326 9.39-.789 18.813-2.474 18.813-2.474s-3.308 1.419-5.704 3.053c-23.042 6.061-67.544 3.238-54.731-2.958 10.832-5.239 19.644-4.643 19.644-4.643zm40.697 22.747c23.421-12.167 12.591-23.86 5.032-22.285-1.848.385-2.677.72-2.677.72s.688-1.079 2-1.543c14.953-5.255 26.451 15.503-4.823 23.725 0-.002.359-.327.468-.617z"/>
-              {/* Main Left Steam Flame (Java Orange) */}
-              <path fill="#E76F00" d="M76.491 1.587S89.459 14.563 64.188 34.51c-20.266 16.006-4.621 25.13-.007 35.559-11.831-10.673-20.509-20.07-14.688-28.815C58.041 28.42 81.722 22.195 76.491 1.587z"/>
-              {/* Bottom Saucer Curve (Java Blue) */}
-              <path fill="#5382A1" d="M52.214 126.021c22.476 1.437 57-.8 57.817-11.436 0 0-1.571 4.032-18.577 7.231-19.186 3.612-42.854 3.191-56.887.874 0 .001 2.875 2.381 17.647 3.331z"/>
-            </svg>
+      <div className="a2j-loader-card">
+        <header className="a2j-loader-header">
+          <div className="a2j-loader-context">
+            <span className="a2j-loader-pill a2j-loader-job-pill">
+              <span className="a2j-loader-live-dot" />
+              <span>{jobId ? 'Job' : 'Analysis'}</span>
+              {jobId && <strong>{String(jobId).slice(0, 8)}</strong>}
+            </span>
+            <span className="a2j-loader-pill a2j-loader-file-pill">
+              <Database size={14} aria-hidden="true" />
+              <span className="a2j-loader-file-name">{databaseName}</span>
+              {fileSize && <span className="a2j-loader-file-size">{fileSize}</span>}
+            </span>
           </div>
-        </div>
+          <span className="a2j-loader-pill a2j-loader-objects-pill">
+            <Cpu size={14} aria-hidden="true" />
+            {objectSummary}
+          </span>
+        </header>
 
-        {/* Wordmark Title */}
-        <div className="a2j-loader-wordmark">
-          <div className="a2j-loader-title">
-            <span className="a2j-loader-title-red">access</span>
-            <span className="a2j-loader-title-orange">2</span>
-            <span className="a2j-loader-title-indigo">Java</span>
-          </div>
-          <div className="a2j-loader-underline" />
-          <div className="a2j-loader-tagline">MIGRATE. MODERNIZE. FUTURE-READY.</div>
-        </div>
-
-        {/* Dynamic Continuous Progress Bar with Live Percentage Counter */}
-        <div className="a2j-loader-progress-section">
-          <div className="a2j-loader-progress-labels">
-            <span className="a2j-loader-stage-indicator">Stage {currentStepIdx + 1} of {activeStages.length}</span>
-            <span className="a2j-loader-percentage-indicator">{percentage}%</span>
-          </div>
-
-          <div className="a2j-loader-progress-track">
-            <div 
-              className="a2j-loader-progress-fill" 
-              style={{ width: `${percentage}%` }}
-            >
-              <div className="a2j-loader-progress-shimmer" />
+        <div className="a2j-loader-brand">
+          <div className="a2j-loader-flow" aria-hidden="true">
+            <div className="a2j-loader-endpoint a2j-loader-source">
+              <Database size={23} />
+              <span className="a2j-loader-endpoint-tag">ACCESS</span>
+              <small>Legacy DB</small>
+            </div>
+            <div className="a2j-loader-stream a2j-loader-stream-in"><i /><i /><i /></div>
+            <div className="a2j-loader-orbit">
+              <span className="a2j-loader-orbit-halo" />
+              <svg viewBox="0 0 120 120" role="presentation">
+                <circle cx="60" cy="60" r="54" className="a2j-loader-orbit-track" />
+                <circle cx="60" cy="60" r="54" className="a2j-loader-orbit-arc" />
+                <circle cx="60" cy="6" r="4" className="a2j-loader-orbit-node" />
+                <circle cx="60" cy="60" r="38" className="a2j-loader-orbit-core" />
+                <path d="M47 48h24v10a12 12 0 0 1-24 0V48Zm24 4h4a5 5 0 0 1 0 10h-4M45 75c8 3 22 3 30 0M49 79c6 2 16 2 22 0" className="a2j-loader-cup" />
+                <path d="M54 43c-2-4 2-6 0-10m6 8c-2-4 2-6 0-10m6 12c-2-4 2-6 0-10" className="a2j-loader-steam" />
+              </svg>
+            </div>
+            <div className="a2j-loader-stream a2j-loader-stream-out"><i /><i /><i /></div>
+            <div className="a2j-loader-endpoint a2j-loader-target">
+              <Blocks size={23} />
+              <span className="a2j-loader-endpoint-tag">SPRING + UI</span>
+              <small>Modern Stack</small>
             </div>
           </div>
+          <div className="a2j-loader-wordmark">
+            <h1><span>access</span><strong>2Java</strong></h1>
+            <span className="a2j-loader-underline" />
+            <p>Migrate. Modernize. Future-ready.</p>
+          </div>
         </div>
 
-        {/* Dynamic Status Message */}
-        <div className="a2j-loader-status-text" role="status" aria-live="polite">
-          {currentStage.label}
-        </div>
+        <section className="a2j-loader-progress-section" aria-label="Analysis progress">
+          <div className="a2j-loader-progress-labels">
+            <div>
+              <span className="a2j-loader-stage-indicator">
+                {isComplete ? `Completed · ${activeStages.length} of ${activeStages.length}` : `Stage ${currentStepIdx + 1} of ${activeStages.length}`}
+              </span>
+              <span className="a2j-loader-stage-category">{currentStage?.category || (isComplete ? 'Discovery ready' : 'Analyzing application')}</span>
+            </div>
+            <strong className="a2j-loader-percentage-indicator">{percentage}%</strong>
+          </div>
+          <div
+            className="a2j-loader-progress-track"
+            role="progressbar"
+            aria-valuenow={percentage}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Analysis completion"
+          >
+            <div className="a2j-loader-progress-fill" style={{ width: `${percentage}%` }}>
+              <span />
+            </div>
+          </div>
+          <div className={`a2j-loader-status-row${isComplete ? ' is-complete' : ''}`} role="status" aria-live="polite">
+            <span className="a2j-loader-status-dot">{isComplete ? <Check size={10} /> : <Circle size={8} />}</span>
+            <p>{isComplete ? completionMessage : statusText || currentStage?.label}</p>
+            <span className="a2j-loader-timer-pill"><Timer size={14} aria-hidden="true" />{elapsedLabel || formatTimer(elapsedSeconds)}</span>
+            {durationHint && <span className="a2j-loader-duration-hint">{durationHint}</span>}
+          </div>
+        </section>
 
-        {/* Elapsed Timer Pill */}
-        <div className="a2j-loader-timer-pill">
-          <Timer size={14} aria-hidden="true" />
-          <span>{formatTimer(elapsedSeconds)}</span>
-        </div>
+        <section className="a2j-loader-stages" aria-label="Analysis stages">
+          {stageCards.map((stage, index) => {
+            const StageIcon = stage.icon;
+            const isDone = isComplete || index < currentStepIdx;
+            const isActive = !isComplete && index === currentStepIdx;
+            const stageStart = index === 0
+              ? 0
+              : activeStages[index].targetPct || (index / activeStages.length * 100);
+            const stageEnd = activeStages[index + 1]?.targetPct || ((index + 1) / activeStages.length * 100);
+            const stageProgress = Math.min(100, Math.max(0, ((percentage - stageStart) / (stageEnd - stageStart)) * 100));
+            return (
+              <div
+                className={`a2j-loader-stage-card${isDone ? ' is-done' : ''}${isActive ? ' is-active' : ''}`}
+                key={`${stage.title}-${index}`}
+                aria-current={isActive ? 'step' : undefined}
+              >
+                <span className="a2j-loader-stage-check">
+                  {isDone ? <Check size={12} /> : <StageIcon size={12} />}
+                </span>
+                <span className="a2j-loader-stage-title">{stage.title}</span>
+                <StageIcon className="a2j-loader-stage-icon" size={14} aria-hidden="true" />
+                <span className="a2j-loader-stage-bar"><i style={{ width: isDone ? '100%' : isActive ? `${stageProgress}%` : '0%' }} /></span>
+              </div>
+            );
+          })}
+        </section>
+
+        <section className="a2j-loader-console" aria-label="Live analysis activity">
+          <div className="a2j-loader-console-header">
+            <span className="a2j-loader-console-title">
+              <i /><i /><i />
+              <strong>{logTitle}</strong>
+            </span>
+            <span>{customStages ? `${percentage}% complete` : `${discoveredObjectCount} objects found`}</span>
+          </div>
+          <div className="a2j-loader-console-feed" aria-live="polite">
+            {logEntries.map((entry) => <p key={entry.id}>{entry.message}</p>)}
+          </div>
+        </section>
       </div>
     </div>
   );

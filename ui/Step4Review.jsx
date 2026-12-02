@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import ReactDOM from 'react-dom';
-import { useWizard, isUiConfigTable, filterUiConfigTables } from './WizardContext';
+import { useWizard, isHiddenTable, filterHiddenTables } from './WizardContext';
 import { getReport, getJobDiscovery } from './apiClient';
 import { formatNumber } from './helpers';
 import { getScope, isInScope } from './migrationScope';
@@ -413,6 +413,9 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
                 confidence: 0.7, conversion, reason: `${o.name} was discovered during analysis.`,
             }));
         });
+        const hiddenTables = res.hidden_tables?.length ? res.hidden_tables
+            : res.system_tables?.length ? res.system_tables
+                : prog.hiddenTables?.items || prog.systemTables?.items || [];
         return {
             supportability,
             tables_detail: tables.map(t => ({
@@ -421,6 +424,7 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
                 columns: Array.isArray(t.columns) ? t.columns.length : (t.columns || 0),
                 is_linked: !!t.is_linked,
             })),
+            hidden_tables: hiddenTables,
         };
     };
 
@@ -473,6 +477,11 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
             const step2Tables = (state.analysisResult?.tables?.length ? state.analysisResult.tables : null)
                 || state.analysisProgress?.tables?.items || [];
             const discoveryTables = (discovery.tables || []).length ? discovery.tables : step2Tables;
+            report.hidden_tables = discovery.hidden_tables?.length ? discovery.hidden_tables
+                : discovery.system_tables?.length ? discovery.system_tables
+                    : state.analysisResult?.hidden_tables?.length ? state.analysisResult.hidden_tables
+                        : state.analysisResult?.system_tables?.length ? state.analysisResult.system_tables
+                            : state.analysisProgress?.hiddenTables?.items || state.analysisProgress?.systemTables?.items || [];
             if (!(report.tables_detail || []).length && discoveryTables.length) {
                 report.tables_detail = discoveryTables
                     .map(t => (typeof t === 'string' ? { name: t } : t))
@@ -514,13 +523,24 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
 
     // Transformation logic (simplified for brevity)
     const transformReportData = (report) => {
+        const hiddenTables = (report.hidden_tables?.length ? report.hidden_tables : report.system_tables) || [];
+        const hiddenNames = new Set(hiddenTables.map(table =>
+            String(typeof table === 'string' ? table : table?.name || '').toLowerCase()
+        ).filter(Boolean));
         // Normalise category casing ("table", "Query", ...) so counts match.
-        // Drop Access UI/XML config tables (USysRibbons, MSys*, USys*) — not business data.
+        // Keep hidden tables in a separate opt-in list rather than selecting them by default.
         const supportability = (report.supportability || []).map(s => ({
             ...s,
             category: String(s.category || '').toUpperCase(),
-        })).filter(s => !(s.category === 'TABLE' && isUiConfigTable(s.object)));
-        report = { ...report, tables_detail: filterUiConfigTables(report.tables_detail || []) };
+        })).filter(s => !(s.category === 'TABLE' && (
+            isHiddenTable(s.object) || hiddenNames.has(String(s.object || '').toLowerCase())
+        )));
+        report = {
+            ...report,
+            tables_detail: filterHiddenTables(report.tables_detail || []).filter(
+                table => !hiddenNames.has(String(table.name || '').toLowerCase())
+            ),
+        };
         const funcSummaries = report.functionality_summaries || [];
         const summaryMap = new Map(funcSummaries.map(s => [s.object_name, s]));
 
@@ -564,14 +584,39 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
             .map(t => ({ object: t.name, category: 'TABLE', status: 'SUPPORTED', risk: 'LOW', confidence: 0.9, conversion: 'ENTITY',
                          reason: `${t.name} is a ${t.is_linked ? 'linked' : 'local'} table with ${t.columns} column(s).` }));
 
-        return {
-            tables: [...supportTables, ...extraTables].map((s, i) => {
+        const visibleTables = [...supportTables, ...extraTables].map((s, i) => {
                 const summary = summaryMap.get(s.object);
                 return {
                     id: `table-${i}`, name: s.object, category: 'tables', recordCount: tableRecordCount(s.object, summary), target: 'PostgreSQL Table', status: s.status, risk: s.risk, confidence: s.confidence, reason: enhanceReason(s), conversion: s.conversion, selected: true,
                     aiReason: summary?.description, humanAction: summary?.human_action
                 };
-            }),
+            });
+        const hiddenReviewTables = hiddenTables.map((table, i) => {
+            const item = typeof table === 'string' ? { name: table } : table;
+            const name = item?.name;
+            const rowCount = item?.row_count ?? item?.records;
+            const columnCount = Array.isArray(item?.columns) ? item.columns.length : (item?.columns || 0);
+            return {
+                id: `hidden-table-${i}`,
+                name,
+                category: 'tables',
+                recordCount: rowCount === undefined || rowCount === null ? '—' : formatNumber(rowCount),
+                target: 'PostgreSQL Table',
+                status: 'SUPPORTED_WITH_REVIEW',
+                risk: item?.is_system ? 'HIGH' : 'MEDIUM',
+                confidence: 1,
+                reason: `${item?.excluded_reason || 'Access table marked hidden'}. Select this table to include it in migration.`,
+                conversion: 'ENTITY',
+                selected: false,
+                isHidden: true,
+                columnCount,
+                aiReason: item?.description,
+                humanAction: 'Optional: select to migrate this hidden table.',
+            };
+        }).filter(table => table.name);
+
+        return {
+            tables: [...visibleTables, ...hiddenReviewTables],
             queries: supportability.filter(s => s.category === 'QUERY').map((s, i) => {
                 const summary = summaryMap.get(s.object);
                 return {
@@ -716,6 +761,10 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
     const currentSelectedCount = useMemo(() => {
         return currentObjects.filter(o => o.status !== 'UNSUPPORTED' && o.status !== 'FAILED_EXTRACTION' && selectedObjects.has(o.id)).length;
     }, [currentObjects, selectedObjects]);
+    const selectedHiddenCount = useMemo(
+        () => (reviewData.tables || []).filter(o => o.isHidden && selectedObjects.has(o.id)).length,
+        [reviewData.tables, selectedObjects]
+    );
 
     const handleSelectAll = () => {
         const selectable = currentObjects.filter(o => o.status !== 'UNSUPPORTED' && o.status !== 'FAILED_EXTRACTION');
@@ -1030,6 +1079,7 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
                                 <div className="mr-toolbar-stats">
                                     Objects: <b>{totalObjectsCount}</b>
                                     <span>Mapped: <b>{mappedCount}</b></span>
+                                    <span>Hidden selected: <b>{selectedHiddenCount}</b></span>
                                     <span>Ready: <span className="mr-pill success">{readyPct}%</span></span>
                                 </div>
                             </div>
@@ -1072,6 +1122,7 @@ export default function Step4Review({ onOpenExplorer, onOpenErDiagram }) {
                                                         <div className="mr-obj">
                                                             <Table2 size={16} className="mr-obj-icon" />
                                                             <span className="mr-obj-name">{obj.name}</span>
+                                                            {obj.isHidden && <span className="mr-pill warning">Hidden · opt-in</span>}
                                                         </div>
                                                     </td>
                                                     <td><span className="mr-count">{obj.recordCount}</span></td>

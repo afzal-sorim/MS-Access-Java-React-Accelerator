@@ -72,7 +72,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from converter.app.perf import metrics as perf_metrics, load_json_cached, paginate
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from contextlib import asynccontextmanager
 
@@ -238,6 +238,7 @@ class ConversionConfig(BaseModel):
     generate_frontend: bool = True
     generate_backend: bool = True
     generate_database: bool = True
+    include_hidden_tables: list[str] = Field(default_factory=list)
     # Reuse a cached analysis of the same application (same file contents).
     # Set to False to force a fresh MS Access extraction.
     use_analysis_cache: bool = True
@@ -254,10 +255,15 @@ class _SkipValidation(Exception):
 
 def _read_job_scope(job_dir: Path) -> dict:
     """Return the migration scope saved for a job (defaults to everything)."""
-    scope = {"frontend": True, "backend": True, "database": True}
+    scope = {"frontend": True, "backend": True, "database": True, "include_hidden_tables": []}
     try:
         data = json.loads((job_dir / SCOPE_FILE_NAME).read_text(encoding="utf-8"))
-        scope.update({k: bool(v) for k, v in data.items() if k in scope})
+        scope.update({k: bool(data[k]) for k in ("frontend", "backend", "database") if k in data})
+        hidden_tables = data.get("include_hidden_tables", [])
+        if isinstance(hidden_tables, list):
+            scope["include_hidden_tables"] = list(dict.fromkeys(
+                name.strip() for name in hidden_tables if isinstance(name, str) and name.strip()
+            ))
     except Exception:
         pass
     return scope
@@ -746,7 +752,43 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
         await update_state(JobState.ANALYZING, "building_ir", 25.0, f"Building canonical Intermediate Representation (AIR) for {job.project_name}...")
         ir_log = await log_build("ir", "build_ir")
 
-        app_ir = await asyncio.to_thread(build_ir, job.extraction_path)
+        ir_extraction_path = job.extraction_path
+        selected_hidden_tables = {
+            name.casefold() for name in scope.get("include_hidden_tables", [])
+        }
+        if selected_hidden_tables:
+            hidden_inventory = extraction.get("hidden_tables") or extraction.get("system_tables", [])
+            hidden_by_name = {
+                str(table.get("name", "")).casefold(): table
+                for table in hidden_inventory
+                if isinstance(table, dict) and table.get("name")
+            }
+            missing_tables = selected_hidden_tables - hidden_by_name.keys()
+            incomplete_tables = [
+                name for name in selected_hidden_tables & hidden_by_name.keys()
+                if not isinstance(hidden_by_name[name].get("columns"), list)
+                or hidden_by_name[name].get("schema_complete") is False
+            ]
+            if missing_tables or incomplete_tables:
+                unavailable = sorted(missing_tables | set(incomplete_tables))
+                raise ValueError(
+                    "Selected hidden table metadata is unavailable; re-run Discovery before "
+                    f"migration: {', '.join(unavailable)}"
+                )
+            generation_extraction = dict(extraction)
+            generation_extraction["tables"] = [
+                *extraction.get("tables", []),
+                *(
+                    table for table in hidden_inventory
+                    if isinstance(table, dict)
+                    and str(table.get("name", "")).casefold() in selected_hidden_tables
+                ),
+            ]
+            ir_extraction_path = extract_dir / "generation-extraction.json"
+            ir_extraction_path.write_text(
+                json.dumps(generation_extraction, default=str), encoding="utf-8"
+            )
+        app_ir = await asyncio.to_thread(build_ir, ir_extraction_path)
         app_ir.application_name = job.project_name
         job.ir_path = str(job_dir / "application_ir.json")
 
@@ -856,7 +898,11 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
         review_flags: dict = {}
         try:
             excluded_tables, review_flags = await asyncio.to_thread(
-                classify_tables_detailed, app_ir, (extraction or {}).get("table_data") or {})
+                classify_tables_detailed,
+                app_ir,
+                (extraction or {}).get("table_data") or {},
+                selected_hidden_tables,
+            )
         except Exception as exc:
             logger.warning("Job %s: table classification failed: %s", job_id, exc)
             excluded_tables = {}
@@ -1445,6 +1491,7 @@ async def _start_job(
             "frontend": bool(getattr(config, "generate_frontend", True)),
             "backend": bool(getattr(config, "generate_backend", True)),
             "database": bool(getattr(config, "generate_database", True)),
+            "include_hidden_tables": config.include_hidden_tables,
         }), encoding="utf-8")
         if not getattr(config, "use_analysis_cache", True):
             (scope_dir / ".extract").mkdir(parents=True, exist_ok=True)
@@ -1872,6 +1919,8 @@ async def get_job_discovery(
         for t in ir_data["tables"]:
             tables.append({
                 "name": t.get("name"),
+                "is_hidden": t.get("is_hidden", False),
+                "is_system": t.get("is_system", False),
                 "columns": [
                     {
                         "name": c.get("name"),
@@ -1889,7 +1938,12 @@ async def get_job_discovery(
         tables = extraction.get("tables", [])
 
     relationships = ir_data.get("relationships") or extraction.get("relationships", [])
-    tables = [t for t in tables if not is_excluded_table(t.get("name") if isinstance(t, dict) else t)]
+    tables = [
+        t for t in tables
+        if not (isinstance(t, dict) and (t.get("is_hidden") or t.get("is_system")))
+        and not is_excluded_table(t.get("name") if isinstance(t, dict) else t)
+    ]
+    hidden_tables = extraction.get("hidden_tables") or extraction.get("system_tables", [])
 
     page_meta: dict = {}
 
@@ -1901,6 +1955,8 @@ async def get_job_discovery(
     return {
         "job_id": job.id,
         "tables": _page("tables", tables),
+        "hidden_tables": _page("hidden_tables", hidden_tables),
+        "system_tables": _page("system_tables", hidden_tables),
         "queries": _page("queries", extraction.get("queries", [])),
         "forms": _page("forms", extraction.get("forms", [])),
         "reports": _page("reports", extraction.get("reports", [])),
@@ -1910,6 +1966,8 @@ async def get_job_discovery(
         "pagination": page_meta,
         "statistics": {
             "tables": len(tables) if tables else (job.tables_count or 0),
+            "hidden_tables": len(hidden_tables),
+            "system_tables": len(hidden_tables),
             "queries": _object_count(extraction, "queries", job.queries_count),
             "forms": _object_count(extraction, "forms", job.forms_count),
             "reports": _object_count(extraction, "reports", job.reports_count),

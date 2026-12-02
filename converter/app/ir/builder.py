@@ -174,12 +174,14 @@ class IRBuilder:
         """Build TableIR from raw table data."""
         table = TableIR(
             name=data["name"],
+            is_hidden=bool(data.get("is_hidden", False)),
+            is_system=bool(data.get("is_system", False)),
             is_linked=data.get("is_linked", False),
             connect_string=data.get("connect"),
             source_table_name=data.get("source_table_name"),
             row_count=data.get("row_count"),
             description=data.get("description"),
-            role=self._determine_table_role(data),
+            role=TableRole.SYSTEM if data.get("is_system") else self._determine_table_role(data),
         )
 
         # Build columns

@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useWizard } from './WizardContext';
 import { WIZARD_STEPS } from './constants';
 import { parseAccessFile } from './accessParser';
@@ -9,7 +9,6 @@ import Step2Analyze from './Step2Analyze';
 import Step3Configure from './Step3Configure';
 import Step5Generate from './Step5Generate';
 import Step6Summary from './Step6Summary';
-import Access2JavaLoader from './Access2JavaLoader';
 import { 
     ChevronRight, ChevronDown, Database, Sparkles, PanelLeftClose, PanelLeftOpen, CheckCircle2, ShieldCheck, Cpu,
     Table, Layout, FileText, PlaySquare, Code, Share2, GitFork, BookOpen, Layers, History
@@ -17,6 +16,8 @@ import {
 import HistoryPanel from './HistoryPanel';
 import LlmUsagePopup from './LlmUsagePopup';
 import ErrorBoundary from './ErrorBoundary';
+
+const RESULT_PROGRESS_MIN_MS = 10_000;
 
 /* ── Per-step SVG icons ─────────────────────────────────────────── */
 const STEP_ICONS = [
@@ -70,6 +71,7 @@ const CheckIcon = () => (
 export default function WizardContainer() {
     const { state, actions } = useWizard();
     const { currentStep } = state;
+    const [resultDelayElapsed, setResultDelayElapsed] = useState(false);
     // Sidebar is OPEN by default. Toggles ONLY when clicking the toggle button (hover animation removed).
     const [isCollapsed, setIsCollapsed] = useState(false);
     const isExpanded = !isCollapsed;
@@ -81,16 +83,25 @@ export default function WizardContainer() {
     // Track whether user has viewed/reached Human Intervention on Step 5 before enabling Start New Conversion
     const [canStartNewConversion, setCanStartNewConversion] = useState(false);
 
-    // Track dummy loader state for Step 4 -> 5 transition
-    const [isGeneratingLoaderVisible, setIsGeneratingLoaderVisible] = useState(false);
+    useEffect(() => {
+        if (currentStep !== 5) {
+            setResultDelayElapsed(false);
+            return undefined;
+        }
+        setResultDelayElapsed(false);
+        const timer = window.setTimeout(() => setResultDelayElapsed(true), RESULT_PROGRESS_MIN_MS);
+        return () => window.clearTimeout(timer);
+    }, [currentStep]);
 
     const renderStepContent = () => {
         switch (currentStep) {
             case 1: return <Step1SelectApplication />;
             case 2: return <Step2Analyze />;
             case 3: return <Step3Configure />;
-            case 4: return <Step5Generate />;
-            case 5: return <Step6Summary onReachedIntervention={() => setCanStartNewConversion(true)} />;
+            case 4: return <Step5Generate viewMode="review" />;
+            case 5: return state.generationComplete && resultDelayElapsed
+                ? <Step6Summary onReachedIntervention={() => setCanStartNewConversion(true)} />
+                : <Step5Generate viewMode="progress" resultDelayElapsed={resultDelayElapsed} />;
             default: return <Step1SelectApplication />;
         }
     };
@@ -100,7 +111,7 @@ export default function WizardContainer() {
             case 1: return !!state.selectedFile || !!state.localSource;
             case 2: return state.analysisComplete;
             case 3: return true;
-            case 4: return state.generationComplete;
+            case 4: return true;
             default: return false;
         }
     };
@@ -117,19 +128,11 @@ export default function WizardContainer() {
                 actions.setAnalysisStartTime(scanStartTime);
             }
             actions.nextStep();
-        } else if (currentStep === 4) {
-            // Dummy loader for 4 minutes (240000ms)
-            setIsGeneratingLoaderVisible(true);
-            setTimeout(() => {
-                setIsGeneratingLoaderVisible(false);
-                actions.nextStep();
-            }, 2400);
         } else {
             actions.nextStep();
         }
     };
 
-    const dbName = state.selectedFile?.name || state.fileMetadata?.name || state.localSource?.path?.split(/[/\\]/).pop() || null;
     const progressPercent = Math.round(((currentStep - 1) / (WIZARD_STEPS.length - 1)) * 100);
 
     // Show next button only when appropriate (never on the loading state)
@@ -140,6 +143,7 @@ export default function WizardContainer() {
     const discoverySubItems = [
         { label: 'Overview', icon: Layers, count: null },
         { label: 'Tables', icon: Table, count: state.analysisProgress?.tables?.count ?? state.analysisProgress?.tables?.items?.length ?? 0 },
+        { label: 'Hidden Tables', icon: ShieldCheck, count: state.analysisProgress?.hiddenTables?.count ?? state.analysisResult?.statistics?.hidden_tables ?? 0 },
         { label: 'Queries', icon: Database, count: state.analysisProgress?.queries?.count ?? state.analysisProgress?.queries?.items?.length ?? 0 },
         { label: 'Forms', icon: Layout, count: state.analysisProgress?.forms?.count ?? state.analysisProgress?.forms?.items?.length ?? 0 },
         { label: 'Reports', icon: FileText, count: state.analysisProgress?.reports?.count ?? state.analysisProgress?.reports?.items?.length ?? 0 },
@@ -665,20 +669,6 @@ export default function WizardContainer() {
                 </div>
             )}
 
-            {/* ── Transition Dummy Loader ── */}
-            <Access2JavaLoader 
-                isVisible={isGeneratingLoaderVisible} 
-                fullScreen
-                estimatedTimeSeconds={240} 
-                customStages={[
-                    { label: 'Initializing code generation engine...', targetPct: 15 },
-                    { label: 'Mapping database schemas to Java Entities...', targetPct: 35 },
-                    { label: 'Translating Access queries to JPQL...', targetPct: 55 },
-                    { label: 'Generating React components from Forms...', targetPct: 75 },
-                    { label: 'Converting VBA macros to Spring Services...', targetPct: 90 },
-                    { label: 'Finalizing application bundle...', targetPct: 100 }
-                ]}
-            />
         </div>
     );
 }

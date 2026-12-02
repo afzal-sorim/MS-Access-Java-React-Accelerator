@@ -8,6 +8,7 @@ import { formatNumber } from './helpers';
 import { getGeneratedCounts } from './generatedCounts';
 import Step4Review from './Step4Review';
 import { getScope, configWithScope } from './migrationScope';
+import Access2JavaLoader from './Access2JavaLoader';
 
 /**
  * Step 4: Modernization (combined Map & Review + Solution Explorer)
@@ -26,6 +27,15 @@ const GENERATION_STEPS = [
 ];
 
 const STEP_ORDER = GENERATION_STEPS.map(s => s.key);
+
+const MODERNIZATION_STAGES = [
+    { shortTitle: 'Engine Init', category: 'Engine Bootstrap', label: 'Initializing modernization engine...', targetPct: 8 },
+    { shortTitle: 'Access AST', category: 'Schema Extraction', label: 'Reading Access tables and relationships...', targetPct: 22 },
+    { shortTitle: 'SQL & JPA', category: 'Persistence Layer', label: 'Generating database schema and entities...', targetPct: 40 },
+    { shortTitle: 'Spring API', category: 'Backend Generation', label: 'Building Spring services and APIs...', targetPct: 60 },
+    { shortTitle: 'React UI', category: 'Frontend Generation', label: 'Creating React screens and components...', targetPct: 80 },
+    { shortTitle: 'Verification', category: 'Build & Package', label: 'Building and validating the modernized application...', targetPct: 95 },
+];
 
 const BACKEND_STEP_MAP = {
     'generating_database': 'database',
@@ -845,36 +855,45 @@ function FileExplorer({ jobId, generationComplete }) {
     );
 }
 
-export default function Step5Generate() {
+export default function Step5Generate({ viewMode = 'review', resultDelayElapsed = true }) {
     const { state, actions } = useWizard();
-    const { selectedFile, companionFile, localSource, analysisJobId, generationJobId, generationProgress, generationComplete, generationResult } = state;
-    const config = useMemo(() => configWithScope(state), [state.config, state.migrationScope]);
+    const { selectedFile, companionFile, localSource, analysisJobId, generationJobId, generationJobConfig, generationProgress, generationComplete, generationResult, error } = state;
+    const isProgressView = viewMode === 'progress';
+    const config = useMemo(
+        () => configWithScope(state),
+        [state.config, state.migrationScope, state.reviewData, state.selectedObjects]
+    );
+    const configKey = JSON.stringify(config);
+    const hiddenTableCount = state.analysisResult?.statistics?.hidden_tables
+        || state.analysisResult?.statistics?.system_tables
+        || state.analysisResult?.hidden_tables?.length
+        || state.analysisResult?.system_tables?.length
+        || state.analysisProgress?.hiddenTables?.count
+        || state.analysisProgress?.systemTables?.count
+        || 0;
     const [isGenerating, setIsGenerating] = useState(false);
     const [explorerOpen, setExplorerOpen] = useState(false);
     const wsRef = useRef(null);
     const pollRef = useRef(null);
-    const startedRef = useRef(false);
+    const startedConfigRef = useRef(null);
     const [genStartedAt, setGenStartedAt] = useState(null);
-    const [genFinishedAt, setGenFinishedAt] = useState(null);
     const [nowTick, setNowTick] = useState(Date.now());
 
     // Live elapsed-time ticker while generating
     useEffect(() => {
-        if (!genStartedAt || genFinishedAt) return undefined;
-        const t = window.setInterval(() => setNowTick(Date.now()), 1000);
+        if (!isProgressView || error || genStartedAt === null || (generationComplete && resultDelayElapsed)) return undefined;
+        const updateNow = () => setNowTick(Date.now());
+        updateNow();
+        const t = window.setInterval(updateNow, 1000);
         return () => window.clearInterval(t);
-    }, [genStartedAt, genFinishedAt]);
-
-    useEffect(() => {
-        if (generationComplete && genStartedAt && !genFinishedAt) setGenFinishedAt(Date.now());
-    }, [generationComplete, genStartedAt, genFinishedAt]);
+    }, [isProgressView, error, genStartedAt, generationComplete, resultDelayElapsed]);
 
     const formatElapsed = (ms) => {
         const s = Math.max(0, Math.floor(ms / 1000));
         const m = Math.floor(s / 60);
         return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
     };
-    const elapsedText = genStartedAt ? formatElapsed((genFinishedAt || nowTick) - genStartedAt) : '00:00';
+    const elapsedText = genStartedAt ? formatElapsed(nowTick - genStartedAt) : '00:00';
 
     const stopPolling = () => {
         if (pollRef.current) {
@@ -888,20 +907,51 @@ export default function Step5Generate() {
         if ((!selectedFile && !localSource) || !analysisJobId) return;
 
         setIsGenerating(true);
-        setGenStartedAt(Date.now());
-        setGenFinishedAt(null);
+        setGenStartedAt(startedAt => startedAt ?? Date.now());
         actions.setError(null);
 
         try {
-            // FAST PATH: the analysis job runs the full pipeline. If the config
-            // is unchanged, reuse it — attach to it while still running.
-            let jobId = null;
-            try {
-                const norm = (c) => JSON.stringify(Object.keys(c || {}).sort().reduce((o, k) => {
-                    const v = c[k];
-                    if (v !== '' && v !== null && v !== undefined) o[k] = v;
-                    return o;
-                }, {}));
+            const norm = (value) => JSON.stringify(Object.keys(value || {}).sort().reduce((normalized, key) => {
+                const item = value[key];
+                if (item !== '' && item !== null && item !== undefined
+                    && !(Array.isArray(item) && item.length === 0)) {
+                    normalized[key] = item;
+                }
+                return normalized;
+            }, {}));
+            const existingConfigMatches = norm(generationJobConfig) === norm(config);
+            // Reuse a previous generation only when it used the current
+            // modernization selections, including any opt-in hidden tables.
+            let jobId = generationJobId && existingConfigMatches ? generationJobId : null;
+            if (jobId) {
+                try {
+                    const existing = await getJob(jobId);
+                    const st = String(existing?.state || '').toUpperCase();
+                    if (st === JOB_STATES.COMPLETED) {
+                        let layersPresent = false;
+                        try {
+                            const existingFiles = await listJobFiles(jobId);
+                            layersPresent = ['frontend', 'backend', 'database']
+                                .filter(k => config[`generate_${k}`])
+                                .every(k => Array.isArray(existingFiles?.[k]) && existingFiles[k].length > 0);
+                        } catch (e) {
+                            layersPresent = false;
+                        }
+                        if (layersPresent) {
+                            handleWebSocketMessage({ state: JOB_STATES.COMPLETED, result: { jobId } });
+                            return;
+                        }
+                        jobId = null;
+                    } else if (st === JOB_STATES.FAILED) {
+                        jobId = null;
+                    }
+                } catch (error) {
+                    console.warn('Could not inspect the existing generation job; continuing to monitor it:', error);
+                }
+            }
+
+            if (!jobId) {
+                try {
                 const snap = JSON.parse(window.sessionStorage.getItem('msaccess_wizard_analysis_config') || 'null');
                 if (snap && snap.jobId === analysisJobId && norm(snap.config) === norm(config)) {
                     const existing = await getJob(analysisJobId);
@@ -919,7 +969,7 @@ export default function Step5Generate() {
                         }
                     }
                     if (st === JOB_STATES.COMPLETED && layersPresent) {
-                        actions.setGenerationJob(analysisJobId);
+                        actions.setGenerationJob(analysisJobId, config);
                         handleWebSocketMessage({ state: JOB_STATES.COMPLETED, result: { jobId: analysisJobId } });
                         return;
                     }
@@ -927,8 +977,9 @@ export default function Step5Generate() {
                         jobId = analysisJobId; // still generating → just follow it
                     }
                 }
-            } catch (e) {
-                console.warn('Fast-path reuse check failed, regenerating:', e);
+                } catch (e) {
+                    console.warn('Fast-path reuse check failed, regenerating:', e);
+                }
             }
 
             if (!jobId) {
@@ -947,7 +998,7 @@ export default function Step5Generate() {
                 }
                 jobId = job.id;
             }
-            actions.setGenerationJob(jobId);
+            actions.setGenerationJob(jobId, config);
 
             // Connect WebSocket for real-time progress
             const websocket = connectProgressWebSocket(jobId, (message) => {
@@ -971,9 +1022,8 @@ export default function Step5Generate() {
         } catch (err) {
             actions.setError(err.message);
             setIsGenerating(false);
-            startedRef.current = false;
         }
-    }, [selectedFile, companionFile, localSource, config, analysisJobId, actions]);
+    }, [selectedFile, companionFile, localSource, config, analysisJobId, generationJobId, generationJobConfig, actions]);
 
     // Handle WebSocket messages
     // Using a ref-based approach to avoid stale closure issues
@@ -1010,10 +1060,7 @@ export default function Step5Generate() {
         // The generation steps start at ~60% in the backend pipeline
         let displayPercentage = 0;
         if (backendPercentage !== null) {
-            if (backendPercentage >= 60) {
-                // Map 60-100 backend range to 0-100 for generation display
-                displayPercentage = Math.min(((backendPercentage - 60) / 40) * 100, 100);
-            }
+            displayPercentage = Math.max(0, Math.min(((backendPercentage - 48) / 52) * 100, 100));
         } else if (completedSteps.length > 0) {
             displayPercentage = (completedSteps.length / STEP_ORDER.length) * 100;
         }
@@ -1095,15 +1142,62 @@ export default function Step5Generate() {
 
     // Auto-start generation (with guard against StrictMode double-mount)
     useEffect(() => {
-        if ((selectedFile || localSource) && analysisJobId && !generationJobId && !isGenerating && !startedRef.current) {
-            startedRef.current = true;
+        if (isProgressView && (selectedFile || localSource) && analysisJobId
+            && !generationComplete && !isGenerating && startedConfigRef.current !== configKey) {
+            startedConfigRef.current = configKey;
             startGeneration();
         }
-    }, [selectedFile, localSource, analysisJobId, generationJobId, isGenerating, startGeneration]);
+    }, [isProgressView, selectedFile, localSource, analysisJobId, generationJobId, generationComplete, isGenerating, configKey, startGeneration]);
 
     const completedCount = generationProgress.completedSteps?.length || 0;
     const totalSteps = GENERATION_STEPS.length;
     const overallProgress = generationProgress.percentage || (completedCount / totalSteps) * 100;
+    const activeGenerationStep = GENERATION_STEPS.find((step) => step.key === generationProgress.currentStep);
+    const latestGenerationDetail = generationProgress.details?.[generationProgress.details.length - 1]?.message;
+    const generationStatusText = generationComplete && !resultDelayElapsed
+        ? `Preparing your results... ${elapsedText}`
+        : latestGenerationDetail
+        || activeGenerationStep?.description
+        || 'Preparing the modernization pipeline...';
+    const generationDatabaseName = selectedFile?.name
+        || localSource?.path?.split(/[/\\]/).pop()
+        || 'AccessDatabase.accdb';
+
+    const retryGeneration = () => {
+        actions.setError(null);
+        startGeneration();
+    };
+
+    if (isProgressView) {
+        if (state.error || ((!selectedFile && !localSource) || !analysisJobId)) {
+            const errorMessage = state.error || 'Select and analyze an Access database before starting modernization.';
+            return (
+                <div role="alert" style={{ maxWidth: '760px', margin: '3rem auto', padding: '1.5rem', border: '1px solid #fecaca', borderRadius: '16px', background: '#fff7f7', color: '#991b1b' }}>
+                    <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.1rem' }}>Modernization could not start</h2>
+                    <p style={{ margin: '0 0 1rem' }}>{errorMessage}</p>
+                    {analysisJobId && (selectedFile || localSource) && (
+                        <button type="button" onClick={retryGeneration} className="btn btn-primary">Retry</button>
+                    )}
+                </div>
+            );
+        }
+
+        return (
+            <Access2JavaLoader
+                isVisible
+                databaseName={generationDatabaseName}
+                jobId={generationJobId || analysisJobId}
+                customStages={MODERNIZATION_STAGES}
+                progressPercent={overallProgress}
+                statusText={generationStatusText}
+                elapsedLabel={elapsedText}
+                durationHint="Estimated: 10-20 seconds"
+                completionMessage="Modernization complete. Solution Explorer is ready."
+                logTitle="access2java-modernization.log"
+                isComplete={generationComplete && resultDelayElapsed}
+            />
+        );
+    }
 
     return (
         <div>
@@ -1117,6 +1211,11 @@ export default function Step5Generate() {
                 onOpenExplorer={() => setExplorerOpen(true)}
                 onOpenErDiagram={() => setExplorerOpen(true)}
             />
+            {hiddenTableCount > 0 && (
+                <div role="note" style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', margin: '0.75rem 0', padding: '0.75rem 1rem', border: '1px solid #fde68a', borderRadius: '10px', backgroundColor: '#fffbeb', color: '#92400e', fontSize: '0.8125rem' }}>
+                    <strong>{hiddenTableCount} hidden {hiddenTableCount === 1 ? 'table is' : 'tables are'} listed separately in Discovery and unchecked by default. Select any you want to migrate.</strong>
+                </div>
+            )}
 
             {explorerOpen && ReactDOM.createPortal(
                 <div
@@ -1207,7 +1306,6 @@ export default function Step5Generate() {
                 document.body
             )}
 
-            {/* Generation Complete Toast Notification removed */}
         </div>
     );
 }

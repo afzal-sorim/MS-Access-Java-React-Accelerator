@@ -177,7 +177,7 @@ export async function getJobDiscovery(jobId) {
     const discovery = await response.json();
     if (discovery && typeof discovery === 'object') {
         const stats = { ...(discovery.statistics || {}) };
-        const pairs = [['tables', 'tables'], ['queries', 'queries'], ['forms', 'forms'],
+        const pairs = [['tables', 'tables'], ['hidden_tables', 'hidden_tables'], ['system_tables', 'system_tables'], ['queries', 'queries'], ['forms', 'forms'],
                        ['reports', 'reports'], ['macros', 'macros'], ['vba_modules', 'modules']];
         for (const [statKey, listKey] of pairs) {
             if (Array.isArray(discovery[listKey])) stats[statKey] = discovery[listKey].length;

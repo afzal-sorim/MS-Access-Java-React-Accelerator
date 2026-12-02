@@ -695,6 +695,8 @@ class AccessExtractor:
             "source_file": self.db_path,
             "database": self._database_info(db, app),
             "tables": [],
+            "hidden_tables": [],
+            "system_tables": [],
             "relationships": [],
             "queries": [],
             "forms": [],
@@ -710,6 +712,13 @@ class AccessExtractor:
             self.manifest["tables"].append(_manifest_entry(
                 table["name"], "TABLE", "SUCCESS" if complete else "PARTIAL", complete,
                 [] if complete else ["table schema could not be read in full"]))
+        for table in self.hidden_tables:
+            complete = table.get("schema_complete", True)
+            self.manifest["tables"].append(_manifest_entry(
+                table["name"], "TABLE", "SUCCESS" if complete else "PARTIAL", complete,
+                [] if complete else ["table schema could not be read in full"]))
+        payload["hidden_tables"] = self.hidden_tables
+        payload["system_tables"] = self.hidden_tables
         payload["relationships"] = self._extract_relationships(db)
         # Relationships of a split app live in the back-end file.
         seen_rel = {(r["parent_table"].lower(), r["child_table"].lower(),
@@ -819,9 +828,15 @@ class AccessExtractor:
 
     # ------------------------------------------------------------ tables
     def _extract_tables(self, db) -> list[dict]:
-        from .object_classifier import is_system_or_temp_table
+        from .object_classifier import (
+            DB_HIDDEN_OBJECT_FLAG,
+            DB_SYSTEM_OBJECT_FLAG,
+            is_system_or_temp_table,
+        )
 
         tables = []
+        self.hidden_tables = []
+        self.system_tables = self.hidden_tables
         seen_names: set[str] = set()
         total = db.TableDefs.Count
         for i in range(total):
@@ -829,19 +844,35 @@ class AccessExtractor:
             name = tdef.Name
             attrs = _safe(lambda: int(tdef.Attributes), None)
             is_sys, reason = is_system_or_temp_table(name, attributes=attrs)
-            if is_sys:
+            name_lower = name.casefold()
+            is_named_system = name_lower.startswith(("msys", "usys"))
+            if name.startswith("~"):
                 logger.debug("Excluding table '%s': %s", name, reason)
                 continue
             if name.casefold() in seen_names:
                 continue
             seen_names.add(name.casefold())
-            logger.debug("Including table '%s': %s", name, reason)
+            is_system = is_sys or is_named_system or bool(
+                attrs is not None and attrs & DB_SYSTEM_OBJECT_FLAG
+            )
+            is_hidden = is_system or bool(
+                attrs is not None and attrs & DB_HIDDEN_OBJECT_FLAG
+            )
+            hidden_reason = (
+                reason if is_sys else
+                "Access internal system table (USys prefix)" if name_lower.startswith("usys") else
+                "Access internal system table" if is_system else
+                "Access table marked hidden"
+            )
+            logger.debug("%s table '%s'", "Discovering hidden" if is_hidden else "Including", name)
             self._progress("tables", f"Reading table {name} ({i + 1}/{total})...",
                            tables=len(tables), current=f"table:{name}")
             raw_connect = _safe(lambda: tdef.Connect, "") or ""
             connect = sanitize_connect(raw_connect or None)
             table = {
                 "name": name,
+                "is_hidden": is_hidden,
+                "is_system": is_system,
                 "is_linked": bool(connect),
                 "connect": connect,
                 "source_table_name": _safe(lambda: tdef.SourceTableName),
@@ -875,7 +906,11 @@ class AccessExtractor:
                               "(upload the _Data/back-end file together with the front-end)"
                               if table["is_linked"] else "the table could not be read")
                     self.warnings.append(f"{name}: schema is incomplete — {reason} ({exc})")
-            tables.append(table)
+            if is_hidden:
+                table["excluded_reason"] = hidden_reason
+                self.hidden_tables.append(table)
+            else:
+                tables.append(table)
             if self.extract_data and table.get("schema_complete", True):
                 if f"tabledata:{name}" in self.skip_objects:
                     self.warnings.append(f"{name}: data skipped - reading rows hung MS Access previously")

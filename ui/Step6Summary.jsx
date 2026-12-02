@@ -1,18 +1,30 @@
 import React, { useEffect, useCallback, useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { useWizard, isUiConfigTable, filterUiConfigTables } from './WizardContext';
+import { useWizard, isUiConfigTable } from './WizardContext';
 
 // Remove Access UI/XML config tables (USysRibbons, MSys*, USys*) from a report.
-const stripUiConfigTables = (rep) => {
+const stripUiConfigTables = (rep, includeHiddenNames = new Set()) => {
     if (!rep || typeof rep !== 'object') return rep;
-    const isCfgRow = (s) => String(s?.category || '').toUpperCase() === 'TABLE' && isUiConfigTable(s.object || s.name);
+    const isSelectedHidden = (name) => includeHiddenNames.has(String(name || '').toLowerCase());
+    const isCfgRow = (s) => {
+        const name = s.object || s.name;
+        return String(s?.category || '').toUpperCase() === 'TABLE'
+            && isUiConfigTable(name)
+            && !isSelectedHidden(name);
+    };
     const out = { ...rep };
     if (Array.isArray(rep.supportability)) out.supportability = rep.supportability.filter(s => !isCfgRow(s));
     if (Array.isArray(rep.functionality_summaries)) {
         out.functionality_summaries = rep.functionality_summaries.filter(s =>
-            !(String(s?.category || '').toUpperCase() === 'TABLE' && isUiConfigTable(s.object_name)));
+            !(String(s?.category || '').toUpperCase() === 'TABLE'
+                && isUiConfigTable(s.object_name)
+                && !isSelectedHidden(s.object_name)));
     }
-    if (Array.isArray(rep.tables_detail)) out.tables_detail = filterUiConfigTables(rep.tables_detail);
+    if (Array.isArray(rep.tables_detail)) {
+        out.tables_detail = rep.tables_detail.filter(table =>
+            !isUiConfigTable(table) || isSelectedHidden(table?.name)
+        );
+    }
     const removed = (rep.tables_detail?.length || 0) - (out.tables_detail?.length || 0);
     if (removed > 0 && rep.statistics && typeof rep.statistics.tables === 'number') {
         out.statistics = { ...rep.statistics, tables: Math.max(0, rep.statistics.tables - removed) };
@@ -1223,8 +1235,13 @@ function StaticSchemaModal({ isOpen, onClose, schema, tableToJavaList = [], onOp
 /* ─── Main Step 6 Component ─── */
 export default function Step6Summary({ onReachedIntervention }) {
     const { state, actions } = useWizard();
-    const { generationResult, config, analysisJobId, analysisProgress, generationJobId, reviewData: savedReviewData, analysisResult } = state;
+    const { generationResult, config, analysisJobId, analysisProgress, generationJobId, reviewData: savedReviewData, analysisResult, selectedObjects } = state;
     const scope = getScope(state);
+    const selectedHiddenNames = useMemo(() => new Set(
+        (savedReviewData.tables || [])
+            .filter(table => table.isHidden && selectedObjects.has(table.id))
+            .map(table => String(table.name).toLowerCase())
+    ), [savedReviewData.tables, selectedObjects]);
     const [report, setReport] = useState(null);
     const [loading, setLoading] = useState(false);
 
@@ -1356,7 +1373,7 @@ export default function Step6Summary({ onReachedIntervention }) {
             setLoading(true);
             try {
                 const repData = await getReport(targetJobId);
-                setReport(stripUiConfigTables(repData));
+                setReport(stripUiConfigTables(repData, selectedHiddenNames));
             } catch (err) {
                 console.warn('Could not load report:', err);
             }
@@ -1370,7 +1387,7 @@ export default function Step6Summary({ onReachedIntervention }) {
             }
         };
         loadReportAndFiles();
-    }, [targetJobId]);
+    }, [targetJobId, selectedHiddenNames]);
 
     // Notify parent wizard when user scrolls down to or views the Human Intervention section
     useEffect(() => {
@@ -2392,7 +2409,7 @@ export default function Step6Summary({ onReachedIntervention }) {
                     </div> */}
 
                     {/* ReactPreview sandpack component */}
-                    {scope.frontend && <ReactPreview jobId={targetJobId} />}
+                    {scope.frontend && showPreview && <ReactPreview jobId={targetJobId} />}
                 {/* </div>
             )} */}
 
