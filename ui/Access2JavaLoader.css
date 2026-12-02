@@ -12,6 +12,67 @@
   border-radius: 20px;
 }
 
+.a2j-loader-overlay-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  min-height: 100vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+  border-radius: 0;
+  background: #fff;
+}
+
+.a2j-loader-overlay-fullscreen .a2j-loader-container {
+  max-width: 510px;
+  gap: 0.65rem;
+}
+
+.a2j-loader-overlay-fullscreen .a2j-loader-rings {
+  width: 72px;
+  height: 72px;
+}
+
+.a2j-loader-overlay-fullscreen .a2j-loader-ring-svg {
+  width: 72px;
+  height: 72px;
+}
+
+.a2j-loader-overlay-fullscreen .a2j-loader-center-content svg {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+.a2j-loader-overlay-fullscreen .a2j-loader-title {
+  font-size: 1.2rem;
+}
+
+.a2j-loader-overlay-fullscreen .a2j-loader-tagline {
+  font-size: 0.5rem;
+  letter-spacing: 0.16em;
+}
+
+.a2j-loader-overlay-fullscreen .a2j-loader-progress-section {
+  max-width: 510px;
+  margin-top: 0.45rem;
+}
+
+.a2j-loader-overlay-fullscreen .a2j-loader-progress-track {
+  height: 9px;
+}
+
+.a2j-loader-overlay-fullscreen .a2j-loader-status-text {
+  min-height: 1.5rem;
+  font-size: 0.8rem;
+}
+
+.a2j-loader-overlay-fullscreen .a2j-loader-timer-pill {
+  gap: 0.25rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.7rem;
+}
+
 .a2j-loader-container {
   display: flex;
   flex-direction: column;

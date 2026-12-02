@@ -46,8 +46,16 @@ export default function LoginPage() {
     const redirectUri = `${window.location.origin}/auth/callback`;
 
     if (provider === 'google') {
-      url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${GOOGLE_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=email%20profile`;
+      if (!GOOGLE_ID?.trim()) {
+        setError('Google sign-in is not configured. Set GOOGLE_CLIENT_ID in converter/.env or VITE_GOOGLE_CLIENT_ID in ui/.env, then restart Vite.');
+        return;
+      }
+      url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${GOOGLE_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=openid%20email%20profile`;
     } else if (provider === 'github') {
+      if (!GITHUB_ID?.trim()) {
+        setError('GitHub sign-in is not configured. Set GITHUB_CLIENT_ID in converter/.env or VITE_GITHUB_CLIENT_ID in ui/.env, then restart Vite.');
+        return;
+      }
       url = `https://github.com/login/oauth/authorize?client_id=${GITHUB_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=user:email`;
     }
 

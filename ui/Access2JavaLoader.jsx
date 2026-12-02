@@ -1,4 +1,5 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
+import { Timer } from 'lucide-react';
 import './Access2JavaLoader.css';
 
 export default function Access2JavaLoader({ isVisible = true, ...props }) {
@@ -13,7 +14,8 @@ function Access2JavaLoaderInner({
   isComplete = false,
   onDurationRecorded = null,
   customStages = null,
-  estimatedTimeSeconds = null
+  estimatedTimeSeconds = null,
+  fullScreen = false
 }) {
   const [percentage, setPercentage] = useState(estimatedTimeSeconds ? 0 : 12);
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
@@ -116,7 +118,7 @@ function Access2JavaLoaderInner({
   };
 
   return (
-    <div className="a2j-loader-overlay">
+    <div className={`a2j-loader-overlay${fullScreen ? ' a2j-loader-overlay-fullscreen' : ''}`}>
       <div className="a2j-loader-container">
         {/* Animated 3D Logo Rings */}
         <div className="a2j-loader-rings">
@@ -202,13 +204,14 @@ function Access2JavaLoaderInner({
         </div>
 
         {/* Dynamic Status Message */}
-        <div className="a2j-loader-status-text">
+        <div className="a2j-loader-status-text" role="status" aria-live="polite">
           {currentStage.label}
         </div>
 
         {/* Elapsed Timer Pill */}
         <div className="a2j-loader-timer-pill">
-          <span>⏱ {formatTimer(elapsedSeconds)}</span>
+          <Timer size={14} aria-hidden="true" />
+          <span>{formatTimer(elapsedSeconds)}</span>
         </div>
       </div>
     </div>

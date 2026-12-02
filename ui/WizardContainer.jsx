@@ -668,6 +668,7 @@ export default function WizardContainer() {
             {/* ── Transition Dummy Loader ── */}
             <Access2JavaLoader 
                 isVisible={isGeneratingLoaderVisible} 
+                fullScreen
                 estimatedTimeSeconds={240} 
                 customStages={[
                     { label: 'Initializing code generation engine...', targetPct: 15 },
