@@ -42,9 +42,14 @@ def main(argv: list[str] | None = None) -> int:
     pj = sub.add_parser("job"); pj.add_argument("job_id")
     pl = sub.add_parser("llm"); pl.add_argument("--job"); pl.add_argument("--limit", type=int, default=40)
     pw = sub.add_parser("watch"); pw.add_argument("--interval", type=float, default=3.0)
+    sub.add_parser("mongo")
     a = ap.parse_args(argv)
 
-    if a.cmd == "job":
+    if a.cmd == "mongo":
+        import asyncio
+        from converter.app.api.auth.mongo_db import check_connection_cli
+        return asyncio.run(check_connection_cli())
+    elif a.cmd == "job":
         store = MetricsStore()
         j = store.get_job(a.job_id) or next(
             (v for k, v in store.jobs.items() if k.startswith(a.job_id)), None)

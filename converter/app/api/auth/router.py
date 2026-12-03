@@ -1,21 +1,19 @@
 """
-Authentication router — identical API surface, now backed by MongoDB.
-
-What changed vs the original:
-  - Removed: AsyncSession / get_db_session / SQLAlchemy imports
-  - Added:   MongoUserRepository / get_mongo_user_repo / MongoUser imports
-  - db.commit() calls removed (Mongo is auto-commit)
-  - UserModel references replaced with MongoUser
-  - All endpoint signatures / URLs / response models are UNCHANGED
+Authentication router — persistent user registration, login sessions, and audit logging backed by MongoDB Atlas.
 """
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Optional
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status, Request, BackgroundTasks
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pydantic import BaseModel, EmailStr
 
-from .mongo_db import MongoUserRepository, MongoUser, get_mongo_user_repo
+from .mongo_db import (
+    MongoUserRepository, MongoUser, get_mongo_user_repo,
+    MongoSession, MongoAuthEvent, get_mongo_session_repo, MongoSessionRepository,
+    MongoLoginLogoutLog
+)
 from .utils import (
     Token, UserOut, verify_password, get_password_hash,
     create_access_token, create_refresh_token, decode_token,
@@ -27,7 +25,7 @@ from .email_utils import send_reset_email
 router = APIRouter(prefix="/auth", tags=["auth"])
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/login")
 
-# ── Schemas (unchanged) ──────────────────────────────────────────────────────
+# ── Schemas ──────────────────────────────────────────────────────────────────
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -47,8 +45,9 @@ class ResetPasswordRequest(BaseModel):
 async def get_current_user(
     token: str = Depends(oauth2_scheme),
     repo: MongoUserRepository = Depends(get_mongo_user_repo),
+    session_repo: Optional[MongoSessionRepository] = Depends(get_mongo_session_repo),
 ) -> MongoUser:
-    """Dependency to get the current authenticated user."""
+    """Dependency to get the current authenticated user with active session validation."""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -62,6 +61,12 @@ async def get_current_user(
     if email is None:
         raise credentials_exception
 
+    session_id = payload.get("session_id")
+    if session_id and session_repo:
+        session = await session_repo.get_session(session_id)
+        if not session:
+            raise credentials_exception
+
     user = await repo.get_by_email(email)
     if user is None:
         raise credentials_exception
@@ -69,14 +74,15 @@ async def get_current_user(
     return user
 
 
-# ── Endpoints (API surface UNCHANGED) ────────────────────────────────────────
+# ── Endpoints ────────────────────────────────────────────────────────────────
 
 @router.post("/signup", response_model=UserOut)
 async def signup(
     user_in: UserCreate,
     repo: MongoUserRepository = Depends(get_mongo_user_repo),
+    session_repo: Optional[MongoSessionRepository] = Depends(get_mongo_session_repo),
 ):
-    """Register a new user."""
+    """Register a new user in MongoDB and log audit event."""
     existing_user = await repo.get_by_email(user_in.email)
     if existing_user:
         raise HTTPException(
@@ -93,26 +99,63 @@ async def signup(
         is_verified=False,
     )
     await repo.create(user)
+    if session_repo:
+        await session_repo.log_event(MongoAuthEvent(
+            user_id=user.id,
+            event_type="SIGNUP_SUCCESS",
+            metadata={"email": user.email}
+        ))
     return user
 
 
 @router.post("/login", response_model=Token)
 async def login(
+    request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     repo: MongoUserRepository = Depends(get_mongo_user_repo),
+    session_repo: Optional[MongoSessionRepository] = Depends(get_mongo_session_repo),
 ):
-    """Login with email and password."""
+    """Login with email and password, persisting active session and recording audit event."""
     user = await repo.get_by_email(form_data.username)
     if not user or not user.hashed_password or not verify_password(form_data.password, user.hashed_password):
+        if session_repo:
+            await session_repo.log_event(MongoAuthEvent(
+                event_type="LOGIN_FAILURE",
+                metadata={"email": form_data.username}
+            ))
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    session_id = str(uuid4())
+    expires_at = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    if session_repo:
+        session = MongoSession(
+            session_id=session_id,
+            user_id=user.id,
+            user_agent=request.headers.get("user-agent"),
+            ip_address=request.client.host if request.client else None,
+            expires_at=expires_at,
+        )
+        await session_repo.create_session(session)
+        await session_repo.log_event(MongoAuthEvent(
+            user_id=user.id,
+            event_type="LOGIN_SUCCESS",
+            metadata={"session_id": session_id}
+        ))
+        await session_repo.log_login_logout(MongoLoginLogoutLog(
+            user_id=user.id,
+            email=user.email,
+            action="LOGIN",
+            user_agent=request.headers.get("user-agent"),
+            ip_address=request.client.host if request.client else None,
+        ))
+
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
-        data={"sub": user.email, "user_id": user.id},
+        data={"sub": user.email, "user_id": user.id, "session_id": session_id},
         expires_delta=access_token_expires
     )
     refresh_token = create_refresh_token(data={"sub": user.email})
@@ -266,6 +309,25 @@ async def reset_password(
 
 
 @router.post("/logout")
-async def logout():
-    """Logout endpoint (JWT is stateless; client deletes the token)."""
+async def logout(
+    token: str = Depends(oauth2_scheme),
+    session_repo: Optional[MongoSessionRepository] = Depends(get_mongo_session_repo),
+):
+    """Logout endpoint — revokes session in MongoDB and logs audit event."""
+    payload = decode_token(token)
+    if payload:
+        session_id = payload.get("session_id")
+        user_id = payload.get("user_id")
+        if session_id and session_repo:
+            await session_repo.revoke_session(session_id)
+            await session_repo.log_event(MongoAuthEvent(
+                user_id=user_id,
+                event_type="LOGOUT_SUCCESS",
+                metadata={"session_id": session_id}
+            ))
+            await session_repo.log_login_logout(MongoLoginLogoutLog(
+                user_id=user_id,
+                email=payload.get("sub", ""),
+                action="LOGOUT",
+            ))
     return {"detail": "Successfully logged out"}

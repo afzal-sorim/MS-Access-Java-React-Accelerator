@@ -45,21 +45,23 @@ logger = logging.getLogger("converter.api")
 # Load .env file at startup
 def load_dotenv():
     import os
-    env_path = Path(__file__).parents[2] / ".env"
-    if env_path.exists():
-        try:
-            for line in env_path.read_text(encoding="utf-8").splitlines():
-                line = line.strip()
-                if not line or line.startswith("#"):
-                    continue
-                if "=" in line:
-                    key, val = line.split("=", 1)
-                    key = key.strip()
-                    val = val.strip().strip("'\"")
-                    if key:
-                        os.environ[key] = val
-        except Exception:
-            pass
+    root_env = Path(__file__).parents[2] / ".env"
+    converter_env = Path(__file__).parents[1] / ".env"
+    for env_path in (root_env, converter_env):
+        if env_path.exists():
+            try:
+                for line in env_path.read_text(encoding="utf-8").splitlines():
+                    line = line.strip()
+                    if not line or line.startswith("#"):
+                        continue
+                    if "=" in line:
+                        key, val = line.split("=", 1)
+                        key = key.strip()
+                        val = val.strip().strip("'\"")
+                        if key and key not in os.environ:
+                            os.environ[key] = val
+            except Exception:
+                pass
 
 load_dotenv()
 from typing import Any, Optional
@@ -151,6 +153,14 @@ async def lifespan(app: FastAPI):
     await init_database()
     logger.info("✓ Database initialized successfully.")
 
+    # Startup MongoDB
+    try:
+        from converter.app.api.auth.mongo_db import get_mongo_db
+        await get_mongo_db()
+        logger.info("✓ MongoDB Atlas connection manager initialized.")
+    except Exception as e:
+        logger.warning("! MongoDB startup notice: %s", e)
+
     # Initialize and log LLM Connection and Connected Model
     try:
         from converter.app.llm.provider import get_default_provider
@@ -192,6 +202,11 @@ async def lifespan(app: FastAPI):
         cleanup_task.cancel()
     await queue.stop()
     await close_database()
+    try:
+        from converter.app.api.auth.mongo_db import close_mongo
+        await close_mongo()
+    except Exception:
+        pass
     logger.info("MS Access Converter Backend API shut down.")
 
 

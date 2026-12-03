@@ -444,11 +444,47 @@ class JobRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
+    async def _sync_to_mongo(self, job: JobModel, is_create: bool = False):
+        try:
+            from converter.app.api.auth.mongo_db import get_mongo_app_repos
+            from converter.app.mongo_repos import MongoJob
+            repos = await get_mongo_app_repos()
+            if repos and repos.get("job_repo"):
+                doc = {
+                    "id": job.id, "user_id": job.user_id, "state": job.state,
+                    "created_at": job.created_at, "updated_at": job.updated_at,
+                    "source_file": job.source_file, "source_file_size": job.source_file_size,
+                    "source_mode": job.source_mode, "source_origin": job.source_origin,
+                    "project_name": job.project_name, "base_package": job.base_package,
+                    "java_version": job.java_version, "spring_boot_version": job.spring_boot_version,
+                    "react_version": job.react_version, "node_version": job.node_version,
+                    "postgres_version": job.postgres_version, "ui_style": job.ui_style,
+                    "ui_reasoning": job.ui_reasoning, "db_region": job.db_region,
+                    "db_schema_name": job.db_schema_name, "progress": job.progress,
+                    "extraction_path": job.extraction_path, "ir_path": job.ir_path,
+                    "output_path": job.output_path, "result": job.result, "error": job.error,
+                    "build_validation": job.build_validation, "tables_count": job.tables_count,
+                    "queries_count": job.queries_count, "forms_count": job.forms_count,
+                    "reports_count": job.reports_count, "macros_count": job.macros_count,
+                    "vba_modules_count": job.vba_modules_count,
+                }
+                mongo_job = MongoJob.from_doc(doc)
+                if is_create:
+                    try:
+                        await repos["job_repo"].create(mongo_job)
+                    except Exception:
+                        await repos["job_repo"].update(mongo_job)
+                else:
+                    await repos["job_repo"].update(mongo_job)
+        except Exception:
+            pass
+
     async def create(self, job: JobModel) -> JobModel:
         for attempt in range(4):
             try:
                 self.session.add(job)
                 await self.session.flush()
+                await self._sync_to_mongo(job, is_create=True)
                 return job
             except OperationalError as exc:
                 if "database is locked" not in str(exc).lower() or attempt == 3:
@@ -481,6 +517,7 @@ class JobRepository:
     async def update(self, job: JobModel) -> JobModel:
         job.updated_at = datetime.utcnow()
         await self.session.flush()
+        await self._sync_to_mongo(job, is_create=False)
         return job
 
     async def delete(self, job_id: str) -> bool:
@@ -559,10 +596,20 @@ class ExtractionRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
+    async def _sync_to_mongo(self, job_id: str, data: dict):
+        try:
+            from converter.app.api.auth.mongo_db import get_mongo_app_repos
+            repos = await get_mongo_app_repos()
+            if repos and repos.get("extraction_repo"):
+                await repos["extraction_repo"].update(job_id, data)
+        except Exception:
+            pass
+
     async def create(self, job_id: str, data: dict) -> ExtractionDataModel:
         extraction = ExtractionDataModel(job_id=job_id, data=data)
         self.session.add(extraction)
         await self.session.flush()
+        await self._sync_to_mongo(job_id, data)
         return extraction
 
     async def get(self, job_id: str) -> Optional[ExtractionDataModel]:
@@ -576,6 +623,7 @@ class ExtractionRepository:
         if extraction:
             extraction.data = data
             await self.session.flush()
+            await self._sync_to_mongo(job_id, data)
         return extraction
 
 
@@ -585,10 +633,22 @@ class IRRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
+    async def _sync_to_mongo(self, job_id: str, data: dict, application_name: str):
+        try:
+            from converter.app.api.auth.mongo_db import get_mongo_app_repos
+            from converter.app.mongo_repos import MongoIRData
+            repos = await get_mongo_app_repos()
+            if repos and repos.get("ir_repo"):
+                model = MongoIRData(job_id=job_id, data=data, application_name=application_name)
+                await repos["ir_repo"]._col.replace_one({"job_id": job_id}, model.to_doc(), upsert=True)
+        except Exception:
+            pass
+
     async def create(self, job_id: str, data: dict, application_name: str) -> IRDataModel:
         ir = IRDataModel(job_id=job_id, data=data, application_name=application_name)
         self.session.add(ir)
         await self.session.flush()
+        await self._sync_to_mongo(job_id, data, application_name)
         return ir
 
     async def get(self, job_id: str) -> Optional[IRDataModel]:
@@ -604,6 +664,17 @@ class DependencyGraphRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
+    async def _sync_to_mongo(self, job_id: str, nodes: list, edges: list, cycles: list, orphans: list):
+        try:
+            from converter.app.api.auth.mongo_db import get_mongo_app_repos
+            from converter.app.mongo_repos import MongoDependencyGraph
+            repos = await get_mongo_app_repos()
+            if repos and repos.get("dependency_graph_repo"):
+                model = MongoDependencyGraph(job_id=job_id, nodes=nodes, edges=edges, cycles=cycles, orphans=orphans)
+                await repos["dependency_graph_repo"]._col.replace_one({"job_id": job_id}, model.to_doc(), upsert=True)
+        except Exception:
+            pass
+
     async def create(self, job_id: str, nodes: list, edges: list, cycles: list, orphans: list) -> DependencyGraphModel:
         graph = DependencyGraphModel(
             job_id=job_id,
@@ -614,6 +685,7 @@ class DependencyGraphRepository:
         )
         self.session.add(graph)
         await self.session.flush()
+        await self._sync_to_mongo(job_id, nodes, edges, cycles, orphans)
         return graph
 
     async def get(self, job_id: str) -> Optional[DependencyGraphModel]:
@@ -628,6 +700,16 @@ class SupportabilityRepository:
 
     def __init__(self, session: AsyncSession):
         self.session = session
+
+    async def _sync_to_mongo(self, job_id: str, results: list):
+        try:
+            from converter.app.api.auth.mongo_db import get_mongo_app_repos
+            repos = await get_mongo_app_repos()
+            if repos and repos.get("supportability_repo"):
+                await repos["supportability_repo"].delete_by_job(job_id)
+                await repos["supportability_repo"].create_batch(results)
+        except Exception:
+            pass
 
     async def create_batch(self, job_id: str, results: list) -> list:
         models = [
@@ -646,6 +728,7 @@ class SupportabilityRepository:
         ]
         self.session.add_all(models)
         await self.session.flush()
+        await self._sync_to_mongo(job_id, results)
         return models
 
     async def get_by_job(self, job_id: str) -> List[SupportabilityResultModel]:
@@ -663,6 +746,28 @@ class BuildLogRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
+    async def _sync_to_mongo(self, log: BuildLogModel):
+        try:
+            from converter.app.api.auth.mongo_db import get_mongo_app_repos
+            from converter.app.mongo_repos import MongoBuildLog
+            repos = await get_mongo_app_repos()
+            if repos and repos.get("build_log_repo"):
+                doc = {
+                    "_id": log.id,
+                    "job_id": log.job_id,
+                    "phase": log.phase,
+                    "step": log.step,
+                    "status": log.status,
+                    "output": log.output,
+                    "error": log.error,
+                    "started_at": log.started_at,
+                    "completed_at": log.completed_at,
+                }
+                m_log = MongoBuildLog.from_doc(doc)
+                await repos["build_log_repo"]._col.replace_one({"_id": log.id}, m_log.to_doc(), upsert=True)
+        except Exception:
+            pass
+
     async def create(self, job_id: str, phase: str, step: str, status: str = "started", output: str = None, error: str = None) -> BuildLogModel:
         log = BuildLogModel(
             job_id=job_id,
@@ -674,6 +779,7 @@ class BuildLogRepository:
         )
         self.session.add(log)
         await self.session.flush()
+        await self._sync_to_mongo(log)
         # Commit immediately: a flushed-but-uncommitted INSERT keeps SQLite's
         # single write lock for the whole (long) pipeline step that follows,
         # so every other writer times out with "database is locked".
@@ -694,6 +800,7 @@ class BuildLogRepository:
             if status in ("completed", "failed"):
                 log.completed_at = datetime.utcnow()
             await self.session.flush()
+            await self._sync_to_mongo(log)
         return log
 
     async def get_by_job(self, job_id: str) -> List[BuildLogModel]:
