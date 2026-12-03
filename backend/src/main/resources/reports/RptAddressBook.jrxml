@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from Access report rptAddressBook. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" name="RptAddressBook" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <queryString><![CDATA[SELECT "p"."person_id", "p"."first_name" || ' ' || "p"."last_name" AS "full_name", "e"."email_address", "ph"."phone_number", "a"."address_line1", "c"."city_name", "s"."state_name" FROM (((("tblpeople" AS "p" LEFT JOIN "tblemails" AS "e" ON "p"."person_id" = "e"."person_id") LEFT JOIN "tblphonenumbers" AS "ph" ON "p"."person_id" = "ph"."person_id") LEFT JOIN "tbladdresses" AS "a" ON "p"."person_id" = "a"."person_id") LEFT JOIN "tblcities" AS "c" ON "a"."city_id" = "c"."city_id") LEFT JOIN "tblstates" AS "s" ON "a"."state_id" = "s"."state_id" WHERE ("e"."is_primary" = TRUE OR "e"."email_id" IS NULL) AND ("ph"."is_primary" = TRUE OR "ph"."phone_id" IS NULL) AND ("a"."is_primary" = TRUE OR "a"."address_id" IS NULL)]]></queryString>
+    <field name="full_name" class="java.lang.Object"/>
+    <field name="email_address" class="java.lang.Object"/>
+    <field name="phone_number" class="java.lang.Object"/>
+    <field name="city_name" class="java.lang.Object"/>
+    <field name="state_name" class="java.lang.Object"/>
+
+    <title><band height="30"><staticText><reportElement x="0" y="0" width="555" height="30"/><text><![CDATA[People Manager - Address Book]]></text></staticText></band></title>
+    <columnHeader><band height="20">
+        <staticText><reportElement x="0" y="0" width="111" height="20"/><text><![CDATA[full_name]]></text></staticText>
+        <staticText><reportElement x="111" y="0" width="111" height="20"/><text><![CDATA[email_address]]></text></staticText>
+        <staticText><reportElement x="222" y="0" width="111" height="20"/><text><![CDATA[phone_number]]></text></staticText>
+        <staticText><reportElement x="333" y="0" width="111" height="20"/><text><![CDATA[city_name]]></text></staticText>
+        <staticText><reportElement x="444" y="0" width="111" height="20"/><text><![CDATA[state_name]]></text></staticText>
+    </band></columnHeader>
+    <detail><band height="18">
+        <textField><reportElement x="0" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{full_name}]]></textFieldExpression></textField>
+        <textField><reportElement x="111" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{email_address}]]></textFieldExpression></textField>
+        <textField><reportElement x="222" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{phone_number}]]></textFieldExpression></textField>
+        <textField><reportElement x="333" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{city_name}]]></textFieldExpression></textField>
+        <textField><reportElement x="444" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{state_name}]]></textFieldExpression></textField>
+    </band></detail>
+</jasperReport>

@@ -1,0 +1,552 @@
+{
+  "forms": [
+    {
+      "form": "frmDashboard",
+      "target": "React Dashboard Page",
+      "react_page": "src/pages/FrmDashboardPage.jsx",
+      "record_source": null,
+      "bound_fields": 0,
+      "controls": 21,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmEmergencyContactsManage",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmEmergencyContactsManagePage.jsx",
+      "record_source": "tblEmergencyContacts",
+      "bound_fields": 5,
+      "controls": 15,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmRelationshipsManage",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmRelationshipsManagePage.jsx",
+      "record_source": "tblPersonRelationships",
+      "bound_fields": 4,
+      "controls": 13,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmAddressesManage",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmAddressesManagePage.jsx",
+      "record_source": "tblAddresses",
+      "bound_fields": 9,
+      "controls": 23,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmEmailsManage",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmEmailsManagePage.jsx",
+      "record_source": "tblEmails",
+      "bound_fields": 4,
+      "controls": 13,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmPersonLanguagesManage",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmPersonLanguagesManagePage.jsx",
+      "record_source": "tblPersonLanguages",
+      "bound_fields": 3,
+      "controls": 11,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmPersonSkillsManage",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmPersonSkillsManagePage.jsx",
+      "record_source": "tblPersonSkills",
+      "bound_fields": 5,
+      "controls": 15,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmNotesDetail",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmNotesDetailPage.jsx",
+      "record_source": "tblNotes",
+      "bound_fields": 5,
+      "controls": 15,
+      "event_handlers": 4
+    },
+    {
+      "form": "sfrmOrgDepartments",
+      "target": "React Page + Form",
+      "react_page": "src/pages/SfrmOrgDepartmentsPage.jsx",
+      "record_source": "tblDepartments",
+      "bound_fields": 4,
+      "controls": 8,
+      "event_handlers": 0
+    },
+    {
+      "form": "frmDocumentsList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmDocumentsListPage.jsx",
+      "record_source": "tblDocuments",
+      "bound_fields": 4,
+      "controls": 11,
+      "event_handlers": 2
+    },
+    {
+      "form": "frmOrganizationsList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmOrganizationsListPage.jsx",
+      "record_source": "tblOrganizations",
+      "bound_fields": 4,
+      "controls": 11,
+      "event_handlers": 2
+    },
+    {
+      "form": "sfrmPersonAddresses",
+      "target": "React Page + Form",
+      "react_page": "src/pages/SfrmPersonAddressesPage.jsx",
+      "record_source": "tblAddresses",
+      "bound_fields": 5,
+      "controls": 10,
+      "event_handlers": 0
+    },
+    {
+      "form": "frmCitiesList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmCitiesListPage.jsx",
+      "record_source": "tblCities",
+      "bound_fields": 2,
+      "controls": 7,
+      "event_handlers": 2
+    },
+    {
+      "form": "sfrmPersonNotes",
+      "target": "React Page + Form",
+      "react_page": "src/pages/SfrmPersonNotesPage.jsx",
+      "record_source": "tblNotes",
+      "bound_fields": 3,
+      "controls": 6,
+      "event_handlers": 0
+    },
+    {
+      "form": "frmDepartmentsList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmDepartmentsListPage.jsx",
+      "record_source": "tblDepartments",
+      "bound_fields": 4,
+      "controls": 11,
+      "event_handlers": 2
+    },
+    {
+      "form": "frmSkillsList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmSkillsListPage.jsx",
+      "record_source": "tblSkills",
+      "bound_fields": 3,
+      "controls": 9,
+      "event_handlers": 2
+    },
+    {
+      "form": "frmPhoneNumbersManage",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmPhoneNumbersManagePage.jsx",
+      "record_source": "tblPhoneNumbers",
+      "bound_fields": 5,
+      "controls": 15,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmPeopleSearch",
+      "target": "React Dashboard Page",
+      "react_page": "src/pages/FrmPeopleSearchPage.jsx",
+      "record_source": null,
+      "bound_fields": 0,
+      "controls": 7,
+      "event_handlers": 3
+    },
+    {
+      "form": "sfrmSkillPeople",
+      "target": "React Page + Form",
+      "react_page": "src/pages/SfrmSkillPeoplePage.jsx",
+      "record_source": "qrySkillPeople",
+      "bound_fields": 4,
+      "controls": 8,
+      "event_handlers": 0
+    },
+    {
+      "form": "frmPeopleDetail",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmPeopleDetailPage.jsx",
+      "record_source": "tblPeople",
+      "bound_fields": 16,
+      "controls": 46,
+      "event_handlers": 3
+    },
+    {
+      "form": "frmEmploymentHistoryDetail",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmEmploymentHistoryDetailPage.jsx",
+      "record_source": "tblEmploymentHistory",
+      "bound_fields": 9,
+      "controls": 23,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmGroupsDetail",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmGroupsDetailPage.jsx",
+      "record_source": "tblGroups",
+      "bound_fields": 3,
+      "controls": 12,
+      "event_handlers": 3
+    },
+    {
+      "form": "frmInteractionsDetail",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmInteractionsDetailPage.jsx",
+      "record_source": "tblInteractions",
+      "bound_fields": 6,
+      "controls": 17,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmOrganizationsDetail",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmOrganizationsDetailPage.jsx",
+      "record_source": "tblOrganizations",
+      "bound_fields": 5,
+      "controls": 16,
+      "event_handlers": 3
+    },
+    {
+      "form": "frmPositionsDetail",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmPositionsDetailPage.jsx",
+      "record_source": "tblPositions",
+      "bound_fields": 5,
+      "controls": 15,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmDepartmentsDetail",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmDepartmentsDetailPage.jsx",
+      "record_source": "tblDepartments",
+      "bound_fields": 5,
+      "controls": 15,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmAppointmentsDetail",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmAppointmentsDetailPage.jsx",
+      "record_source": "tblAppointments",
+      "bound_fields": 6,
+      "controls": 17,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmOverdueTasks",
+      "target": "React Page + DataGrid",
+      "react_page": "src/pages/FrmOverdueTasksPage.jsx",
+      "record_source": "qryOverdueTasks",
+      "bound_fields": 0,
+      "controls": 0,
+      "event_handlers": 0
+    },
+    {
+      "form": "frmSkillsDetail",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmSkillsDetailPage.jsx",
+      "record_source": "tblSkills",
+      "bound_fields": 3,
+      "controls": 12,
+      "event_handlers": 3
+    },
+    {
+      "form": "frmTasksDetail",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmTasksDetailPage.jsx",
+      "record_source": "tblTasks",
+      "bound_fields": 8,
+      "controls": 21,
+      "event_handlers": 4
+    },
+    {
+      "form": "sfrmGroupMembers",
+      "target": "React Page + Form",
+      "react_page": "src/pages/SfrmGroupMembersPage.jsx",
+      "record_source": "tblGroupMembers",
+      "bound_fields": 3,
+      "controls": 6,
+      "event_handlers": 0
+    },
+    {
+      "form": "frmSystemSettings",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmSystemSettingsPage.jsx",
+      "record_source": "tblSystemSettings",
+      "bound_fields": 3,
+      "controls": 11,
+      "event_handlers": 4
+    },
+    {
+      "form": "frmUpcomingAppointments",
+      "target": "React Page + DataGrid",
+      "react_page": "src/pages/FrmUpcomingAppointmentsPage.jsx",
+      "record_source": "qryUpcomingAppointments",
+      "bound_fields": 0,
+      "controls": 0,
+      "event_handlers": 0
+    },
+    {
+      "form": "sfrmPersonEmails",
+      "target": "React Page + Form",
+      "react_page": "src/pages/SfrmPersonEmailsPage.jsx",
+      "record_source": "tblEmails",
+      "bound_fields": 3,
+      "controls": 6,
+      "event_handlers": 0
+    },
+    {
+      "form": "frmCountriesList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmCountriesListPage.jsx",
+      "record_source": "tblCountries",
+      "bound_fields": 3,
+      "controls": 9,
+      "event_handlers": 2
+    },
+    {
+      "form": "frmEmploymentHistoryList",
+      "target": "React Page + DataGrid",
+      "react_page": "src/pages/FrmEmploymentHistoryListPage.jsx",
+      "record_source": "qryEmploymentHistoryFull",
+      "bound_fields": 0,
+      "controls": 0,
+      "event_handlers": 0
+    },
+    {
+      "form": "frmLanguagesList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmLanguagesListPage.jsx",
+      "record_source": "tblLanguages",
+      "bound_fields": 2,
+      "controls": 7,
+      "event_handlers": 2
+    },
+    {
+      "form": "frmGroupsList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmGroupsListPage.jsx",
+      "record_source": "tblGroups",
+      "bound_fields": 3,
+      "controls": 9,
+      "event_handlers": 2
+    },
+    {
+      "form": "frmMainMenu",
+      "target": "React Dashboard Page",
+      "react_page": "src/pages/FrmMainMenuPage.jsx",
+      "record_source": null,
+      "bound_fields": 0,
+      "controls": 20,
+      "event_handlers": 19
+    },
+    {
+      "form": "frmNotesList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmNotesListPage.jsx",
+      "record_source": "tblNotes",
+      "bound_fields": 3,
+      "controls": 9,
+      "event_handlers": 2
+    },
+    {
+      "form": "frmPeopleList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmPeopleListPage.jsx",
+      "record_source": "qryPeopleDirectory",
+      "bound_fields": 7,
+      "controls": 16,
+      "event_handlers": 2
+    },
+    {
+      "form": "frmStatesList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmStatesListPage.jsx",
+      "record_source": "tblStates",
+      "bound_fields": 3,
+      "controls": 9,
+      "event_handlers": 2
+    },
+    {
+      "form": "frmReportsMenu",
+      "target": "React Dashboard Page",
+      "react_page": "src/pages/FrmReportsMenuPage.jsx",
+      "record_source": null,
+      "bound_fields": 0,
+      "controls": 14,
+      "event_handlers": 13
+    },
+    {
+      "form": "sfrmPersonTasks",
+      "target": "React Page + Form",
+      "react_page": "src/pages/SfrmPersonTasksPage.jsx",
+      "record_source": "tblTasks",
+      "bound_fields": 4,
+      "controls": 8,
+      "event_handlers": 0
+    },
+    {
+      "form": "frmAppointmentsList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmAppointmentsListPage.jsx",
+      "record_source": "tblAppointments",
+      "bound_fields": 4,
+      "controls": 11,
+      "event_handlers": 2
+    },
+    {
+      "form": "sfrmPersonPhones",
+      "target": "React Page + Form",
+      "react_page": "src/pages/SfrmPersonPhonesPage.jsx",
+      "record_source": "tblPhoneNumbers",
+      "bound_fields": 4,
+      "controls": 8,
+      "event_handlers": 0
+    },
+    {
+      "form": "frmBirthdayList",
+      "target": "React Page + DataGrid",
+      "react_page": "src/pages/FrmBirthdayListPage.jsx",
+      "record_source": "qryBirthdaysThisMonth",
+      "bound_fields": 0,
+      "controls": 0,
+      "event_handlers": 0
+    },
+    {
+      "form": "frmInteractionsList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmInteractionsListPage.jsx",
+      "record_source": "tblInteractions",
+      "bound_fields": 4,
+      "controls": 11,
+      "event_handlers": 2
+    },
+    {
+      "form": "frmPositionsList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmPositionsListPage.jsx",
+      "record_source": "tblPositions",
+      "bound_fields": 4,
+      "controls": 11,
+      "event_handlers": 2
+    },
+    {
+      "form": "frmTasksList",
+      "target": "React Page + Form",
+      "react_page": "src/pages/FrmTasksListPage.jsx",
+      "record_source": "qryTasksWithDetails",
+      "bound_fields": 6,
+      "controls": 14,
+      "event_handlers": 1
+    }
+  ],
+  "reports": [
+    {
+      "report": "rptBirthdaysThisMonth",
+      "target": "JasperReports (.jrxml) + PDF",
+      "jrxml": "src/main/resources/reports/RptBirthdaysThisMonth.jrxml",
+      "record_source": "qryBirthdaysThisMonth",
+      "groups": 0,
+      "subreports": []
+    },
+    {
+      "report": "rptSkillsReport",
+      "target": "JasperReports (.jrxml) + PDF",
+      "jrxml": "src/main/resources/reports/RptSkillsReport.jrxml",
+      "record_source": "qryPeopleBySkill",
+      "groups": 0,
+      "subreports": []
+    },
+    {
+      "report": "rptAddressBook",
+      "target": "JasperReports (.jrxml) + PDF",
+      "jrxml": "src/main/resources/reports/RptAddressBook.jrxml",
+      "record_source": "qryAddressBook",
+      "groups": 0,
+      "subreports": []
+    },
+    {
+      "report": "rptPeopleDirectory",
+      "target": "JasperReports (.jrxml) + PDF",
+      "jrxml": "src/main/resources/reports/RptPeopleDirectory.jrxml",
+      "record_source": "qryPeopleDirectory",
+      "groups": 0,
+      "subreports": []
+    },
+    {
+      "report": "rptEmploymentHistory",
+      "target": "JasperReports (.jrxml) + PDF",
+      "jrxml": "src/main/resources/reports/RptEmploymentHistory.jrxml",
+      "record_source": "qryEmploymentHistoryFull",
+      "groups": 0,
+      "subreports": []
+    },
+    {
+      "report": "rptRecentInteractions",
+      "target": "JasperReports (.jrxml) + PDF",
+      "jrxml": "src/main/resources/reports/RptRecentInteractions.jrxml",
+      "record_source": "qryRecentInteractions",
+      "groups": 0,
+      "subreports": []
+    },
+    {
+      "report": "rptTasksOpen",
+      "target": "JasperReports (.jrxml) + PDF",
+      "jrxml": "src/main/resources/reports/RptTasksOpen.jrxml",
+      "record_source": "qryOpenTasks",
+      "groups": 0,
+      "subreports": []
+    },
+    {
+      "report": "rptTasksOverdue",
+      "target": "JasperReports (.jrxml) + PDF",
+      "jrxml": "src/main/resources/reports/RptTasksOverdue.jrxml",
+      "record_source": "qryOverdueTasks",
+      "groups": 0,
+      "subreports": []
+    },
+    {
+      "report": "rptUpcomingAppointments",
+      "target": "JasperReports (.jrxml) + PDF",
+      "jrxml": "src/main/resources/reports/RptUpcomingAppointments.jrxml",
+      "record_source": "qryUpcomingAppointments",
+      "groups": 0,
+      "subreports": []
+    },
+    {
+      "report": "rptGroupMembership",
+      "target": "JasperReports (.jrxml) + PDF",
+      "jrxml": "src/main/resources/reports/RptGroupMembership.jrxml",
+      "record_source": "qryGroupMembership",
+      "groups": 0,
+      "subreports": []
+    },
+    {
+      "report": "rptPeopleCountByCity",
+      "target": "JasperReports (.jrxml) + PDF",
+      "jrxml": "src/main/resources/reports/RptPeopleCountByCity.jrxml",
+      "record_source": "qryPeopleCountByCity",
+      "groups": 0,
+      "subreports": []
+    },
+    {
+      "report": "rptPeopleCountByOrg",
+      "target": "JasperReports (.jrxml) + PDF",
+      "jrxml": "src/main/resources/reports/RptPeopleCountByOrg.jrxml",
+      "record_source": "qryPeopleCountByOrg",
+      "groups": 0,
+      "subreports": []
+    }
+  ]
+}

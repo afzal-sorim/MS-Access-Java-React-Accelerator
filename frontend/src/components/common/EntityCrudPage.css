@@ -1,0 +1,17 @@
+.ecp { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+.ecp-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.ecp-scroll { overflow-x: auto; }
+.ecp table { border-collapse: collapse; width: 100%; }
+.ecp th, .ecp td { border: 1px solid #d0d5dd; padding: .35rem .6rem; text-align: left; }
+.ecp-sort { background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.ecp-search { display: block; margin: .75rem 0; }
+.ecp-search input { margin-left: .5rem; }
+.ecp-pager { display: flex; gap: 1rem; align-items: center; margin-top: .75rem; }
+.ecp-ok { color: #067647; }
+.ecp-err { color: #b42318; }
+.ecp-empty { padding: 1rem; color: #475467; }
+.ecp-field { display: flex; flex-direction: column; gap: .25rem; margin-bottom: .75rem; max-width: 520px; }
+.ecp-dialog { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; }
+.ecp-dialog > div { background: #fff; padding: 1.25rem; border-radius: 8px; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+@media (max-width: 640px) { .ecp { padding: .5rem; } }

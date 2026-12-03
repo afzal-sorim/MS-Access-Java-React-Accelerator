@@ -1,0 +1,36 @@
+/* SPersonEmails CSS Module */
+.pageContainer {
+    --form-accent: hsl(237, 65%, 40%);
+    animation: fadeIn 0.4s ease-out;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-top: 4px solid var(--form-accent);
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 2rem;
+    box-shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.05);
+}
+.pageContainer:hover {
+    border-color: #88a9d6;
+    box-shadow: 0 4px 12px rgba(11,59,130,.10);
+}
+
+.pageContainer :global(h1) {
+    color: #1e293b;
+    font-size: 22px;
+    margin-bottom: 0.5rem;
+    font-weight: 800;
+}
+
+.pageContainer :global(.btn), .pageContainer :global(button[type="submit"]) {
+    background-color: #1762b5;
+    border-radius: 5px;
+    padding: 9px 14px;
+    font-weight: 700;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+}
+.pageContainer :global(.btn):hover {
+    background-color: #124d8f;
+}

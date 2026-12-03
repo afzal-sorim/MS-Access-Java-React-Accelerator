@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+
+# Frontend build and local cache
+frontend/dist/
+frontend/.vite/
+frontend/.cache/
+frontend/coverage/
+
+# Backend build output
+backend/target/
+target/
+
+# Java build artifacts
+*.class
+*.jar
+*.war
+*.ear
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Coverage and test output
+coverage/
+coverage.xml
+.nyc_output/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.iml
+.project
+.classpath
+.settings/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Generated workspace and migration artifacts
+.extract/
+.scope.json
+application_ir.json
+migration-report/

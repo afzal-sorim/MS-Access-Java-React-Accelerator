@@ -1,0 +1,416 @@
+{
+  "application": "PeopleManager1",
+  "total_items": 47,
+  "total_effort_hours": 76.9,
+  "total_effort_days": 9.6,
+  "by_category": {
+    "VBA": {
+      "items": 9,
+      "effort_hours": 6.9
+    },
+    "FORM": {
+      "items": 38,
+      "effort_hours": 70.0
+    }
+  },
+  "items": [
+    {
+      "category": "VBA",
+      "object": "modHelpers.DeleteActiveRecord",
+      "reason": "4 statement(s) not translated (raw=1); confidence 56%",
+      "effort_hours": 3.0,
+      "priority": "HIGH",
+      "evidence": [
+        "DoCmd.SetWarnings False   (unrecognized DO)",
+        "DoCmd.RunCommand acCmdDeleteRecord   (unrecognized DO)",
+        "DoCmd.SetWarnings True   (unrecognized DO)",
+        "DoCmd.SetWarnings True   (unrecognized DO)"
+      ]
+    },
+    {
+      "category": "VBA",
+      "object": "modHelpers.QuitApp",
+      "reason": "1 statement(s) not translated (raw=1); confidence 0%",
+      "effort_hours": 2.2,
+      "priority": "HIGH",
+      "evidence": [
+        "DoCmd.Quit   (unrecognized DO)"
+      ]
+    },
+    {
+      "category": "FORM",
+      "object": "frmMainMenu",
+      "reason": "19 event handler(s) need behaviour review",
+      "effort_hours": 9.5,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmReportsMenu",
+      "reason": "13 event handler(s) need behaviour review",
+      "effort_hours": 6.5,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmDashboard",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmEmergencyContactsManage",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmRelationshipsManage",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmAddressesManage",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmEmailsManage",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmPersonLanguagesManage",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmPersonSkillsManage",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmNotesDetail",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmPhoneNumbersManage",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmEmploymentHistoryDetail",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmInteractionsDetail",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmPositionsDetail",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmDepartmentsDetail",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmAppointmentsDetail",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmTasksDetail",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmSystemSettings",
+      "reason": "4 event handler(s) need behaviour review",
+      "effort_hours": 2.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmPeopleSearch",
+      "reason": "3 event handler(s) need behaviour review",
+      "effort_hours": 1.5,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmPeopleDetail",
+      "reason": "3 event handler(s) need behaviour review",
+      "effort_hours": 1.5,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmGroupsDetail",
+      "reason": "3 event handler(s) need behaviour review",
+      "effort_hours": 1.5,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmOrganizationsDetail",
+      "reason": "3 event handler(s) need behaviour review",
+      "effort_hours": 1.5,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmSkillsDetail",
+      "reason": "3 event handler(s) need behaviour review",
+      "effort_hours": 1.5,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmDocumentsList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmOrganizationsList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmCitiesList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmDepartmentsList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmSkillsList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmCountriesList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmLanguagesList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmGroupsList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmNotesList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmPeopleList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmStatesList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmAppointmentsList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmInteractionsList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "FORM",
+      "object": "frmPositionsList",
+      "reason": "2 event handler(s) need behaviour review",
+      "effort_hours": 1.0,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "VBA",
+      "object": "modHelpers.AddHeaderFooter",
+      "reason": "2 statement(s) not translated (raw=2); confidence 71%",
+      "effort_hours": 0.5,
+      "priority": "MEDIUM",
+      "evidence": [
+        "DoCmd.SelectObject acForm, strFormName, False   (unrecognized DO)",
+        "DoCmd.RunCommand acCmdFormHdrFtr   (unrecognized DO)"
+      ]
+    },
+    {
+      "category": "FORM",
+      "object": "frmTasksList",
+      "reason": "1 event handler(s) need behaviour review",
+      "effort_hours": 0.5,
+      "priority": "MEDIUM",
+      "evidence": []
+    },
+    {
+      "category": "VBA",
+      "object": "modHelpers.OpenNamedForm",
+      "reason": "1 statement(s) not translated (raw=1); confidence 83%",
+      "effort_hours": 0.2,
+      "priority": "MEDIUM",
+      "evidence": [
+        "DoCmd.OpenForm strFormName   (unrecognized DO)"
+      ]
+    },
+    {
+      "category": "VBA",
+      "object": "modHelpers.OpenNamedReport",
+      "reason": "1 statement(s) not translated (raw=1); confidence 83%",
+      "effort_hours": 0.2,
+      "priority": "MEDIUM",
+      "evidence": [
+        "DoCmd.OpenReport strReportName, acViewPreview   (unrecognized DO)"
+      ]
+    },
+    {
+      "category": "VBA",
+      "object": "modHelpers.CloseActiveForm",
+      "reason": "1 statement(s) not translated (raw=1); confidence 80%",
+      "effort_hours": 0.2,
+      "priority": "MEDIUM",
+      "evidence": [
+        "DoCmd.Close acForm, Screen.ActiveForm.Name, acSaveNo   (unrecognized DO)"
+      ]
+    },
+    {
+      "category": "VBA",
+      "object": "modHelpers.GotoNewRecord",
+      "reason": "1 statement(s) not translated (raw=1); confidence 67%",
+      "effort_hours": 0.2,
+      "priority": "MEDIUM",
+      "evidence": [
+        "DoCmd.GoToRecord , , acNewRec   (unrecognized DO)"
+      ]
+    },
+    {
+      "category": "VBA",
+      "object": "modHelpers.OpenPersonDetail",
+      "reason": "1 statement(s) not translated (raw=0); confidence 89%",
+      "effort_hours": 0.2,
+      "priority": "MEDIUM",
+      "evidence": [
+        "DoCmd.OpenForm \"frmPeopleDetail\", acNormal, , \"PersonID=\" & CLng(v)   (unrecognized DO)"
+      ]
+    },
+    {
+      "category": "VBA",
+      "object": "modHelpers.ApplyPeopleFilter",
+      "reason": "1 statement(s) not translated (raw=1); confidence 93%",
+      "effort_hours": 0.2,
+      "priority": "MEDIUM",
+      "evidence": [
+        "DoCmd.OpenForm \"frmPeopleList\"   (unrecognized DO)"
+      ]
+    }
+  ]
+}

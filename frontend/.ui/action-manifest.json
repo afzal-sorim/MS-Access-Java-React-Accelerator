@@ -1,0 +1,2212 @@
+{
+  "screens": {
+    "frmDashboard": [
+      {
+        "action": "btn_frmPeopleList",
+        "label": "People Directory",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmPeopleList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmTasksList",
+        "label": "Tasks",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmTasksList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmAppointmentsList",
+        "label": "Appointments",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmAppointmentsList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmReportsMenu",
+        "label": "Reports",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmReportsMenu_Click",
+        "statements": []
+      }
+    ],
+    "frmPeopleSearch": [
+      {
+        "action": "Command3",
+        "label": "Search",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "Command3_Click",
+        "statements": []
+      },
+      {
+        "action": "Command4",
+        "label": "Open Full Directory",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "Command4_Click",
+        "statements": []
+      },
+      {
+        "action": "Command5",
+        "label": "Close",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "Command5_Click",
+        "statements": []
+      }
+    ],
+    "frmMainMenu": [
+      {
+        "action": "btn_frmPeopleList",
+        "label": "People Directory",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmPeopleList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmDashboard",
+        "label": "Dashboard",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmDashboard_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmPeopleSearch",
+        "label": "People Search",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmPeopleSearch_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmPeopleDetail",
+        "label": "New / Edit Person",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmPeopleDetail_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmOrganizationsList",
+        "label": "Organizations",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmOrganizationsList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmDepartmentsList",
+        "label": "Departments",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmDepartmentsList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmPositionsList",
+        "label": "Positions",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmPositionsList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmEmploymentHistoryList",
+        "label": "Employment History",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmEmploymentHistoryList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmSkillsList",
+        "label": "Skills",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmSkillsList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmLanguagesList",
+        "label": "Languages",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmLanguagesList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmGroupsList",
+        "label": "Groups",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmGroupsList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmNotesList",
+        "label": "Notes",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmNotesList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmTasksList",
+        "label": "Tasks",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmTasksList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmAppointmentsList",
+        "label": "Appointments",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmAppointmentsList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmInteractionsList",
+        "label": "Interactions",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmInteractionsList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmDocumentsList",
+        "label": "Documents",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmDocumentsList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmReportsMenu",
+        "label": "Reports",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmReportsMenu_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmSystemSettings",
+        "label": "System Settings",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmSystemSettings_Click",
+        "statements": []
+      },
+      {
+        "action": "Command19",
+        "label": "Exit Application",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "Command19_Click",
+        "statements": []
+      }
+    ],
+    "frmReportsMenu": [
+      {
+        "action": "btn_rptPeopleDirectory",
+        "label": "RPT: People Directory",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_rptPeopleDirectory_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_rptAddressBook",
+        "label": "RPT: Address Book",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_rptAddressBook_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_rptGroupMembership",
+        "label": "RPT: Group Membership",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_rptGroupMembership_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_rptPeopleCountByCity",
+        "label": "RPT: People by City",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_rptPeopleCountByCity_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_rptPeopleCountByOrg",
+        "label": "RPT: Org Headcount",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_rptPeopleCountByOrg_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_rptSkillsReport",
+        "label": "RPT: Skills Report",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_rptSkillsReport_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmBirthdayList",
+        "label": "Birthdays (form)",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmBirthdayList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmEmploymentHistoryList",
+        "label": "Employment History (form)",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmEmploymentHistoryList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmOverdueTasks",
+        "label": "Overdue Tasks (form)",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmOverdueTasks_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmUpcomingAppointments",
+        "label": "Upcoming Appts (form)",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmUpcomingAppointments_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmInteractionsList",
+        "label": "Recent Interactions (form)",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmInteractionsList_Click",
+        "statements": []
+      },
+      {
+        "action": "btn_frmDocumentsList",
+        "label": "All Documents (form)",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "btn_frmDocumentsList_Click",
+        "statements": []
+      },
+      {
+        "action": "Command13",
+        "label": "Back to Main Menu",
+        "status": "manual_review",
+        "kind": "unsupported",
+        "onClick": null,
+        "reason": "click handler is declared but its code-behind procedure was not found in the extracted module",
+        "source_procedure": "Command13_Click",
+        "statements": []
+      }
+    ]
+  },
+  "events": {
+    "frmDashboard": [],
+    "frmEmergencyContactsManage": [],
+    "frmRelationshipsManage": [],
+    "frmAddressesManage": [],
+    "frmEmailsManage": [],
+    "frmPersonLanguagesManage": [],
+    "frmPersonSkillsManage": [],
+    "frmNotesDetail": [],
+    "sfrmOrgDepartments": [],
+    "frmDocumentsList": [],
+    "frmOrganizationsList": [],
+    "sfrmPersonAddresses": [],
+    "frmCitiesList": [],
+    "sfrmPersonNotes": [],
+    "frmDepartmentsList": [],
+    "frmSkillsList": [],
+    "frmPhoneNumbersManage": [],
+    "frmPeopleSearch": [],
+    "sfrmSkillPeople": [],
+    "frmPeopleDetail": [],
+    "frmEmploymentHistoryDetail": [],
+    "frmGroupsDetail": [],
+    "frmInteractionsDetail": [],
+    "frmOrganizationsDetail": [],
+    "frmPositionsDetail": [],
+    "frmDepartmentsDetail": [],
+    "frmAppointmentsDetail": [],
+    "frmOverdueTasks": [],
+    "frmSkillsDetail": [],
+    "frmTasksDetail": [],
+    "sfrmGroupMembers": [],
+    "frmSystemSettings": [],
+    "frmUpcomingAppointments": [],
+    "sfrmPersonEmails": [],
+    "frmCountriesList": [],
+    "frmEmploymentHistoryList": [],
+    "frmLanguagesList": [],
+    "frmGroupsList": [],
+    "frmMainMenu": [],
+    "frmNotesList": [],
+    "frmPeopleList": [],
+    "frmStatesList": [],
+    "frmReportsMenu": [],
+    "sfrmPersonTasks": [],
+    "frmAppointmentsList": [],
+    "sfrmPersonPhones": [],
+    "frmBirthdayList": [],
+    "frmInteractionsList": [],
+    "frmPositionsList": [],
+    "frmTasksList": []
+  },
+  "validation": {
+    "frmEmergencyContactsManage": {
+      "rules": [
+        {
+          "field": "personID",
+          "kind": "required",
+          "message": "Combo2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "contactName",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "relationship",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        },
+        {
+          "field": "phoneNumber",
+          "kind": "maxLength",
+          "message": "Text8 must be at most 30 characters",
+          "source": "column.size=30",
+          "layer": "frontend"
+        },
+        {
+          "field": "emailAddress",
+          "kind": "maxLength",
+          "message": "Text10 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmRelationshipsManage": {
+      "rules": [
+        {
+          "field": "personID",
+          "kind": "required",
+          "message": "Combo2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "relatedPersonID",
+          "kind": "required",
+          "message": "Combo4 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "relationshipType",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmAddressesManage": {
+      "rules": [
+        {
+          "field": "personID",
+          "kind": "required",
+          "message": "Combo2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "addressLine1",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        },
+        {
+          "field": "addressLine2",
+          "kind": "maxLength",
+          "message": "Text8 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        },
+        {
+          "field": "postalCode",
+          "kind": "maxLength",
+          "message": "Text16 must be at most 20 characters",
+          "source": "column.size=20",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmEmailsManage": {
+      "rules": [
+        {
+          "field": "personID",
+          "kind": "required",
+          "message": "Combo2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "emailAddress",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmPersonLanguagesManage": {
+      "rules": [
+        {
+          "field": "personID",
+          "kind": "required",
+          "message": "Combo2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "languageID",
+          "kind": "required",
+          "message": "Combo4 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "fluency",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 20 characters",
+          "source": "column.size=20",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmPersonSkillsManage": {
+      "rules": [
+        {
+          "field": "personID",
+          "kind": "required",
+          "message": "Combo2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "skillID",
+          "kind": "required",
+          "message": "Combo4 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "proficiencyLevel",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 20 characters",
+          "source": "column.size=20",
+          "layer": "frontend"
+        },
+        {
+          "field": "yearsExperience",
+          "kind": "numeric",
+          "message": "Text8 must be a number",
+          "source": "type:Single",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmNotesDetail": {
+      "rules": [
+        {
+          "field": "subject",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 150 characters",
+          "source": "column.size=150",
+          "layer": "frontend"
+        },
+        {
+          "field": "createdDate",
+          "kind": "date",
+          "message": "Text10 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "sfrmOrgDepartments": {
+      "rules": [
+        {
+          "field": "departmentName",
+          "kind": "required",
+          "message": "Text1 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "departmentName",
+          "kind": "maxLength",
+          "message": "Text1 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "budget",
+          "kind": "numeric",
+          "message": "Text5 must be a number",
+          "source": "type:Currency",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmDocumentsList": {
+      "rules": [
+        {
+          "field": "documentName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 150 characters",
+          "source": "column.size=150",
+          "layer": "frontend"
+        },
+        {
+          "field": "category",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        },
+        {
+          "field": "filePath",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        },
+        {
+          "field": "uploadDate",
+          "kind": "date",
+          "message": "Text8 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmOrganizationsList": {
+      "rules": [
+        {
+          "field": "organizationName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "organizationName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "industry",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "website",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "sfrmPersonAddresses": {
+      "rules": [
+        {
+          "field": "addressLine1",
+          "kind": "maxLength",
+          "message": "Text3 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        },
+        {
+          "field": "postalCode",
+          "kind": "maxLength",
+          "message": "Text7 must be at most 20 characters",
+          "source": "column.size=20",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmCitiesList": {
+      "rules": [
+        {
+          "field": "cityName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "cityName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "stateID",
+          "kind": "required",
+          "message": "Combo4 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "sfrmPersonNotes": {
+      "rules": [
+        {
+          "field": "subject",
+          "kind": "maxLength",
+          "message": "Text1 must be at most 150 characters",
+          "source": "column.size=150",
+          "layer": "frontend"
+        },
+        {
+          "field": "createdDate",
+          "kind": "date",
+          "message": "Text5 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmDepartmentsList": {
+      "rules": [
+        {
+          "field": "departmentName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "departmentName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "budget",
+          "kind": "numeric",
+          "message": "Text6 must be a number",
+          "source": "type:Currency",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmSkillsList": {
+      "rules": [
+        {
+          "field": "skillName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "skillName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "skillCategory",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmPhoneNumbersManage": {
+      "rules": [
+        {
+          "field": "personID",
+          "kind": "required",
+          "message": "Combo2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "phoneNumber",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 30 characters",
+          "source": "column.size=30",
+          "layer": "frontend"
+        },
+        {
+          "field": "extension",
+          "kind": "maxLength",
+          "message": "Text8 must be at most 10 characters",
+          "source": "column.size=10",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmPeopleDetail": {
+      "rules": [
+        {
+          "field": "firstName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "firstName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        },
+        {
+          "field": "lastName",
+          "kind": "required",
+          "message": "Text4 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "lastName",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        },
+        {
+          "field": "middleName",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        },
+        {
+          "field": "preferredName",
+          "kind": "maxLength",
+          "message": "Text8 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        },
+        {
+          "field": "dateOfBirth",
+          "kind": "date",
+          "message": "Text10 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        },
+        {
+          "field": "gender",
+          "kind": "maxLength",
+          "message": "Text12 must be at most 20 characters",
+          "source": "column.size=20",
+          "layer": "frontend"
+        },
+        {
+          "field": "nationalID",
+          "kind": "maxLength",
+          "message": "Text14 must be at most 30 characters",
+          "source": "column.size=30",
+          "layer": "frontend"
+        },
+        {
+          "field": "maritalStatus",
+          "kind": "maxLength",
+          "message": "Text16 must be at most 20 characters",
+          "source": "column.size=20",
+          "layer": "frontend"
+        },
+        {
+          "field": "jobTitle",
+          "kind": "maxLength",
+          "message": "Text18 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "hireDate",
+          "kind": "date",
+          "message": "Text20 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmEmploymentHistoryDetail": {
+      "rules": [
+        {
+          "field": "personID",
+          "kind": "required",
+          "message": "Combo2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "startDate",
+          "kind": "date",
+          "message": "Text10 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        },
+        {
+          "field": "endDate",
+          "kind": "date",
+          "message": "Text12 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        },
+        {
+          "field": "employmentType",
+          "kind": "maxLength",
+          "message": "Text14 must be at most 30 characters",
+          "source": "column.size=30",
+          "layer": "frontend"
+        },
+        {
+          "field": "salary",
+          "kind": "numeric",
+          "message": "Text16 must be a number",
+          "source": "type:Currency",
+          "layer": "frontend"
+        },
+        {
+          "field": "terminationReason",
+          "kind": "maxLength",
+          "message": "Text18 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmGroupsDetail": {
+      "rules": [
+        {
+          "field": "groupName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "groupName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmInteractionsDetail": {
+      "rules": [
+        {
+          "field": "interactionDate",
+          "kind": "date",
+          "message": "Text4 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        },
+        {
+          "field": "interactionType",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        },
+        {
+          "field": "summary",
+          "kind": "maxLength",
+          "message": "Text8 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmOrganizationsDetail": {
+      "rules": [
+        {
+          "field": "organizationName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "organizationName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "industry",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "website",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmPositionsDetail": {
+      "rules": [
+        {
+          "field": "positionTitle",
+          "kind": "required",
+          "message": "Text4 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "positionTitle",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "minSalary",
+          "kind": "numeric",
+          "message": "Text6 must be a number",
+          "source": "type:Currency",
+          "layer": "frontend"
+        },
+        {
+          "field": "maxSalary",
+          "kind": "numeric",
+          "message": "Text8 must be a number",
+          "source": "type:Currency",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmDepartmentsDetail": {
+      "rules": [
+        {
+          "field": "organizationID",
+          "kind": "required",
+          "message": "Combo2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "departmentName",
+          "kind": "required",
+          "message": "Text4 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "departmentName",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "budget",
+          "kind": "numeric",
+          "message": "Text8 must be a number",
+          "source": "type:Currency",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmAppointmentsDetail": {
+      "rules": [
+        {
+          "field": "title",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 150 characters",
+          "source": "column.size=150",
+          "layer": "frontend"
+        },
+        {
+          "field": "location",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 150 characters",
+          "source": "column.size=150",
+          "layer": "frontend"
+        },
+        {
+          "field": "startDateTime",
+          "kind": "date",
+          "message": "Text8 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        },
+        {
+          "field": "endDateTime",
+          "kind": "date",
+          "message": "Text10 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmSkillsDetail": {
+      "rules": [
+        {
+          "field": "skillName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "skillName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "skillCategory",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmTasksDetail": {
+      "rules": [
+        {
+          "field": "title",
+          "kind": "required",
+          "message": "Text4 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "title",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 150 characters",
+          "source": "column.size=150",
+          "layer": "frontend"
+        },
+        {
+          "field": "dueDate",
+          "kind": "date",
+          "message": "Text8 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        },
+        {
+          "field": "completedDate",
+          "kind": "date",
+          "message": "Text16 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "sfrmGroupMembers": {
+      "rules": [
+        {
+          "field": "personID",
+          "kind": "required",
+          "message": "Combo1 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "role",
+          "kind": "maxLength",
+          "message": "Text3 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        },
+        {
+          "field": "joinedDate",
+          "kind": "date",
+          "message": "Text5 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmSystemSettings": {
+      "rules": [
+        {
+          "field": "settingName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "settingName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "settingValue",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "sfrmPersonEmails": {
+      "rules": [
+        {
+          "field": "emailAddress",
+          "kind": "maxLength",
+          "message": "Text3 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmCountriesList": {
+      "rules": [
+        {
+          "field": "countryName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "countryName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "countryCode",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 3 characters",
+          "source": "column.size=3",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmLanguagesList": {
+      "rules": [
+        {
+          "field": "languageName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "languageName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        },
+        {
+          "field": "nativeName",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmGroupsList": {
+      "rules": [
+        {
+          "field": "groupName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "groupName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmNotesList": {
+      "rules": [
+        {
+          "field": "subject",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 150 characters",
+          "source": "column.size=150",
+          "layer": "frontend"
+        },
+        {
+          "field": "createdDate",
+          "kind": "date",
+          "message": "Text6 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmStatesList": {
+      "rules": [
+        {
+          "field": "stateName",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "stateName",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "stateCode",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 10 characters",
+          "source": "column.size=10",
+          "layer": "frontend"
+        },
+        {
+          "field": "countryID",
+          "kind": "required",
+          "message": "Combo6 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "sfrmPersonTasks": {
+      "rules": [
+        {
+          "field": "title",
+          "kind": "required",
+          "message": "Text1 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "title",
+          "kind": "maxLength",
+          "message": "Text1 must be at most 150 characters",
+          "source": "column.size=150",
+          "layer": "frontend"
+        },
+        {
+          "field": "dueDate",
+          "kind": "date",
+          "message": "Text3 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmAppointmentsList": {
+      "rules": [
+        {
+          "field": "title",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 150 characters",
+          "source": "column.size=150",
+          "layer": "frontend"
+        },
+        {
+          "field": "location",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 150 characters",
+          "source": "column.size=150",
+          "layer": "frontend"
+        },
+        {
+          "field": "startDateTime",
+          "kind": "date",
+          "message": "Text6 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        },
+        {
+          "field": "endDateTime",
+          "kind": "date",
+          "message": "Text8 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "sfrmPersonPhones": {
+      "rules": [
+        {
+          "field": "phoneNumber",
+          "kind": "maxLength",
+          "message": "Text3 must be at most 30 characters",
+          "source": "column.size=30",
+          "layer": "frontend"
+        },
+        {
+          "field": "extension",
+          "kind": "maxLength",
+          "message": "Text5 must be at most 10 characters",
+          "source": "column.size=10",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmInteractionsList": {
+      "rules": [
+        {
+          "field": "interactionDate",
+          "kind": "date",
+          "message": "Text2 must be a valid date",
+          "source": "type:Date/Time",
+          "layer": "frontend"
+        },
+        {
+          "field": "interactionType",
+          "kind": "maxLength",
+          "message": "Text4 must be at most 50 characters",
+          "source": "column.size=50",
+          "layer": "frontend"
+        },
+        {
+          "field": "summary",
+          "kind": "maxLength",
+          "message": "Text6 must be at most 255 characters",
+          "source": "column.size=255",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    },
+    "frmPositionsList": {
+      "rules": [
+        {
+          "field": "positionTitle",
+          "kind": "required",
+          "message": "Text2 is required",
+          "source": "column.required",
+          "layer": "frontend"
+        },
+        {
+          "field": "positionTitle",
+          "kind": "maxLength",
+          "message": "Text2 must be at most 100 characters",
+          "source": "column.size=100",
+          "layer": "frontend"
+        },
+        {
+          "field": "minSalary",
+          "kind": "numeric",
+          "message": "Text4 must be a number",
+          "source": "type:Currency",
+          "layer": "frontend"
+        },
+        {
+          "field": "maxSalary",
+          "kind": "numeric",
+          "message": "Text6 must be a number",
+          "source": "type:Currency",
+          "layer": "frontend"
+        }
+      ],
+      "manual_review": []
+    }
+  },
+  "dropdowns": {
+    "frmEmergencyContactsManage": [
+      {
+        "control": "Combo2",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmRelationshipsManage": [
+      {
+        "control": "Combo2",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo4",
+        "field_key": "relatedPersonID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmAddressesManage": [
+      {
+        "control": "Combo2",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo4",
+        "field_key": "addressTypeID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT AddressTypeID, TypeName FROM tblAddressTypes ORDER BY TypeName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo10",
+        "field_key": "cityID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT CityID, CityName FROM tblCities ORDER BY CityName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo12",
+        "field_key": "stateID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT StateID, StateName FROM tblStates ORDER BY StateName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo14",
+        "field_key": "countryID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT CountryID, CountryName FROM tblCountries ORDER BY CountryName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmEmailsManage": [
+      {
+        "control": "Combo2",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo4",
+        "field_key": "emailTypeID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT EmailTypeID, TypeName FROM tblEmailTypes ORDER BY TypeName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmPersonLanguagesManage": [
+      {
+        "control": "Combo2",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo4",
+        "field_key": "languageID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT LanguageID, LanguageName FROM tblLanguages ORDER BY LanguageName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmPersonSkillsManage": [
+      {
+        "control": "Combo2",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo4",
+        "field_key": "skillID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT SkillID, SkillName FROM tblSkills ORDER BY SkillName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmNotesDetail": [
+      {
+        "control": "Combo2",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo8",
+        "field_key": "author",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT UserID, FullName FROM tblUsers ORDER BY FullName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "sfrmOrgDepartments": [
+      {
+        "control": "Combo3",
+        "field_key": "departmentHead",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "sfrmPersonAddresses": [
+      {
+        "control": "Combo1",
+        "field_key": "addressTypeID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT AddressTypeID, TypeName FROM tblAddressTypes ORDER BY TypeName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo5",
+        "field_key": "cityID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT CityID, CityName FROM tblCities ORDER BY CityName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmCitiesList": [
+      {
+        "control": "Combo4",
+        "field_key": "stateID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT StateID, StateName FROM tblStates ORDER BY StateName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmDepartmentsList": [
+      {
+        "control": "Combo4",
+        "field_key": "departmentHead",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmPhoneNumbersManage": [
+      {
+        "control": "Combo2",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo4",
+        "field_key": "phoneTypeID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PhoneTypeID, TypeName FROM tblPhoneTypes ORDER BY TypeName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmPeopleDetail": [
+      {
+        "control": "Combo22",
+        "field_key": "organizationID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT OrganizationID, OrganizationName FROM tblOrganizations ORDER BY OrganizationName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo24",
+        "field_key": "departmentID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT DepartmentID, DepartmentName FROM tblDepartments ORDER BY DepartmentName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo26",
+        "field_key": "positionID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PositionID, PositionTitle FROM tblPositions ORDER BY PositionTitle;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo28",
+        "field_key": "managerID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmEmploymentHistoryDetail": [
+      {
+        "control": "Combo2",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo4",
+        "field_key": "organizationID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT OrganizationID, OrganizationName FROM tblOrganizations ORDER BY OrganizationName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo6",
+        "field_key": "departmentID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT DepartmentID, DepartmentName FROM tblDepartments ORDER BY DepartmentName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo8",
+        "field_key": "positionID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PositionID, PositionTitle FROM tblPositions ORDER BY PositionTitle;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmInteractionsDetail": [
+      {
+        "control": "Combo2",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmOrganizationsDetail": [
+      {
+        "control": "Combo8",
+        "field_key": "parentOrganizationID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT OrganizationID, OrganizationName FROM tblOrganizations ORDER BY OrganizationName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmPositionsDetail": [
+      {
+        "control": "Combo2",
+        "field_key": "departmentID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT DepartmentID, DepartmentName FROM tblDepartments ORDER BY DepartmentName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmDepartmentsDetail": [
+      {
+        "control": "Combo2",
+        "field_key": "organizationID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT OrganizationID, OrganizationName FROM tblOrganizations ORDER BY OrganizationName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo6",
+        "field_key": "departmentHead",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmAppointmentsDetail": [
+      {
+        "control": "Combo2",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmTasksDetail": [
+      {
+        "control": "Combo2",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo10",
+        "field_key": "priorityID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PriorityID, PriorityName FROM tblTaskPriorities ORDER BY PriorityID;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo12",
+        "field_key": "statusID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT StatusID, StatusName FROM tblTaskStatuses ORDER BY StatusID;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo14",
+        "field_key": "assignedTo",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT UserID, FullName FROM tblUsers ORDER BY FullName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "sfrmGroupMembers": [
+      {
+        "control": "Combo1",
+        "field_key": "personID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PersonID, LastName & ', ' & FirstName AS FullName FROM tblPeople ORDER BY LastName, FirstName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "sfrmPersonEmails": [
+      {
+        "control": "Combo1",
+        "field_key": "emailTypeID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT EmailTypeID, TypeName FROM tblEmailTypes ORDER BY TypeName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmStatesList": [
+      {
+        "control": "Combo6",
+        "field_key": "countryID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT CountryID, CountryName FROM tblCountries ORDER BY CountryName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "sfrmPersonTasks": [
+      {
+        "control": "Combo5",
+        "field_key": "priorityID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PriorityID, PriorityName FROM tblTaskPriorities ORDER BY PriorityID;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      },
+      {
+        "control": "Combo7",
+        "field_key": "statusID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT StatusID, StatusName FROM tblTaskStatuses ORDER BY StatusID;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "sfrmPersonPhones": [
+      {
+        "control": "Combo1",
+        "field_key": "phoneTypeID",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT PhoneTypeID, TypeName FROM tblPhoneTypes ORDER BY TypeName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ],
+    "frmTasksList": [
+      {
+        "control": "Combo12",
+        "field_key": "assignedTo",
+        "kind": "unsupported",
+        "status": "manual_review",
+        "reason": "SQL statement row source: no proven backend endpoint/column list for it yet; convert the query and expose it before wiring the dropdown",
+        "row_source": "SELECT UserID, FullName FROM tblUsers ORDER BY FullName;",
+        "bound_column": 1,
+        "display_column": 1,
+        "column_count": 1,
+        "limit_to_list": null
+      }
+    ]
+  }
+}

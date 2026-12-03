@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from Access report rptPeopleDirectory. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" name="RptPeopleDirectory" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <queryString><![CDATA[SELECT "p"."person_id", "p"."first_name" || ' ' || "p"."last_name" AS "full_name", "p"."job_title", "o"."organization_name", "d"."department_name", "pos"."position_title", "p"."hire_date", "p"."is_active" FROM (("tblpeople" AS "p" LEFT JOIN "tblorganizations" AS "o" ON "p"."organization_id" = "o"."organization_id") LEFT JOIN "tbldepartments" AS "d" ON "p"."department_id" = "d"."department_id") LEFT JOIN "tblpositions" AS "pos" ON "p"."position_id" = "pos"."position_id"]]></queryString>
+    <field name="full_name" class="java.lang.Object"/>
+    <field name="job_title" class="java.lang.Object"/>
+    <field name="organization_name" class="java.lang.Object"/>
+    <field name="department_name" class="java.lang.Object"/>
+    <field name="hire_date" class="java.lang.Object"/>
+    <field name="is_active" class="java.lang.Object"/>
+
+    <title><band height="30"><staticText><reportElement x="0" y="0" width="555" height="30"/><text><![CDATA[People Manager - People Directory]]></text></staticText></band></title>
+    <columnHeader><band height="20">
+        <staticText><reportElement x="0" y="0" width="92" height="20"/><text><![CDATA[full_name]]></text></staticText>
+        <staticText><reportElement x="92" y="0" width="92" height="20"/><text><![CDATA[job_title]]></text></staticText>
+        <staticText><reportElement x="184" y="0" width="92" height="20"/><text><![CDATA[organization_name]]></text></staticText>
+        <staticText><reportElement x="276" y="0" width="92" height="20"/><text><![CDATA[department_name]]></text></staticText>
+        <staticText><reportElement x="368" y="0" width="92" height="20"/><text><![CDATA[hire_date]]></text></staticText>
+        <staticText><reportElement x="460" y="0" width="92" height="20"/><text><![CDATA[is_active]]></text></staticText>
+    </band></columnHeader>
+    <detail><band height="18">
+        <textField><reportElement x="0" y="0" width="92" height="18"/><textFieldExpression><![CDATA[$F{full_name}]]></textFieldExpression></textField>
+        <textField><reportElement x="92" y="0" width="92" height="18"/><textFieldExpression><![CDATA[$F{job_title}]]></textFieldExpression></textField>
+        <textField><reportElement x="184" y="0" width="92" height="18"/><textFieldExpression><![CDATA[$F{organization_name}]]></textFieldExpression></textField>
+        <textField><reportElement x="276" y="0" width="92" height="18"/><textFieldExpression><![CDATA[$F{department_name}]]></textFieldExpression></textField>
+        <textField><reportElement x="368" y="0" width="92" height="18"/><textFieldExpression><![CDATA[$F{hire_date}]]></textFieldExpression></textField>
+        <textField><reportElement x="460" y="0" width="92" height="18"/><textFieldExpression><![CDATA[$F{is_active}]]></textFieldExpression></textField>
+    </band></detail>
+</jasperReport>

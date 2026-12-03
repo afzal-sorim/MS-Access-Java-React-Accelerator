@@ -1,0 +1,171 @@
+{
+  "parser": "vba_ast statement-level AST",
+  "total_statements": 66,
+  "translated_statements": 53,
+  "statement_coverage": 0.803,
+  "modules": [
+    {
+      "module": "modHelpers",
+      "type": "STANDARD",
+      "procedures": 11,
+      "average_confidence": 0.75,
+      "external_dependencies": [],
+      "details": [
+        {
+          "procedure": "PingHelpers",
+          "kind": "FUNCTION",
+          "statements": 1,
+          "unsupported_statements": 0,
+          "cyclomatic_complexity": 1,
+          "uses_recordset": false,
+          "confidence": 1.0,
+          "confidence_level": "HIGH",
+          "java_target": "ModHelpersService.pingHelpers()",
+          "unsupported": []
+        },
+        {
+          "procedure": "OpenNamedForm",
+          "kind": "FUNCTION",
+          "statements": 6,
+          "unsupported_statements": 1,
+          "cyclomatic_complexity": 1,
+          "uses_recordset": false,
+          "confidence": 0.83,
+          "confidence_level": "MEDIUM",
+          "java_target": "ModHelpersService.openNamedForm()",
+          "unsupported": [
+            "DoCmd.OpenForm strFormName   (unrecognized DO)"
+          ]
+        },
+        {
+          "procedure": "OpenNamedReport",
+          "kind": "FUNCTION",
+          "statements": 6,
+          "unsupported_statements": 1,
+          "cyclomatic_complexity": 1,
+          "uses_recordset": false,
+          "confidence": 0.83,
+          "confidence_level": "MEDIUM",
+          "java_target": "ModHelpersService.openNamedReport()",
+          "unsupported": [
+            "DoCmd.OpenReport strReportName, acViewPreview   (unrecognized DO)"
+          ]
+        },
+        {
+          "procedure": "CloseActiveForm",
+          "kind": "FUNCTION",
+          "statements": 5,
+          "unsupported_statements": 1,
+          "cyclomatic_complexity": 2,
+          "uses_recordset": false,
+          "confidence": 0.8,
+          "confidence_level": "MEDIUM",
+          "java_target": "ModHelpersService.closeActiveForm()",
+          "unsupported": [
+            "DoCmd.Close acForm, Screen.ActiveForm.Name, acSaveNo   (unrecognized DO)"
+          ]
+        },
+        {
+          "procedure": "SaveActiveRecord",
+          "kind": "FUNCTION",
+          "statements": 4,
+          "unsupported_statements": 0,
+          "cyclomatic_complexity": 2,
+          "uses_recordset": false,
+          "confidence": 1.0,
+          "confidence_level": "HIGH",
+          "java_target": "ModHelpersService.saveActiveRecord()",
+          "unsupported": []
+        },
+        {
+          "procedure": "GotoNewRecord",
+          "kind": "FUNCTION",
+          "statements": 3,
+          "unsupported_statements": 1,
+          "cyclomatic_complexity": 1,
+          "uses_recordset": false,
+          "confidence": 0.67,
+          "confidence_level": "MEDIUM",
+          "java_target": "ModHelpersService.gotoNewRecord()",
+          "unsupported": [
+            "DoCmd.GoToRecord , , acNewRec   (unrecognized DO)"
+          ]
+        },
+        {
+          "procedure": "DeleteActiveRecord",
+          "kind": "FUNCTION",
+          "statements": 9,
+          "unsupported_statements": 4,
+          "cyclomatic_complexity": 2,
+          "uses_recordset": false,
+          "confidence": 0.56,
+          "confidence_level": "LOW",
+          "java_target": "ModHelpersService.deleteActiveRecord()",
+          "unsupported": [
+            "DoCmd.SetWarnings False   (unrecognized DO)",
+            "DoCmd.RunCommand acCmdDeleteRecord   (unrecognized DO)",
+            "DoCmd.SetWarnings True   (unrecognized DO)",
+            "DoCmd.SetWarnings True   (unrecognized DO)"
+          ]
+        },
+        {
+          "procedure": "QuitApp",
+          "kind": "FUNCTION",
+          "statements": 1,
+          "unsupported_statements": 1,
+          "cyclomatic_complexity": 1,
+          "uses_recordset": false,
+          "confidence": 0.0,
+          "confidence_level": "LOW",
+          "java_target": "ModHelpersService.quitApp()",
+          "unsupported": [
+            "DoCmd.Quit   (unrecognized DO)"
+          ]
+        },
+        {
+          "procedure": "OpenPersonDetail",
+          "kind": "FUNCTION",
+          "statements": 9,
+          "unsupported_statements": 1,
+          "cyclomatic_complexity": 2,
+          "uses_recordset": false,
+          "confidence": 0.89,
+          "confidence_level": "HIGH",
+          "java_target": "ModHelpersService.openPersonDetail()",
+          "unsupported": [
+            "DoCmd.OpenForm \"frmPeopleDetail\", acNormal, , \"PersonID=\" & CLng(v)   (unrecognized DO)"
+          ]
+        },
+        {
+          "procedure": "ApplyPeopleFilter",
+          "kind": "FUNCTION",
+          "statements": 15,
+          "unsupported_statements": 1,
+          "cyclomatic_complexity": 3,
+          "uses_recordset": false,
+          "confidence": 0.93,
+          "confidence_level": "HIGH",
+          "java_target": "ModHelpersService.applyPeopleFilter()",
+          "unsupported": [
+            "DoCmd.OpenForm \"frmPeopleList\"   (unrecognized DO)"
+          ]
+        },
+        {
+          "procedure": "AddHeaderFooter",
+          "kind": "FUNCTION",
+          "statements": 7,
+          "unsupported_statements": 2,
+          "cyclomatic_complexity": 1,
+          "uses_recordset": false,
+          "confidence": 0.71,
+          "confidence_level": "MEDIUM",
+          "java_target": "ModHelpersService.addHeaderFooter()",
+          "unsupported": [
+            "DoCmd.SelectObject acForm, strFormName, False   (unrecognized DO)",
+            "DoCmd.RunCommand acCmdFormHdrFtr   (unrecognized DO)"
+          ]
+        }
+      ]
+    }
+  ]
+}

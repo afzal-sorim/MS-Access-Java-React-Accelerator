@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from Access report rptSkillsReport. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" name="RptSkillsReport" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <queryString><![CDATA[SELECT "s"."skill_name", "s"."skill_category", "p"."first_name" || ' ' || "p"."last_name" AS "full_name", "ps"."proficiency_level", "ps"."certified" FROM ("tblpersonskills" AS "ps" INNER JOIN "tblskills" AS "s" ON "ps"."skill_id" = "s"."skill_id") INNER JOIN "tblpeople" AS "p" ON "ps"."person_id" = "p"."person_id" ORDER BY "s"."skill_name", "p"."last_name"]]></queryString>
+    <field name="skill_name" class="java.lang.Object"/>
+    <field name="skill_category" class="java.lang.Object"/>
+    <field name="full_name" class="java.lang.Object"/>
+    <field name="proficiency_level" class="java.lang.Object"/>
+    <field name="certified" class="java.lang.Object"/>
+
+    <title><band height="30"><staticText><reportElement x="0" y="0" width="555" height="30"/><text><![CDATA[People Manager - Skills Report]]></text></staticText></band></title>
+    <columnHeader><band height="20">
+        <staticText><reportElement x="0" y="0" width="111" height="20"/><text><![CDATA[skill_name]]></text></staticText>
+        <staticText><reportElement x="111" y="0" width="111" height="20"/><text><![CDATA[skill_category]]></text></staticText>
+        <staticText><reportElement x="222" y="0" width="111" height="20"/><text><![CDATA[full_name]]></text></staticText>
+        <staticText><reportElement x="333" y="0" width="111" height="20"/><text><![CDATA[proficiency_level]]></text></staticText>
+        <staticText><reportElement x="444" y="0" width="111" height="20"/><text><![CDATA[certified]]></text></staticText>
+    </band></columnHeader>
+    <detail><band height="18">
+        <textField><reportElement x="0" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{skill_name}]]></textFieldExpression></textField>
+        <textField><reportElement x="111" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{skill_category}]]></textFieldExpression></textField>
+        <textField><reportElement x="222" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{full_name}]]></textFieldExpression></textField>
+        <textField><reportElement x="333" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{proficiency_level}]]></textFieldExpression></textField>
+        <textField><reportElement x="444" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{certified}]]></textFieldExpression></textField>
+    </band></detail>
+</jasperReport>

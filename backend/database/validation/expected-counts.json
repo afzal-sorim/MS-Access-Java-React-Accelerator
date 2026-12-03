@@ -1,0 +1,983 @@
+{
+  "tbladdresses_eoc": {
+    "access_table": "tblAddresses",
+    "qualified_table": "\"fe_rv\".\"tbladdresses_eoc\"",
+    "expected_rows": 36,
+    "primary_key": [
+      "address_id"
+    ],
+    "not_null": [
+      "address_id",
+      "person_id"
+    ],
+    "order_by": [
+      "address_id"
+    ],
+    "columns": [
+      "address_id",
+      "person_id",
+      "address_type_id",
+      "address_line1",
+      "address_line2",
+      "city_id",
+      "state_id",
+      "country_id",
+      "postal_code",
+      "is_primary"
+    ],
+    "access_columns": [
+      "AddressID",
+      "PersonID",
+      "AddressTypeID",
+      "AddressLine1",
+      "AddressLine2",
+      "CityID",
+      "StateID",
+      "CountryID",
+      "PostalCode",
+      "IsPrimary"
+    ]
+  },
+  "tbladdresstypes_eoc": {
+    "access_table": "tblAddressTypes",
+    "qualified_table": "\"fe_rv\".\"tbladdresstypes_eoc\"",
+    "expected_rows": 4,
+    "primary_key": [
+      "address_type_id"
+    ],
+    "not_null": [
+      "address_type_id",
+      "type_name"
+    ],
+    "order_by": [
+      "address_type_id"
+    ],
+    "columns": [
+      "address_type_id",
+      "type_name"
+    ],
+    "access_columns": [
+      "AddressTypeID",
+      "TypeName"
+    ]
+  },
+  "tblappointments_eoc": {
+    "access_table": "tblAppointments",
+    "qualified_table": "\"fe_rv\".\"tblappointments_eoc\"",
+    "expected_rows": 10,
+    "primary_key": [
+      "appointment_id"
+    ],
+    "not_null": [
+      "appointment_id"
+    ],
+    "order_by": [
+      "appointment_id"
+    ],
+    "columns": [
+      "appointment_id",
+      "person_id",
+      "title",
+      "location",
+      "start_date_time",
+      "end_date_time",
+      "notes"
+    ],
+    "access_columns": [
+      "AppointmentID",
+      "PersonID",
+      "Title",
+      "Location",
+      "StartDateTime",
+      "EndDateTime",
+      "Notes"
+    ]
+  },
+  "tblauditlog_eoc": {
+    "access_table": "tblAuditLog",
+    "qualified_table": "\"fe_rv\".\"tblauditlog_eoc\"",
+    "expected_rows": 12,
+    "primary_key": [
+      "audit_id"
+    ],
+    "not_null": [
+      "audit_id"
+    ],
+    "order_by": [
+      "audit_id"
+    ],
+    "columns": [
+      "audit_id",
+      "table_name",
+      "record_id",
+      "action",
+      "changed_by",
+      "change_date",
+      "old_value",
+      "new_value"
+    ],
+    "access_columns": [
+      "AuditID",
+      "TableName",
+      "RecordID",
+      "Action",
+      "ChangedBy",
+      "ChangeDate",
+      "OldValue",
+      "NewValue"
+    ]
+  },
+  "tblcities_eoc": {
+    "access_table": "tblCities",
+    "qualified_table": "\"fe_rv\".\"tblcities_eoc\"",
+    "expected_rows": 12,
+    "primary_key": [
+      "city_id"
+    ],
+    "not_null": [
+      "city_id",
+      "state_id",
+      "city_name"
+    ],
+    "order_by": [
+      "city_id"
+    ],
+    "columns": [
+      "city_id",
+      "state_id",
+      "city_name"
+    ],
+    "access_columns": [
+      "CityID",
+      "StateID",
+      "CityName"
+    ]
+  },
+  "tblcountries_eoc": {
+    "access_table": "tblCountries",
+    "qualified_table": "\"fe_rv\".\"tblcountries_eoc\"",
+    "expected_rows": 6,
+    "primary_key": [
+      "country_id"
+    ],
+    "not_null": [
+      "country_id",
+      "country_name"
+    ],
+    "order_by": [
+      "country_id"
+    ],
+    "columns": [
+      "country_id",
+      "country_name",
+      "country_code",
+      "is_active"
+    ],
+    "access_columns": [
+      "CountryID",
+      "CountryName",
+      "CountryCode",
+      "IsActive"
+    ]
+  },
+  "tbldepartments_eoc": {
+    "access_table": "tblDepartments",
+    "qualified_table": "\"fe_rv\".\"tbldepartments_eoc\"",
+    "expected_rows": 11,
+    "primary_key": [
+      "department_id"
+    ],
+    "not_null": [
+      "department_id",
+      "organization_id",
+      "department_name"
+    ],
+    "order_by": [
+      "department_id"
+    ],
+    "columns": [
+      "department_id",
+      "organization_id",
+      "department_name",
+      "department_head",
+      "budget",
+      "is_active"
+    ],
+    "access_columns": [
+      "DepartmentID",
+      "OrganizationID",
+      "DepartmentName",
+      "DepartmentHead",
+      "Budget",
+      "IsActive"
+    ]
+  },
+  "tbldocuments_eoc": {
+    "access_table": "tblDocuments",
+    "qualified_table": "\"fe_rv\".\"tbldocuments_eoc\"",
+    "expected_rows": 14,
+    "primary_key": [
+      "document_id"
+    ],
+    "not_null": [
+      "document_id"
+    ],
+    "order_by": [
+      "document_id"
+    ],
+    "columns": [
+      "document_id",
+      "person_id",
+      "document_name",
+      "category",
+      "file_path",
+      "upload_date",
+      "expiry_date"
+    ],
+    "access_columns": [
+      "DocumentID",
+      "PersonID",
+      "DocumentName",
+      "Category",
+      "FilePath",
+      "UploadDate",
+      "ExpiryDate"
+    ]
+  },
+  "tblemails_eoc": {
+    "access_table": "tblEmails",
+    "qualified_table": "\"fe_rv\".\"tblemails_eoc\"",
+    "expected_rows": 48,
+    "primary_key": [
+      "email_id"
+    ],
+    "not_null": [
+      "email_id",
+      "person_id"
+    ],
+    "order_by": [
+      "email_id"
+    ],
+    "columns": [
+      "email_id",
+      "person_id",
+      "email_type_id",
+      "email_address",
+      "is_primary"
+    ],
+    "access_columns": [
+      "EmailID",
+      "PersonID",
+      "EmailTypeID",
+      "EmailAddress",
+      "IsPrimary"
+    ]
+  },
+  "tblemailtypes_eoc": {
+    "access_table": "tblEmailTypes",
+    "qualified_table": "\"fe_rv\".\"tblemailtypes_eoc\"",
+    "expected_rows": 3,
+    "primary_key": [
+      "email_type_id"
+    ],
+    "not_null": [
+      "email_type_id",
+      "type_name"
+    ],
+    "order_by": [
+      "email_type_id"
+    ],
+    "columns": [
+      "email_type_id",
+      "type_name"
+    ],
+    "access_columns": [
+      "EmailTypeID",
+      "TypeName"
+    ]
+  },
+  "tblemergencycontacts_eoc": {
+    "access_table": "tblEmergencyContacts",
+    "qualified_table": "\"fe_rv\".\"tblemergencycontacts_eoc\"",
+    "expected_rows": 15,
+    "primary_key": [
+      "emergency_contact_id"
+    ],
+    "not_null": [
+      "emergency_contact_id",
+      "person_id"
+    ],
+    "order_by": [
+      "emergency_contact_id"
+    ],
+    "columns": [
+      "emergency_contact_id",
+      "person_id",
+      "contact_name",
+      "relationship",
+      "phone_number",
+      "email_address"
+    ],
+    "access_columns": [
+      "EmergencyContactID",
+      "PersonID",
+      "ContactName",
+      "Relationship",
+      "PhoneNumber",
+      "EmailAddress"
+    ]
+  },
+  "tblemploymenthistory_eoc": {
+    "access_table": "tblEmploymentHistory",
+    "qualified_table": "\"fe_rv\".\"tblemploymenthistory_eoc\"",
+    "expected_rows": 31,
+    "primary_key": [
+      "employment_history_id"
+    ],
+    "not_null": [
+      "employment_history_id",
+      "person_id"
+    ],
+    "order_by": [
+      "employment_history_id"
+    ],
+    "columns": [
+      "employment_history_id",
+      "person_id",
+      "organization_id",
+      "department_id",
+      "position_id",
+      "start_date",
+      "end_date",
+      "employment_type",
+      "salary",
+      "termination_reason"
+    ],
+    "access_columns": [
+      "EmploymentHistoryID",
+      "PersonID",
+      "OrganizationID",
+      "DepartmentID",
+      "PositionID",
+      "StartDate",
+      "EndDate",
+      "EmploymentType",
+      "Salary",
+      "TerminationReason"
+    ]
+  },
+  "tblgroupmembers_eoc": {
+    "access_table": "tblGroupMembers",
+    "qualified_table": "\"fe_rv\".\"tblgroupmembers_eoc\"",
+    "expected_rows": 19,
+    "primary_key": [
+      "group_member_id"
+    ],
+    "not_null": [
+      "group_member_id",
+      "group_id",
+      "person_id"
+    ],
+    "order_by": [
+      "group_member_id"
+    ],
+    "columns": [
+      "group_member_id",
+      "group_id",
+      "person_id",
+      "joined_date",
+      "role"
+    ],
+    "access_columns": [
+      "GroupMemberID",
+      "GroupID",
+      "PersonID",
+      "JoinedDate",
+      "Role"
+    ]
+  },
+  "tblgroups_eoc": {
+    "access_table": "tblGroups",
+    "qualified_table": "\"fe_rv\".\"tblgroups_eoc\"",
+    "expected_rows": 4,
+    "primary_key": [
+      "group_id"
+    ],
+    "not_null": [
+      "group_id",
+      "group_name"
+    ],
+    "order_by": [
+      "group_id"
+    ],
+    "columns": [
+      "group_id",
+      "group_name",
+      "description",
+      "is_active",
+      "created_date"
+    ],
+    "access_columns": [
+      "GroupID",
+      "GroupName",
+      "Description",
+      "IsActive",
+      "CreatedDate"
+    ]
+  },
+  "tblinteractions_eoc": {
+    "access_table": "tblInteractions",
+    "qualified_table": "\"fe_rv\".\"tblinteractions_eoc\"",
+    "expected_rows": 24,
+    "primary_key": [
+      "interaction_id"
+    ],
+    "not_null": [
+      "interaction_id"
+    ],
+    "order_by": [
+      "interaction_id"
+    ],
+    "columns": [
+      "interaction_id",
+      "person_id",
+      "interaction_date",
+      "interaction_type",
+      "summary",
+      "details",
+      "follow_up_required"
+    ],
+    "access_columns": [
+      "InteractionID",
+      "PersonID",
+      "InteractionDate",
+      "InteractionType",
+      "Summary",
+      "Details",
+      "FollowUpRequired"
+    ]
+  },
+  "tbllanguages_eoc": {
+    "access_table": "tblLanguages",
+    "qualified_table": "\"fe_rv\".\"tbllanguages_eoc\"",
+    "expected_rows": 8,
+    "primary_key": [
+      "language_id"
+    ],
+    "not_null": [
+      "language_id",
+      "language_name"
+    ],
+    "order_by": [
+      "language_id"
+    ],
+    "columns": [
+      "language_id",
+      "language_name",
+      "native_name"
+    ],
+    "access_columns": [
+      "LanguageID",
+      "LanguageName",
+      "NativeName"
+    ]
+  },
+  "tblnotes_eoc": {
+    "access_table": "tblNotes",
+    "qualified_table": "\"fe_rv\".\"tblnotes_eoc\"",
+    "expected_rows": 16,
+    "primary_key": [
+      "note_id"
+    ],
+    "not_null": [
+      "note_id"
+    ],
+    "order_by": [
+      "note_id"
+    ],
+    "columns": [
+      "note_id",
+      "person_id",
+      "subject",
+      "note_text",
+      "author",
+      "created_date"
+    ],
+    "access_columns": [
+      "NoteID",
+      "PersonID",
+      "Subject",
+      "NoteText",
+      "Author",
+      "CreatedDate"
+    ]
+  },
+  "tblorganizations_eoc": {
+    "access_table": "tblOrganizations",
+    "qualified_table": "\"fe_rv\".\"tblorganizations_eoc\"",
+    "expected_rows": 5,
+    "primary_key": [
+      "organization_id"
+    ],
+    "not_null": [
+      "organization_id",
+      "organization_name"
+    ],
+    "order_by": [
+      "organization_id"
+    ],
+    "columns": [
+      "organization_id",
+      "organization_name",
+      "industry",
+      "website",
+      "parent_organization_id",
+      "is_active",
+      "created_date"
+    ],
+    "access_columns": [
+      "OrganizationID",
+      "OrganizationName",
+      "Industry",
+      "Website",
+      "ParentOrganizationID",
+      "IsActive",
+      "CreatedDate"
+    ]
+  },
+  "tblpeople_eoc": {
+    "access_table": "tblPeople",
+    "qualified_table": "\"fe_rv\".\"tblpeople_eoc\"",
+    "expected_rows": 24,
+    "primary_key": [
+      "person_id"
+    ],
+    "not_null": [
+      "person_id",
+      "first_name",
+      "last_name"
+    ],
+    "order_by": [
+      "person_id"
+    ],
+    "columns": [
+      "person_id",
+      "first_name",
+      "last_name",
+      "middle_name",
+      "preferred_name",
+      "date_of_birth",
+      "gender",
+      "national_id",
+      "marital_status",
+      "photo_path",
+      "job_title",
+      "hire_date",
+      "is_active",
+      "organization_id",
+      "department_id",
+      "position_id",
+      "manager_id",
+      "notes",
+      "created_date",
+      "modified_date"
+    ],
+    "access_columns": [
+      "PersonID",
+      "FirstName",
+      "LastName",
+      "MiddleName",
+      "PreferredName",
+      "DateOfBirth",
+      "Gender",
+      "NationalID",
+      "MaritalStatus",
+      "PhotoPath",
+      "JobTitle",
+      "HireDate",
+      "IsActive",
+      "OrganizationID",
+      "DepartmentID",
+      "PositionID",
+      "ManagerID",
+      "Notes",
+      "CreatedDate",
+      "ModifiedDate"
+    ]
+  },
+  "tblpersonlanguages_eoc": {
+    "access_table": "tblPersonLanguages",
+    "qualified_table": "\"fe_rv\".\"tblpersonlanguages_eoc\"",
+    "expected_rows": 40,
+    "primary_key": [
+      "person_language_id"
+    ],
+    "not_null": [
+      "person_language_id",
+      "person_id",
+      "language_id"
+    ],
+    "order_by": [
+      "person_language_id"
+    ],
+    "columns": [
+      "person_language_id",
+      "person_id",
+      "language_id",
+      "fluency"
+    ],
+    "access_columns": [
+      "PersonLanguageID",
+      "PersonID",
+      "LanguageID",
+      "Fluency"
+    ]
+  },
+  "tblpersonrelationships_eoc": {
+    "access_table": "tblPersonRelationships",
+    "qualified_table": "\"fe_rv\".\"tblpersonrelationships_eoc\"",
+    "expected_rows": 10,
+    "primary_key": [
+      "relationship_id"
+    ],
+    "not_null": [
+      "relationship_id",
+      "person_id",
+      "related_person_id"
+    ],
+    "order_by": [
+      "relationship_id"
+    ],
+    "columns": [
+      "relationship_id",
+      "person_id",
+      "related_person_id",
+      "relationship_type",
+      "notes"
+    ],
+    "access_columns": [
+      "RelationshipID",
+      "PersonID",
+      "RelatedPersonID",
+      "RelationshipType",
+      "Notes"
+    ]
+  },
+  "tblpersonskills_eoc": {
+    "access_table": "tblPersonSkills",
+    "qualified_table": "\"fe_rv\".\"tblpersonskills_eoc\"",
+    "expected_rows": 72,
+    "primary_key": [
+      "person_skill_id"
+    ],
+    "not_null": [
+      "person_skill_id",
+      "person_id",
+      "skill_id"
+    ],
+    "order_by": [
+      "person_skill_id"
+    ],
+    "columns": [
+      "person_skill_id",
+      "person_id",
+      "skill_id",
+      "proficiency_level",
+      "years_experience",
+      "certified"
+    ],
+    "access_columns": [
+      "PersonSkillID",
+      "PersonID",
+      "SkillID",
+      "ProficiencyLevel",
+      "YearsExperience",
+      "Certified"
+    ]
+  },
+  "tblphonenumbers_eoc": {
+    "access_table": "tblPhoneNumbers",
+    "qualified_table": "\"fe_rv\".\"tblphonenumbers_eoc\"",
+    "expected_rows": 48,
+    "primary_key": [
+      "phone_id"
+    ],
+    "not_null": [
+      "phone_id",
+      "person_id"
+    ],
+    "order_by": [
+      "phone_id"
+    ],
+    "columns": [
+      "phone_id",
+      "person_id",
+      "phone_type_id",
+      "phone_number",
+      "extension",
+      "is_primary"
+    ],
+    "access_columns": [
+      "PhoneID",
+      "PersonID",
+      "PhoneTypeID",
+      "PhoneNumber",
+      "Extension",
+      "IsPrimary"
+    ]
+  },
+  "tblphonetypes_eoc": {
+    "access_table": "tblPhoneTypes",
+    "qualified_table": "\"fe_rv\".\"tblphonetypes_eoc\"",
+    "expected_rows": 4,
+    "primary_key": [
+      "phone_type_id"
+    ],
+    "not_null": [
+      "phone_type_id",
+      "type_name"
+    ],
+    "order_by": [
+      "phone_type_id"
+    ],
+    "columns": [
+      "phone_type_id",
+      "type_name"
+    ],
+    "access_columns": [
+      "PhoneTypeID",
+      "TypeName"
+    ]
+  },
+  "tblpositions_eoc": {
+    "access_table": "tblPositions",
+    "qualified_table": "\"fe_rv\".\"tblpositions_eoc\"",
+    "expected_rows": 10,
+    "primary_key": [
+      "position_id"
+    ],
+    "not_null": [
+      "position_id",
+      "position_title"
+    ],
+    "order_by": [
+      "position_id"
+    ],
+    "columns": [
+      "position_id",
+      "department_id",
+      "position_title",
+      "min_salary",
+      "max_salary",
+      "is_active"
+    ],
+    "access_columns": [
+      "PositionID",
+      "DepartmentID",
+      "PositionTitle",
+      "MinSalary",
+      "MaxSalary",
+      "IsActive"
+    ]
+  },
+  "tblskills_eoc": {
+    "access_table": "tblSkills",
+    "qualified_table": "\"fe_rv\".\"tblskills_eoc\"",
+    "expected_rows": 14,
+    "primary_key": [
+      "skill_id"
+    ],
+    "not_null": [
+      "skill_id",
+      "skill_name"
+    ],
+    "order_by": [
+      "skill_id"
+    ],
+    "columns": [
+      "skill_id",
+      "skill_name",
+      "skill_category",
+      "description"
+    ],
+    "access_columns": [
+      "SkillID",
+      "SkillName",
+      "SkillCategory",
+      "Description"
+    ]
+  },
+  "tblstates_eoc": {
+    "access_table": "tblStates",
+    "qualified_table": "\"fe_rv\".\"tblstates_eoc\"",
+    "expected_rows": 9,
+    "primary_key": [
+      "state_id"
+    ],
+    "not_null": [
+      "state_id",
+      "country_id",
+      "state_name"
+    ],
+    "order_by": [
+      "state_id"
+    ],
+    "columns": [
+      "state_id",
+      "country_id",
+      "state_name",
+      "state_code"
+    ],
+    "access_columns": [
+      "StateID",
+      "CountryID",
+      "StateName",
+      "StateCode"
+    ]
+  },
+  "tblsystemsettings_eoc": {
+    "access_table": "tblSystemSettings",
+    "qualified_table": "\"fe_rv\".\"tblsystemsettings_eoc\"",
+    "expected_rows": 6,
+    "primary_key": [
+      "setting_id"
+    ],
+    "not_null": [
+      "setting_id",
+      "setting_name"
+    ],
+    "order_by": [
+      "setting_id"
+    ],
+    "columns": [
+      "setting_id",
+      "setting_name",
+      "setting_value",
+      "description"
+    ],
+    "access_columns": [
+      "SettingID",
+      "SettingName",
+      "SettingValue",
+      "Description"
+    ]
+  },
+  "tbltaskpriorities_eoc": {
+    "access_table": "tblTaskPriorities",
+    "qualified_table": "\"fe_rv\".\"tbltaskpriorities_eoc\"",
+    "expected_rows": 4,
+    "primary_key": [
+      "priority_id"
+    ],
+    "not_null": [
+      "priority_id",
+      "priority_name"
+    ],
+    "order_by": [
+      "priority_id"
+    ],
+    "columns": [
+      "priority_id",
+      "priority_name",
+      "color"
+    ],
+    "access_columns": [
+      "PriorityID",
+      "PriorityName",
+      "Color"
+    ]
+  },
+  "tbltasks_eoc": {
+    "access_table": "tblTasks",
+    "qualified_table": "\"fe_rv\".\"tbltasks_eoc\"",
+    "expected_rows": 16,
+    "primary_key": [
+      "task_id"
+    ],
+    "not_null": [
+      "task_id",
+      "title"
+    ],
+    "order_by": [
+      "task_id"
+    ],
+    "columns": [
+      "task_id",
+      "person_id",
+      "title",
+      "description",
+      "due_date",
+      "priority_id",
+      "status_id",
+      "assigned_to",
+      "created_date",
+      "completed_date"
+    ],
+    "access_columns": [
+      "TaskID",
+      "PersonID",
+      "Title",
+      "Description",
+      "DueDate",
+      "PriorityID",
+      "StatusID",
+      "AssignedTo",
+      "CreatedDate",
+      "CompletedDate"
+    ]
+  },
+  "tbltaskstatuses_eoc": {
+    "access_table": "tblTaskStatuses",
+    "qualified_table": "\"fe_rv\".\"tbltaskstatuses_eoc\"",
+    "expected_rows": 4,
+    "primary_key": [
+      "status_id"
+    ],
+    "not_null": [
+      "status_id",
+      "status_name"
+    ],
+    "order_by": [
+      "status_id"
+    ],
+    "columns": [
+      "status_id",
+      "status_name"
+    ],
+    "access_columns": [
+      "StatusID",
+      "StatusName"
+    ]
+  },
+  "tblusers_eoc": {
+    "access_table": "tblUsers",
+    "qualified_table": "\"fe_rv\".\"tblusers_eoc\"",
+    "expected_rows": 3,
+    "primary_key": [
+      "user_id"
+    ],
+    "not_null": [
+      "user_id",
+      "user_name"
+    ],
+    "order_by": [
+      "user_id"
+    ],
+    "columns": [
+      "user_id",
+      "user_name",
+      "full_name",
+      "email_address",
+      "role",
+      "is_active"
+    ],
+    "access_columns": [
+      "UserID",
+      "UserName",
+      "FullName",
+      "EmailAddress",
+      "Role",
+      "IsActive"
+    ]
+  }
+}

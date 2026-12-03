@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from Access report rptRecentInteractions. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" name="RptRecentInteractions" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <queryString><![CDATA[SELECT "i"."interaction_id", "p"."first_name" || ' ' || "p"."last_name" AS "full_name", "i"."interaction_date", "i"."interaction_type", "i"."summary", "i"."follow_up_required" FROM "tblinteractions" AS "i" LEFT JOIN "tblpeople" AS "p" ON "i"."person_id" = "p"."person_id" WHERE "i"."interaction_date" >= ((CURRENT_DATE)::timestamp + (-30) * INTERVAL '1 day') ORDER BY "i"."interaction_date" DESC]]></queryString>
+    <field name="full_name" class="java.lang.Object"/>
+    <field name="interaction_date" class="java.lang.Object"/>
+    <field name="interaction_type" class="java.lang.Object"/>
+    <field name="summary" class="java.lang.Object"/>
+    <field name="follow_up_required" class="java.lang.Object"/>
+
+    <title><band height="30"><staticText><reportElement x="0" y="0" width="555" height="30"/><text><![CDATA[People Manager - Recent Interactions (30 days)]]></text></staticText></band></title>
+    <columnHeader><band height="20">
+        <staticText><reportElement x="0" y="0" width="111" height="20"/><text><![CDATA[full_name]]></text></staticText>
+        <staticText><reportElement x="111" y="0" width="111" height="20"/><text><![CDATA[interaction_date]]></text></staticText>
+        <staticText><reportElement x="222" y="0" width="111" height="20"/><text><![CDATA[interaction_type]]></text></staticText>
+        <staticText><reportElement x="333" y="0" width="111" height="20"/><text><![CDATA[summary]]></text></staticText>
+        <staticText><reportElement x="444" y="0" width="111" height="20"/><text><![CDATA[follow_up_required]]></text></staticText>
+    </band></columnHeader>
+    <detail><band height="18">
+        <textField><reportElement x="0" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{full_name}]]></textFieldExpression></textField>
+        <textField><reportElement x="111" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{interaction_date}]]></textFieldExpression></textField>
+        <textField><reportElement x="222" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{interaction_type}]]></textFieldExpression></textField>
+        <textField><reportElement x="333" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{summary}]]></textFieldExpression></textField>
+        <textField><reportElement x="444" y="0" width="111" height="18"/><textFieldExpression><![CDATA[$F{follow_up_required}]]></textFieldExpression></textField>
+    </band></detail>
+</jasperReport>

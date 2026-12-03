@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from Access report rptUpcomingAppointments. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" name="RptUpcomingAppointments" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <queryString><![CDATA[SELECT "a"."appointment_id", "p"."first_name" || ' ' || "p"."last_name" AS "full_name", "a"."title", "a"."location", "a"."start_date_time", "a"."end_date_time" FROM "tblappointments" AS "a" LEFT JOIN "tblpeople" AS "p" ON "a"."person_id" = "p"."person_id" WHERE "a"."start_date_time" BETWEEN CURRENT_TIMESTAMP AND ((CURRENT_TIMESTAMP)::timestamp + (14) * INTERVAL '1 day') ORDER BY "a"."start_date_time"]]></queryString>
+    <field name="full_name" class="java.lang.Object"/>
+    <field name="title" class="java.lang.Object"/>
+    <field name="location" class="java.lang.Object"/>
+    <field name="start_date_time" class="java.lang.Object"/>
+
+    <title><band height="30"><staticText><reportElement x="0" y="0" width="555" height="30"/><text><![CDATA[People Manager - Upcoming Appointments]]></text></staticText></band></title>
+    <columnHeader><band height="20">
+        <staticText><reportElement x="0" y="0" width="138" height="20"/><text><![CDATA[full_name]]></text></staticText>
+        <staticText><reportElement x="138" y="0" width="138" height="20"/><text><![CDATA[title]]></text></staticText>
+        <staticText><reportElement x="276" y="0" width="138" height="20"/><text><![CDATA[location]]></text></staticText>
+        <staticText><reportElement x="414" y="0" width="138" height="20"/><text><![CDATA[start_date_time]]></text></staticText>
+    </band></columnHeader>
+    <detail><band height="18">
+        <textField><reportElement x="0" y="0" width="138" height="18"/><textFieldExpression><![CDATA[$F{full_name}]]></textFieldExpression></textField>
+        <textField><reportElement x="138" y="0" width="138" height="18"/><textFieldExpression><![CDATA[$F{title}]]></textFieldExpression></textField>
+        <textField><reportElement x="276" y="0" width="138" height="18"/><textFieldExpression><![CDATA[$F{location}]]></textFieldExpression></textField>
+        <textField><reportElement x="414" y="0" width="138" height="18"/><textFieldExpression><![CDATA[$F{start_date_time}]]></textFieldExpression></textField>
+    </band></detail>
+</jasperReport>

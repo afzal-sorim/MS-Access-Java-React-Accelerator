@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from Access report rptGroupMembership. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" name="RptGroupMembership" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <queryString><![CDATA[SELECT "g"."group_name", "p"."first_name" || ' ' || "p"."last_name" AS "full_name", "gm"."role", "gm"."joined_date" FROM ("tblgroupmembers" AS "gm" INNER JOIN "tblgroups" AS "g" ON "gm"."group_id" = "g"."group_id") INNER JOIN "tblpeople" AS "p" ON "gm"."person_id" = "p"."person_id" ORDER BY "g"."group_name", "p"."last_name"]]></queryString>
+    <field name="group_name" class="java.lang.Object"/>
+    <field name="full_name" class="java.lang.Object"/>
+    <field name="role" class="java.lang.Object"/>
+    <field name="joined_date" class="java.lang.Object"/>
+
+    <title><band height="30"><staticText><reportElement x="0" y="0" width="555" height="30"/><text><![CDATA[People Manager - Group Membership]]></text></staticText></band></title>
+    <columnHeader><band height="20">
+        <staticText><reportElement x="0" y="0" width="138" height="20"/><text><![CDATA[group_name]]></text></staticText>
+        <staticText><reportElement x="138" y="0" width="138" height="20"/><text><![CDATA[full_name]]></text></staticText>
+        <staticText><reportElement x="276" y="0" width="138" height="20"/><text><![CDATA[role]]></text></staticText>
+        <staticText><reportElement x="414" y="0" width="138" height="20"/><text><![CDATA[joined_date]]></text></staticText>
+    </band></columnHeader>
+    <detail><band height="18">
+        <textField><reportElement x="0" y="0" width="138" height="18"/><textFieldExpression><![CDATA[$F{group_name}]]></textFieldExpression></textField>
+        <textField><reportElement x="138" y="0" width="138" height="18"/><textFieldExpression><![CDATA[$F{full_name}]]></textFieldExpression></textField>
+        <textField><reportElement x="276" y="0" width="138" height="18"/><textFieldExpression><![CDATA[$F{role}]]></textFieldExpression></textField>
+        <textField><reportElement x="414" y="0" width="138" height="18"/><textFieldExpression><![CDATA[$F{joined_date}]]></textFieldExpression></textField>
+    </band></detail>
+</jasperReport>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from Access report rptPeopleCountByOrg. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" name="RptPeopleCountByOrg" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <queryString><![CDATA[SELECT "o"."organization_name", COUNT("p"."person_id") AS "people_count" FROM "tblorganizations" AS "o" LEFT JOIN "tblpeople" AS "p" ON "o"."organization_id" = "p"."organization_id" GROUP BY "o"."organization_name" ORDER BY COUNT("p"."person_id") DESC]]></queryString>
+    <field name="organization_name" class="java.lang.Object"/>
+    <field name="people_count" class="java.lang.Object"/>
+
+    <title><band height="30"><staticText><reportElement x="0" y="0" width="555" height="30"/><text><![CDATA[People Manager - Headcount by Organization]]></text></staticText></band></title>
+    <columnHeader><band height="20">
+        <staticText><reportElement x="0" y="0" width="277" height="20"/><text><![CDATA[organization_name]]></text></staticText>
+        <staticText><reportElement x="277" y="0" width="277" height="20"/><text><![CDATA[people_count]]></text></staticText>
+    </band></columnHeader>
+    <detail><band height="18">
+        <textField><reportElement x="0" y="0" width="277" height="18"/><textFieldExpression><![CDATA[$F{organization_name}]]></textFieldExpression></textField>
+        <textField><reportElement x="277" y="0" width="277" height="18"/><textFieldExpression><![CDATA[$F{people_count}]]></textFieldExpression></textField>
+    </band></detail>
+</jasperReport>

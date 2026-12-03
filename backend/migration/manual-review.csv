@@ -1,0 +1,48 @@
+priority,category,object,effort_hours,reason
+HIGH,VBA,modHelpers.DeleteActiveRecord,3.0,4 statement(s) not translated (raw=1); confidence 56%
+HIGH,VBA,modHelpers.QuitApp,2.2,1 statement(s) not translated (raw=1); confidence 0%
+MEDIUM,FORM,frmMainMenu,9.5,19 event handler(s) need behaviour review
+MEDIUM,FORM,frmReportsMenu,6.5,13 event handler(s) need behaviour review
+MEDIUM,FORM,frmDashboard,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmEmergencyContactsManage,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmRelationshipsManage,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmAddressesManage,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmEmailsManage,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmPersonLanguagesManage,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmPersonSkillsManage,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmNotesDetail,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmPhoneNumbersManage,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmEmploymentHistoryDetail,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmInteractionsDetail,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmPositionsDetail,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmDepartmentsDetail,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmAppointmentsDetail,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmTasksDetail,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmSystemSettings,2.0,4 event handler(s) need behaviour review
+MEDIUM,FORM,frmPeopleSearch,1.5,3 event handler(s) need behaviour review
+MEDIUM,FORM,frmPeopleDetail,1.5,3 event handler(s) need behaviour review
+MEDIUM,FORM,frmGroupsDetail,1.5,3 event handler(s) need behaviour review
+MEDIUM,FORM,frmOrganizationsDetail,1.5,3 event handler(s) need behaviour review
+MEDIUM,FORM,frmSkillsDetail,1.5,3 event handler(s) need behaviour review
+MEDIUM,FORM,frmDocumentsList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmOrganizationsList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmCitiesList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmDepartmentsList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmSkillsList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmCountriesList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmLanguagesList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmGroupsList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmNotesList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmPeopleList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmStatesList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmAppointmentsList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmInteractionsList,1.0,2 event handler(s) need behaviour review
+MEDIUM,FORM,frmPositionsList,1.0,2 event handler(s) need behaviour review
+MEDIUM,VBA,modHelpers.AddHeaderFooter,0.5,2 statement(s) not translated (raw=2); confidence 71%
+MEDIUM,FORM,frmTasksList,0.5,1 event handler(s) need behaviour review
+MEDIUM,VBA,modHelpers.OpenNamedForm,0.2,1 statement(s) not translated (raw=1); confidence 83%
+MEDIUM,VBA,modHelpers.OpenNamedReport,0.2,1 statement(s) not translated (raw=1); confidence 83%
+MEDIUM,VBA,modHelpers.CloseActiveForm,0.2,1 statement(s) not translated (raw=1); confidence 80%
+MEDIUM,VBA,modHelpers.GotoNewRecord,0.2,1 statement(s) not translated (raw=1); confidence 67%
+MEDIUM,VBA,modHelpers.OpenPersonDetail,0.2,1 statement(s) not translated (raw=0); confidence 89%
+MEDIUM,VBA,modHelpers.ApplyPeopleFilter,0.2,1 statement(s) not translated (raw=1); confidence 93%
