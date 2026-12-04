@@ -3,7 +3,7 @@ import importlib.util
 import unittest
 from pathlib import Path
 
-_SRC = Path(__file__).resolve().parents[1] / "app" / "validation" / "contract.py"
+_SRC = Path(__file__).resolve().parent / "app" / "validation" / "contract.py"
 _spec = importlib.util.spec_from_file_location("contract_under_test", _SRC)
 contract = importlib.util.module_from_spec(_spec)
 import sys

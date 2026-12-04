@@ -100,6 +100,10 @@ REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379")
 # ------------------------------------------------------------------ database
 DEFAULT_DATABASE_URL = "sqlite+aiosqlite:///" + (DATA_DIR / "converter_jobs_v2.db").as_posix()
 
+# ------------------------------------------------------------------ git integration
+GIT_USERNAME = os.environ.get("GIT_USERNAME", os.environ.get("GITHUB_USERNAME", "")).strip()
+GIT_TOKEN = os.environ.get("GIT_TOKEN", os.environ.get("GITHUB_TOKEN", os.environ.get("GITHUB_PAT", os.environ.get("GIT_PAT", "")))).strip()
+
 
 def ensure_dirs() -> None:
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

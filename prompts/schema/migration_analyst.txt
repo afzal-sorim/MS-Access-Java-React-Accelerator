@@ -1,0 +1,35 @@
+---
+version: 1
+description: PostgreSQL Schema Migration Analyst User Prompt
+---
+Analyze the following MS Access metadata and evidence for schema reconciliation:
+
+Application: {{application_name}}
+Target Schema: {{target_schema}}
+Region: {{region}}
+Mode: {{migration_mode}}
+
+VBA AST Analysis:
+{{vba_ast_analysis}}
+
+Access Schema Metadata:
+{{access_schema_ddl_or_metadata}}
+
+Saved Queries:
+{{access_saved_queries}}
+
+Forms & Reports:
+{{forms_and_reports_metadata}}
+
+Data Profile:
+{{data_profile}}
+
+Respond with three sections marked by:
+=== SCHEMA_ANALYSIS_JSON ===
+{json_schema_template}
+
+=== POSTGRESQL_DDL ===
+<DDL statements>
+
+=== MIGRATION_REVIEW_REPORT ===
+<Markdown report>

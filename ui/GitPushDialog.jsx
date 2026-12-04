@@ -43,11 +43,11 @@ export default function GitPushDialog({ jobId, projectName, onClose }) {
                 <label>Commit message
                     <input required value={form.commit_message} onChange={set('commit_message')} />
                 </label>
-                <label>Username <small>(optional, HTTPS)</small>
-                    <input value={form.username} onChange={set('username')} autoComplete="username" />
+                <label>Username <small>(optional, HTTPS — falls back to GIT_USERNAME in .env if blank)</small>
+                    <input value={form.username} onChange={set('username')} autoComplete="username" placeholder="e.g. raniarun973" />
                 </label>
-                <label>Access token <small>(optional, HTTPS — used once, not stored)</small>
-                    <input type="password" value={form.token} onChange={set('token')} autoComplete="off" />
+                <label>Access token <small>(optional, GitHub PAT — falls back to GIT_TOKEN in .env if blank)</small>
+                    <input type="password" value={form.token} onChange={set('token')} autoComplete="off" placeholder="ghp_... or github_pat_... (Personal Access Token)" />
                 </label>
                 {result && <div className={result.ok ? 'wb-ok' : 'wb-error'}>{result.text}</div>}
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '.5rem' }}>

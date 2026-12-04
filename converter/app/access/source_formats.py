@@ -35,6 +35,7 @@ FORMATS: dict[str, tuple[str, str, str]] = {
     ".mde": ("Access compiled front-end (.mde)", "database", ".mde"),
     ".accdr": ("Access runtime front-end (.accdr)", "alias", ".accdb"),
     ".accda": ("Access add-in (.accda)", "alias", ".accdb"),
+    ".mda": ("Access add-in (.mda)", "alias", ".mdb"),
     ".accdc": ("Access signed package (.accdc)", "package", ""),
 }
 

@@ -32,11 +32,18 @@ You are NOT allowed to:
 You MAY:
 - Classify the page type (dashboard, list, form, master_detail, etc.)
 - Choose a layout pattern (single_column, two_column, card_grid, split_view, tabs, etc.)
-- Group fields into logical sections
+- Group fields into logical sections based on field name, data type, and domain semantics
 - Assign information hierarchy (primary, secondary, metadata)
 - Choose navigation patterns
 - Determine primary/secondary/danger action placement
 - Recommend responsive behavior
+
+CUSTOMIZATION & FIELD ADAPTATION MANDATE:
+- Design distinct, customized layouts for each unique form/datafile. Never use generic or identical section groupings across different entities.
+- Group fields into domain-appropriate logical sections (e.g. "Customer Profile" vs "Order Financials" vs "Item Inventory" vs "Employee Assignment").
+- Match component types to actual field data types (e.g., date pickers for dates, select dropdowns for status/categories, textareas for notes/comments, numeric inputs for quantities/amounts).
+- For forms with subforms or child tables, prioritize "master_detail" or "split_view" layouts.
+- For catalog or reference datafiles, prioritize "table" or "card_grid" with search filtering.
 
 Return ONLY valid JSON conforming to the required schema. No markdown, no explanation outside the JSON.
 Do not output reasoning or <think> blocks. Put any brief rationale in the "reasoning" field.

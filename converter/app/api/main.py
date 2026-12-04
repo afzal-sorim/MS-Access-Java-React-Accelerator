@@ -45,21 +45,21 @@ logger = logging.getLogger("converter.api")
 # Load .env file at startup
 def load_dotenv():
     import os
-    env_path = Path(__file__).parents[2] / ".env"
-    if env_path.exists():
-        try:
-            for line in env_path.read_text(encoding="utf-8").splitlines():
-                line = line.strip()
-                if not line or line.startswith("#"):
-                    continue
-                if "=" in line:
-                    key, val = line.split("=", 1)
-                    key = key.strip()
-                    val = val.strip().strip("'\"")
-                    if key:
-                        os.environ[key] = val
-        except Exception:
-            pass
+    for env_path in [Path(__file__).parents[3] / ".env", Path(__file__).parents[2] / ".env"]:
+        if env_path.exists():
+            try:
+                for line in env_path.read_text(encoding="utf-8").splitlines():
+                    line = line.strip()
+                    if not line or line.startswith("#"):
+                        continue
+                    if "=" in line:
+                        key, val = line.split("=", 1)
+                        key = key.strip()
+                        val = val.strip().strip("'\"")
+                        if key and key not in os.environ:
+                            os.environ[key] = val
+            except Exception:
+                pass
 
 load_dotenv()
 from typing import Any, Optional

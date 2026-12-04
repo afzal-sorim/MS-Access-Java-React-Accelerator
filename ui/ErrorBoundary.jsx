@@ -1,6 +1,6 @@
 import React from 'react';
 
-/** Keeps a crashing dialog from blanking the whole wizard. */
+/** Keeps a crashing component or panel from blanking the whole wizard. */
 export default class ErrorBoundary extends React.Component {
     constructor(props) {
         super(props);
@@ -12,11 +12,33 @@ export default class ErrorBoundary extends React.Component {
     }
 
     componentDidCatch(error, info) {
-        console.error('Workbench panel crashed:', error, info?.componentStack);
+        console.error('Component crashed in ErrorBoundary:', error, info?.componentStack);
     }
 
     render() {
         if (!this.state.error) return this.props.children;
+
+        if (this.props.inline || !this.props.onClose) {
+            return (
+                <div role="alert" style={{ padding: '2rem', background: '#fff1f2', border: '1px solid #fecaca', borderRadius: '14px', margin: '1rem 0' }}>
+                    <h3 style={{ marginTop: 0, color: '#991b1b', fontSize: '1.1rem', fontWeight: 800 }}>Something went wrong displaying this page</h3>
+                    <p style={{ fontSize: '0.85rem', color: '#7f1d1d', margin: '0.5rem 0 1rem' }}>
+                        An unexpected error occurred. Click "Try Again" to retry rendering.
+                    </p>
+                    <pre style={{ whiteSpace: 'pre-wrap', fontSize: '0.82rem', color: '#334155', background: '#fff', padding: '0.75rem', borderRadius: '8px', border: '1px solid #e2e8f0', maxHeight: '200px', overflowY: 'auto' }}>
+                        {String(this.state.error?.message || this.state.error)}
+                    </pre>
+                    <button
+                        type="button"
+                        onClick={() => this.setState({ error: null })}
+                        style={{ marginTop: '1rem', padding: '0.55rem 1.25rem', background: '#3730a3', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}
+                    >
+                        Try Again
+                    </button>
+                </div>
+            );
+        }
+
         return (
             <div style={{
                 position: 'fixed', inset: 0, background: 'rgba(15,23,42,.55)', zIndex: 3000,
@@ -35,3 +57,4 @@ export default class ErrorBoundary extends React.Component {
         );
     }
 }
+

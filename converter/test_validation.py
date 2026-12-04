@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from converter.app.generators.react.ui.models import UIField, UIFieldType  # noqa: E402
 from converter.app.generators.react.ui.validation import build_validation, translate_rule  # noqa: E402
 
-APP = Path(__file__).resolve().parents[1] / "app"
+APP = Path(__file__).resolve().parent / "app"
 
 
 def _load(name, rel):
