@@ -42,6 +42,15 @@ def test_cloud_ollama_never_defaults_to_localhost(monkeypatch):
         provider.list_models()
 
 
+def test_cloud_ollama_rejects_configured_loopback_url(monkeypatch):
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://localhost:11434")
+
+    with pytest.raises(ValueError, match="Render cannot reach Ollama at a loopback address"):
+        LLMConfig()
+
+
 def test_ollama_tags_authenticates_and_validates_configured_model(monkeypatch):
     config = LLMConfig(
         provider_type=LLMProviderType.OLLAMA,

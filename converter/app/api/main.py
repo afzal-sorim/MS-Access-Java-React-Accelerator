@@ -151,32 +151,59 @@ async def lifespan(app: FastAPI):
     await init_database()
     logger.info("✓ Database initialized successfully.")
 
-    # Startup MongoDB
+    mongo_required = os.environ.get("MONGODB_REQUIRED", "").strip().lower() in ("1", "true", "yes", "on")
     try:
         from converter.app.api.auth.mongo_db import get_mongo_db
-        await get_mongo_db()
-        logger.info("✓ MongoDB Atlas connection manager initialized.")
+        mongo_db = await get_mongo_db()
+        if mongo_db is None:
+            if mongo_required:
+                raise RuntimeError("MONGODB_REQUIRED is enabled but MongoDB is unavailable.")
+            logger.warning("MongoDB is unavailable; the configured SQLite user-store fallback is active.")
+        else:
+            logger.info("MongoDB connection verified.")
     except Exception as e:
-        logger.warning("! MongoDB startup notice: %s", e)
+        if mongo_required:
+            logger.error("MongoDB is required but startup verification failed (%s).", type(e).__name__)
+            raise RuntimeError(
+                "MONGODB_REQUIRED is enabled, but MongoDB connection verification failed. "
+                "Check the Atlas URI, Atlas network access list, and Render outbound connectivity."
+            ) from e
+        logger.warning("MongoDB startup check failed (%s); SQLite fallback remains active.", type(e).__name__)
 
-    # Initialize and log LLM Connection and Connected Model
+    # Verify live connectivity when the deployment requires an LLM.
+    llm_required = os.environ.get("LLM_REQUIRED", "").strip().lower() in ("1", "true", "yes", "on")
     try:
-        from converter.app.llm.provider import get_default_provider
+        from converter.app.llm.provider import get_default_provider, _safe_endpoint
         default_provider = get_default_provider()
         cfg = default_provider.config
+        concrete_provider = getattr(default_provider, "inner", default_provider)
         p_name = cfg.provider_type.value.upper() if cfg.provider_type else "OLLAMA"
-        if os.environ.get("LLM_PROVIDER", "ollama").strip().lower() in ("ollama", "local"):
-            p_name = "OLLAMA (Local LLM)"
+        is_render = bool(os.environ.get("RENDER") or os.environ.get("RENDER_EXTERNAL_HOSTNAME"))
+        if p_name == "OLLAMA":
+            p_name = "OLLAMA (Remote)" if is_render else "OLLAMA (Local)"
         logger.info("------------------------------------------------------------")
-        logger.info("✓ LLM Connection Initialized successfully:")
+        logger.info("LLM provider configuration loaded:")
         logger.info("  • Provider:        %s", p_name)
-        logger.info("  • Connected Model: %s", cfg.model)
-        logger.info("  • Base URL:        %s", cfg.base_url)
+        logger.info("  • Configured Model: %s", cfg.model)
+        logger.info("  • Endpoint:        %s", _safe_endpoint(cfg.base_url))
         logger.info("  • Temperature:     %.2f", cfg.temperature)
         logger.info("  • Max Tokens:      %d", cfg.max_tokens)
+        if llm_required:
+            validate_model = getattr(concrete_provider, "validate_model", None)
+            if not callable(validate_model):
+                raise RuntimeError("The configured LLM provider cannot verify model connectivity.")
+            await asyncio.to_thread(validate_model)
+            logger.info("Live LLM connectivity verified; the configured model is available.")
+        else:
+            logger.info("LLM connectivity was not checked because LLM_REQUIRED is false.")
         logger.info("------------------------------------------------------------")
     except Exception as e:
-        logger.warning("! LLM Connection initialization notice: %s", e)
+        if llm_required:
+            logger.error("LLM is required but startup verification failed (%s).", type(e).__name__)
+            raise RuntimeError(
+                "LLM_REQUIRED is enabled, but the configured provider/model could not be verified."
+            ) from e
+        logger.warning("LLM configuration could not be verified (%s).", type(e).__name__)
 
     # Background job queue + storage retention
     from converter.app.jobs.queue import get_job_queue

@@ -30,6 +30,13 @@ needs to be embedded in the frontend bundle or CORS defaults.
 
 In the backend service environment, provide:
 
+- `MONGODB_URI`: the Atlas-provided `mongodb+srv://` connection string. Store it
+  only as a Render secret; URL-encode reserved characters in the database
+  username/password.
+- `MONGODB_DATABASE`: database name (the blueprint defaults to `access2java`).
+- `MONGODB_REQUIRED=true`: prevents authentication from silently falling back
+  to the ephemeral SQLite user store. The backend will not start if Atlas
+  cannot be reached.
 - `OLLAMA_BASE_URL`: the remotely reachable Ollama base URL, including any
   tunnel/gateway hostname. A Render container cannot access Ollama on a
   developer's `localhost`.
@@ -39,11 +46,21 @@ In the backend service environment, provide:
   gateway. Store it only as a Render secret.
 
 The Render blueprint sets `LLM_REQUIRED=true`. Job creation calls
-`/api/llm/status` provider validation before queueing work; connection errors
-and missing model tags return HTTP 503 rather than silently claiming AI
-success. Use `LLM_TIMEOUT` and `LLM_MAX_RETRIES` to adjust bounded request
-timeouts and transient retries. `FRONTEND_URL` is sourced from the Render
-frontend service for CORS.
+`/api/llm/status` provider validation before queueing work, and startup checks
+the configured provider/model against its live model list. A failed check
+prevents Render from reporting a healthy, AI-capable service. Render URLs
+pointing at `localhost` are rejected. Use `LLM_TIMEOUT` and
+`LLM_MAX_RETRIES` to adjust bounded request timeouts and transient retries.
+`FRONTEND_URL` is sourced from the Render frontend service for CORS.
+
+For Atlas TLS/handshake errors, confirm the cluster is running and the Atlas
+Network Access list includes the Render service's outbound IP ranges. Use the
+connection string copied from Atlas and ensure special characters in the
+username/password are percent-encoded. Do not disable TLS certificate
+verification or leave `0.0.0.0/0` open as a production workaround. A
+`TLSV1_ALERT_INTERNAL_ERROR` occurs before MongoDB authentication; if the URI
+and Atlas access list are correct, check Render outbound networking and the
+Python/PyMongo TLS runtime.
 
 After deployment, verify `/health`, `/ready`, `/api/llm/models`,
 `/api/llm/status`, `/api/jobs`, `/api/ops/summary`, `/api/ops/jobs`, and

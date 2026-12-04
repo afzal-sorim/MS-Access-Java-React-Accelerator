@@ -135,6 +135,10 @@ _db: Optional[AsyncIOMotorDatabase] = None
 _mongo_available: Optional[bool] = None
 
 
+def _mongo_is_required() -> bool:
+    return os.environ.get("MONGODB_REQUIRED", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 async def get_mongo_db() -> Optional[AsyncIOMotorDatabase]:
     """Return (and lazily create) the Motor database instance, or None if unavailable."""
     global _client, _db, _mongo_available
@@ -149,13 +153,19 @@ async def get_mongo_db() -> Optional[AsyncIOMotorDatabase]:
     if not uri:
         print("\n" + "="*70)
         print(" [MongoDB Connection Notice] MONGODB_URI environment variable is NOT set.")
-        print(" Status: MongoDB is disabled. Using local SQLite fallback for users.")
+        if _mongo_is_required():
+            print(" Status: MongoDB is required; application startup must fail.")
+        else:
+            print(" Status: MongoDB is disabled. Using local SQLite fallback for users.")
         print(" To enable MongoDB, set MONGODB_URI in your environment or .env file.")
         print("="*70 + "\n")
-        logger.warning("MONGODB_URI environment variable is not set. MongoDB is disabled, falling back to local SQLite.")
+        if _mongo_is_required():
+            raise RuntimeError("MONGODB_REQUIRED is enabled but MONGODB_URI is not set.")
+        logger.warning("MONGODB_URI is not set; MongoDB is disabled and the local SQLite user store is active.")
         _mongo_available = False
         return None
 
+    required = _mongo_is_required()
     masked_uri = uri.split("@")[-1] if "@" in uri else uri
     print("\n" + "="*70)
     print(f" [MongoDB Connection] Attempting connection to MongoDB...")
@@ -191,18 +201,26 @@ async def get_mongo_db() -> Optional[AsyncIOMotorDatabase]:
         print(f" • Error Type:    {err_type}")
         print(f" • Error Details: {e}")
         print(f" • Target URI:    ...{masked_uri}")
-        print(f" • Fallback:      Automatically falling back to local SQLite user store.")
+        if required:
+            print(" • Fallback:      Disabled because MONGODB_REQUIRED is enabled.")
+        else:
+            print(" • Fallback:      Automatically falling back to local SQLite user store.")
         print(" • Troubleshooting Tips:")
         print("   1. Check if MongoDB server / Atlas cluster is running and reachable.")
         print("   2. Verify credentials and MONGODB_URI format in environment / .env.")
         print("   3. Check IP whitelist / firewall rules (MongoDB Atlas requires whitelisting).")
         print("="*70 + "\n")
-        logger.warning(
-            "MongoDB connection failed [%s: %s]. Falling back to local SQLite user store.",
-            err_type,
-            e,
-        )
+        if _client is not None:
+            _client.close()
+            _client = None
+            _db = None
         _mongo_available = False
+        if required:
+            logger.error("MongoDB is required but its connection check failed [%s: %s].", err_type, e)
+            raise RuntimeError(
+                "MONGODB_REQUIRED is enabled, but MongoDB connection verification failed."
+            ) from e
+        logger.warning("MongoDB connection failed [%s: %s]. Falling back to local SQLite user store.", err_type, e)
         return None
 
 

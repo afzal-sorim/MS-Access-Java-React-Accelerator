@@ -97,6 +97,16 @@ class LLMConfig:
                 os.environ.get("RENDER") or os.environ.get("RENDER_EXTERNAL_HOSTNAME")
             ):
                 self.base_url = "http://localhost:11434"
+            if self.base_url and (
+                os.environ.get("RENDER") or os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+            ):
+                url = self.base_url if "://" in self.base_url else f"http://{self.base_url}"
+                hostname = (urlsplit(url).hostname or "").lower()
+                if hostname in {"localhost", "localhost.localdomain", "127.0.0.1", "::1", "0.0.0.0"}:
+                    raise ValueError(
+                        "Render cannot reach Ollama at a loopback address. "
+                        "Set OLLAMA_BASE_URL to a remotely reachable Ollama endpoint."
+                    )
             self.api_key = (
                 self.api_key
                 or os.environ.get("OLLAMA_API_KEY")
