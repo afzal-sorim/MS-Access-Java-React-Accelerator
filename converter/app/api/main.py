@@ -45,21 +45,21 @@ logger = logging.getLogger("converter.api")
 # Load .env file at startup
 def load_dotenv():
     import os
-    for env_path in [Path(__file__).parents[3] / ".env", Path(__file__).parents[2] / ".env"]:
-        if env_path.exists():
-            try:
-                for line in env_path.read_text(encoding="utf-8").splitlines():
-                    line = line.strip()
-                    if not line or line.startswith("#"):
-                        continue
-                    if "=" in line:
-                        key, val = line.split("=", 1)
-                        key = key.strip()
-                        val = val.strip().strip("'\"")
-                        if key and key not in os.environ:
-                            os.environ[key] = val
-            except Exception:
-                pass
+    env_path = Path(__file__).parents[2] / ".env"
+    if env_path.exists():
+        try:
+            for line in env_path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if "=" in line:
+                    key, val = line.split("=", 1)
+                    key = key.strip()
+                    val = val.strip().strip("'\"")
+                    if key and key not in os.environ:
+                        os.environ[key] = val
+        except Exception:
+            pass
 
 load_dotenv()
 from typing import Any, Optional
@@ -71,7 +71,7 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from converter.app.perf import metrics as perf_metrics, load_json_cached, paginate
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from contextlib import asynccontextmanager
@@ -151,6 +151,14 @@ async def lifespan(app: FastAPI):
     await init_database()
     logger.info("✓ Database initialized successfully.")
 
+    # Startup MongoDB
+    try:
+        from converter.app.api.auth.mongo_db import get_mongo_db
+        await get_mongo_db()
+        logger.info("✓ MongoDB Atlas connection manager initialized.")
+    except Exception as e:
+        logger.warning("! MongoDB startup notice: %s", e)
+
     # Initialize and log LLM Connection and Connected Model
     try:
         from converter.app.llm.provider import get_default_provider
@@ -192,6 +200,11 @@ async def lifespan(app: FastAPI):
         cleanup_task.cancel()
     await queue.stop()
     await close_database()
+    try:
+        from converter.app.api.auth.mongo_db import close_mongo
+        await close_mongo()
+    except Exception:
+        pass
     logger.info("MS Access Converter Backend API shut down.")
 
 
@@ -302,8 +315,38 @@ class JobResponse(BaseModel):
     result: Optional[JobResult] = None
     error: Optional[dict] = None
     statistics: dict[str, Any] = {}
+    ai_status: str = "pending"
+    ai_error: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+def _job_ai_metadata(job_id: str, state: Any, error: Optional[dict] = None) -> dict[str, Optional[str]]:
+    """Report whether schema analysis used AI or the deterministic fallback."""
+    analysis_path = OUTPUT_DIR / job_id / "migration" / "schema-analysis.json"
+    try:
+        analysis = json.loads(analysis_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        state_name = getattr(state, "value", state)
+        if str(state_name).lower() == "failed":
+            message = error.get("message") if isinstance(error, dict) else None
+            return {"ai_status": "unavailable", "ai_error": str(message or "Migration failed before schema analysis")[:500]}
+        if str(state_name).lower() == "completed":
+            return {"ai_status": "not_run", "ai_error": None}
+        return {"ai_status": "pending", "ai_error": None}
+
+    generation = analysis.get("_generation", {}) if isinstance(analysis, dict) else {}
+    generator = generation.get("generator")
+    errors = generation.get("llm_errors")
+    if generator == "llm":
+        return {"ai_status": "ai_assisted", "ai_error": None}
+    if generator == "deterministic":
+        detail = "; ".join(str(item) for item in errors) if isinstance(errors, list) else None
+        return {
+            "ai_status": "deterministic_fallback" if detail else "deterministic",
+            "ai_error": detail[:500] if detail else None,
+        }
+    return {"ai_status": "pending", "ai_error": None}
 
 
 # ---------------------------------------------------------------- app
@@ -1451,6 +1494,15 @@ async def _start_job(
     source_hash: Optional[str] = None,
 ) -> JobResponse:
     """Persist a job for an already-staged source file and queue the pipeline."""
+    if os.environ.get("LLM_REQUIRED", "").strip().lower() in ("1", "true", "yes", "on"):
+        try:
+            await asyncio.to_thread(_probe_default_llm)
+        except Exception as exc:
+            raise HTTPException(
+                status_code=503,
+                detail=f"LLM preflight failed; migration was not started: {_safe_llm_error(exc)}",
+            ) from exc
+
     if (not config.project_name or config.project_name == "ConvertedApplication") and display_name:
         stem = Path(display_name).stem
         sanitized_stem = re.sub(r"[^a-zA-Z0-9_\-]", "_", stem)
@@ -1514,6 +1566,7 @@ async def _start_job(
         source_mode=source_mode,
         source_origin=source_origin,
         statistics={},
+        **_job_ai_metadata(job.id, job.state),
     )
 
 
@@ -1813,6 +1866,7 @@ async def list_jobs(
             source_origin=job.source_origin,
             result=JobResult(**job.result) if job.result else None,
             error=job.error,
+            **_job_ai_metadata(job.id, job.state, job.error),
             statistics={
                 "tables": job.tables_count,
                 "queries": job.queries_count,
@@ -1859,6 +1913,7 @@ async def get_job(job_id: str, db: AsyncSession = Depends(get_db)):
         source_origin=job.source_origin,
         result=JobResult(**job.result) if job.result else None,
         error=job.error,
+        **_job_ai_metadata(job.id, job.state, job.error),
         statistics={
             "tables": count_migratable_tables(extraction.get("tables", [])) if extraction.get("tables") else (job.tables_count or 0),
             "queries": _object_count(extraction, "queries", job.queries_count),
@@ -2699,13 +2754,15 @@ class LLMRequest(BaseModel):
     prompt: str
     system_prompt: Optional[str] = None
     json_mode: bool = False
+    stream: bool = False
     model: Optional[str] = None
-    provider: str = "ollama"
+    provider: Optional[str] = None
+    job_id: Optional[str] = None
     temperature: float = 0.1
     max_tokens: int = 4096
 
 
-def _llm_config_for_request(provider: str, model: Optional[str], temperature: float, max_tokens: int):
+def _llm_config_for_request(provider: Optional[str], model: Optional[str], temperature: float, max_tokens: int):
     """Build an LLMConfig for ad-hoc API requests.
 
     ``ollama`` (default) resolves model/base URL from OLLAMA_* env vars.
@@ -2714,7 +2771,7 @@ def _llm_config_for_request(provider: str, model: Optional[str], temperature: fl
     import os
     from converter.app.llm.provider import LLMConfig, LLMProviderType
 
-    name = (provider or "ollama").strip().lower()
+    name = (provider or os.environ.get("LLM_PROVIDER", "ollama")).strip().lower()
     if name in ("ollama", "local"):
         return LLMConfig(provider_type=LLMProviderType.OLLAMA, model=model,
                          temperature=temperature, max_tokens=max_tokens)
@@ -2744,9 +2801,10 @@ class LLMStructuredRequest(BaseModel):
     response_schema: dict
     system_prompt: Optional[str] = None
     model: Optional[str] = None
-    provider: str = "ollama"
+    provider: Optional[str] = None
     temperature: float = 0.1
     max_tokens: int = 4096
+    job_id: Optional[str] = None
 
 
 def _request_llm_client(request) -> "Any":
@@ -2760,15 +2818,76 @@ def _request_llm_client(request) -> "Any":
     return LLMClient(LLMProviderFactory.create(config), cache=shared.cache, usage=shared.usage)
 
 
+def _probe_default_llm() -> dict[str, Any]:
+    """Make a real authenticated provider request and verify its configured model."""
+    from converter.app.llm.provider import get_default_provider
+
+    client = get_default_provider()
+    provider = getattr(client, "inner", client)
+    models = provider.validate_model()
+    config = provider.config
+    return {
+        "provider": config.provider_type.value if config.provider_type else "unknown",
+        "model": config.model,
+        "models": models,
+    }
+
+
+def _safe_llm_error(exc: Exception) -> str:
+    detail = str(exc)
+    for secret_name in (
+        "OLLAMA_API_KEY", "OLLAMA_API_TOKEN", "OLLAMA_BEARER_TOKEN",
+        "LLM_API_KEY", "OPENROUTER_API_KEY", "FORD_LLM_API_KEY",
+    ):
+        secret = os.environ.get(secret_name)
+        if secret:
+            detail = detail.replace(secret, "[redacted]")
+    try:
+        from converter.app.llm.provider import get_default_provider
+        from converter.app.llm.client import _safe_endpoint
+
+        provider = get_default_provider()
+        config = getattr(provider, "config", None)
+        base_url = getattr(config, "base_url", None)
+        if base_url:
+            detail = detail.replace(base_url, _safe_endpoint(base_url) or "<configured>")
+    except Exception:
+        pass
+    return detail[:500]
+
+
 @app.post("/api/llm/generate")
 async def llm_generate(request: LLMRequest, db: AsyncSession = Depends(get_db)):
     """Generate text using LLM."""
-    client = _request_llm_client(request)
-    logger.info("Handling /api/llm/generate request: Model=%s", client.config.model)
-    response = await asyncio.to_thread(
-        client.generate, request.prompt,
-        system_prompt=request.system_prompt, json_mode=request.json_mode,
-    )
+    try:
+        client = _request_llm_client(request)
+        if request.stream:
+            def stream_chunks():
+                try:
+                    for chunk in client.generate_stream(
+                        request.prompt,
+                        system_prompt=request.system_prompt,
+                        json_mode=request.json_mode,
+                        job_id=request.job_id,
+                    ):
+                        yield json.dumps(chunk, ensure_ascii=False) + "\n"
+                except Exception as exc:
+                    logger.warning("Streaming LLM request failed: %s", type(exc).__name__)
+                    yield json.dumps({"error": _safe_llm_error(exc)}, ensure_ascii=False) + "\n"
+
+            return StreamingResponse(stream_chunks(), media_type="application/x-ndjson")
+
+        response = await asyncio.to_thread(
+            client.generate,
+            request.prompt,
+            system_prompt=request.system_prompt,
+            json_mode=request.json_mode,
+            job_id=request.job_id,
+        )
+    except Exception as exc:
+        from converter.app.llm.client import LLMUnavailableError
+        status_code = 503 if isinstance(exc, LLMUnavailableError) else 502
+        raise HTTPException(status_code=status_code, detail=_safe_llm_error(exc)) from exc
     return {
         "content": response.content,
         "model": response.model,
@@ -2779,25 +2898,43 @@ async def llm_generate(request: LLMRequest, db: AsyncSession = Depends(get_db)):
 
 @app.get("/api/llm/status")
 async def llm_status():
-    """Get current LLM connection status and connected model."""
-    from converter.app.llm.provider import get_default_provider
+    """Check actual provider reachability and configured model availability."""
     try:
-        provider = get_default_provider()
-        cfg = provider.config
+        connection = await asyncio.to_thread(_probe_default_llm)
+        from converter.app.llm.client import get_llm_client
+        client = get_llm_client()
         return {
             "status": "connected",
-            "provider": "ollama" if os.environ.get("LLM_PROVIDER", "ollama").strip().lower() in ("ollama", "local")
-            else (cfg.provider_type.value if cfg.provider_type else "ollama"),
-            "model": cfg.model,
-            "base_url": cfg.base_url,
-            "temperature": cfg.temperature,
-            "max_tokens": cfg.max_tokens,
+            **client.health(),
+            **connection,
+            "temperature": client.config.temperature,
+            "max_tokens": client.config.max_tokens,
         }
-    except Exception as e:
+    except Exception as exc:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "unavailable", "error": _safe_llm_error(exc)},
+        )
+
+
+@app.get("/api/llm/models")
+async def llm_models():
+    """List provider models and identify whether the configured model is present."""
+    from converter.app.llm.provider import get_default_provider
+
+    try:
+        client = get_default_provider()
+        provider = getattr(client, "inner", client)
+        models = await asyncio.to_thread(provider.list_models)
+        configured = provider.config.model
         return {
-            "status": "error",
-            "error": str(e),
+            "provider": provider.config.provider_type.value if provider.config.provider_type else "unknown",
+            "configured_model": configured,
+            "configured_model_available": configured in models or f"{configured}:latest" in models,
+            "models": models,
         }
+    except Exception as exc:
+        return JSONResponse(status_code=503, content={"error": _safe_llm_error(exc)})
 
 
 @app.post("/api/llm/generate_structured")
@@ -2805,14 +2942,21 @@ async def llm_generate_structured(request: LLMStructuredRequest, db: AsyncSessio
     """Generate structured JSON using LLM (validated against response_schema)."""
     from converter.app.llm.client import LLMSchemaError
 
-    client = _request_llm_client(request)
     try:
+        client = _request_llm_client(request)
         return await asyncio.to_thread(
-            client.generate_structured, request.prompt, request.response_schema,
+            client.generate_structured,
+            request.prompt,
+            request.response_schema,
             system_prompt=request.system_prompt,
+            job_id=request.job_id,
         )
     except LLMSchemaError as e:
         raise HTTPException(status_code=422, detail=str(e))
+    except Exception as exc:
+        from converter.app.llm.client import LLMUnavailableError
+        status_code = 503 if isinstance(exc, LLMUnavailableError) else 502
+        raise HTTPException(status_code=status_code, detail=_safe_llm_error(exc)) from exc
 
 
 @app.get("/api/llm/usage")
@@ -2855,12 +2999,17 @@ async def _readiness() -> tuple[bool, dict]:
         checks["job_queue"] = {"ok": True, **get_job_queue().stats()}
     except Exception as e:
         checks["job_queue"] = {"ok": False, "error": str(e)[:200]}
-    # LLM (informational: conversions still run deterministically without it)
+    # LLM is optional unless deployment explicitly requires AI-assisted analysis.
     try:
-        from converter.app.llm.client import get_llm_client
-        checks["llm"] = {"ok": True, **get_llm_client().health()}
+        llm = await asyncio.to_thread(_probe_default_llm)
+        checks["llm"] = {"ok": True, **llm}
     except Exception as e:
-        checks["llm"] = {"ok": False, "optional": True, "error": str(e)[:200]}
+        required = os.environ.get("LLM_REQUIRED", "").strip().lower() in ("1", "true", "yes", "on")
+        checks["llm"] = {
+            "ok": False,
+            "optional": not required,
+            "error": _safe_llm_error(e),
+        }
     ready = all(v.get("ok") or v.get("optional") for v in checks.values())
     return ready, checks
 

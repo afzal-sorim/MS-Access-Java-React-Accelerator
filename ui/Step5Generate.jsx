@@ -5,7 +5,6 @@ import { createJob, createLocalJob, regenerateJob, connectProgressWebSocket, dow
 import { requireCredentials } from './credentials';
 import { JOB_STATES } from './constants';
 import { formatNumber } from './helpers';
-import { getGeneratedCounts } from './generatedCounts';
 import Step4Review from './Step4Review';
 import Step6Summary from './Step6Summary';
 import { getScope, configWithScope } from './migrationScope';
@@ -271,10 +270,9 @@ function SolutionSummary({ files, result, analysisProgress, onViewSchema }) {
         sql: countFiles(files.database),
     };
     const generated = result?.generated || {};
-    const estimated = getGeneratedCounts(analysisProgress);
     const counts = {
-        java: estimated.backend || treeCounts.java || (generated.backend_files ?? generated.backendFiles ?? 0),
-        react: estimated.frontend || treeCounts.react || (generated.frontend_files ?? generated.frontendFiles ?? 0),
+        java: generated.backend_files ?? generated.backendFiles ?? treeCounts.java,
+        react: generated.frontend_files ?? generated.frontendFiles ?? treeCounts.react,
         sql: treeCounts.sql || (generated.database_file || generated.databaseFile ? 1 : 0),
     };
     counts.total = counts.java + counts.react + counts.sql;
@@ -289,7 +287,7 @@ function SolutionSummary({ files, result, analysisProgress, onViewSchema }) {
     const coverage = result?.coverage?.overall
         || result?.coverage_percentage
         || result?.coveragePercentage
-        || (reviewTotal > 0 ? computedCoverage : (counts.total > 0 ? 100 : 0));
+        || computedCoverage;
     const statistics = result?.statistics || result?.migration?.statistics || {
         tables: analysisProgress?.tables?.count || 0,
         queries: analysisProgress?.queries?.count || 0,
@@ -307,7 +305,7 @@ function SolutionSummary({ files, result, analysisProgress, onViewSchema }) {
         'Vba Modules': statistics.vba_modules,
     }).filter(([, value]) => typeof value === 'number');
     const totalObjects = migratedObjects.reduce((total, [, value]) => total + value, 0);
-    const generatedFiles = estimated.total || result?.files_generated || result?.filesGenerated || generated.total_files || counts.total;
+    const generatedFiles = result?.files_generated ?? result?.filesGenerated ?? generated.total_files ?? counts.total;
     const unitTests = result?.unit_tests_count ?? result?.unitTestsCount ?? 0;
     const dependencies = result?.dependency_count ?? result?.dependencyCount ?? statistics.dependencies ?? 0;
     const repairErrors = result?.repair_errors ?? result?.repairErrors ?? 0;
@@ -1155,102 +1153,14 @@ public class ${className} {
     return `// Generated source file for ${fileName}\n// Modernized from MS Access via Access2Java\n`;
 }
 
-function getEffectiveFileTree(files, state) {
-    const { tables, forms } = getAccessEntities(state);
-    const basePkg = state?.config?.base_package || 'com.generated.app';
-    const pkgPath = basePkg.replace(/\./g, '/');
-
-    const result = { ...files };
-
-    if (!result.frontend || !Array.isArray(result.frontend) || result.frontend.length === 0) {
-        result.frontend = [
-            {
-                name: 'src',
-                path: 'frontend/src',
-                type: 'directory',
-                children: [
-                    { name: 'App.jsx', path: 'frontend/src/App.jsx', type: 'file', size: 1240 },
-                    {
-                        name: 'api',
-                        path: 'frontend/src/api',
-                        type: 'directory',
-                        children: [
-                            { name: 'client.js', path: 'frontend/src/api/client.js', type: 'file', size: 680 }
-                        ]
-                    },
-                    {
-                        name: 'pages',
-                        path: 'frontend/src/pages',
-                        type: 'directory',
-                        children: forms.map(f => {
-                            const pName = `${toPascalCase(f)}Page.jsx`;
-                            return { name: pName, path: `frontend/src/pages/${pName}`, type: 'file', size: 2150 };
-                        })
-                    }
-                ]
-            },
-            { name: 'package.json', path: 'frontend/package.json', type: 'file', size: 520 }
-        ];
-    }
-
-    if (!result.backend || !Array.isArray(result.backend) || result.backend.length === 0) {
-        result.backend = [
-            {
-                name: `src/main/java/${pkgPath}`,
-                path: `backend/src/main/java/${pkgPath}`,
-                type: 'directory',
-                children: [
-                    { name: 'Application.java', path: `backend/src/main/java/${pkgPath}/Application.java`, type: 'file', size: 450 },
-                    {
-                        name: 'entity',
-                        path: `backend/src/main/java/${pkgPath}/entity`,
-                        type: 'directory',
-                        children: tables.map(t => {
-                            const name = `${toPascalCase(t)}.java`;
-                            return { name, path: `backend/src/main/java/${pkgPath}/entity/${name}`, type: 'file', size: 1480 };
-                        })
-                    },
-                    {
-                        name: 'controller',
-                        path: `backend/src/main/java/${pkgPath}/controller`,
-                        type: 'directory',
-                        children: tables.map(t => {
-                            const name = `${toPascalCase(t)}Controller.java`;
-                            return { name, path: `backend/src/main/java/${pkgPath}/controller/${name}`, type: 'file', size: 1250 };
-                        })
-                    },
-                    {
-                        name: 'service',
-                        path: `backend/src/main/java/${pkgPath}/service`,
-                        type: 'directory',
-                        children: tables.map(t => {
-                            const name = `${toPascalCase(t)}Service.java`;
-                            return { name, path: `backend/src/main/java/${pkgPath}/service/${name}`, type: 'file', size: 980 };
-                        })
-                    },
-                    {
-                        name: 'repository',
-                        path: `backend/src/main/java/${pkgPath}/repository`,
-                        type: 'directory',
-                        children: tables.map(t => {
-                            const name = `${toPascalCase(t)}Repository.java`;
-                            return { name, path: `backend/src/main/java/${pkgPath}/repository/${name}`, type: 'file', size: 540 };
-                        })
-                    }
-                ]
-            },
-            { name: 'pom.xml', path: 'backend/pom.xml', type: 'file', size: 1100 }
-        ];
-    }
-
-    if (!result.database || !Array.isArray(result.database) || result.database.length === 0) {
-        result.database = [
-            { name: 'schema.sql', path: 'database/schema.sql', type: 'file', size: 2800 },
-            { name: 'data.sql', path: 'database/data.sql', type: 'file', size: 1400 }
-        ];
-    }
-
-    return result;
+function getEffectiveFileTree(files) {
+    const actualFiles = files && typeof files === 'object' ? files : {};
+    return {
+        ...actualFiles,
+        backend: Array.isArray(actualFiles.backend) ? actualFiles.backend : [],
+        frontend: Array.isArray(actualFiles.frontend) ? actualFiles.frontend : [],
+        database: Array.isArray(actualFiles.database) ? actualFiles.database : [],
+    };
 }
 
 /**
@@ -1264,13 +1174,14 @@ function FileExplorer({ jobId, generationComplete }) {
     const [expanded, setExpanded] = useState({ frontend: true, backend: true, database: false });
     const [selectedFile, setSelectedFile] = useState(null);
     const [fileContent, setFileContent] = useState(null);
+    const [fileError, setFileError] = useState(null);
     const [schemaData, setSchemaData] = useState(null);
     const [loadingFiles, setLoadingFiles] = useState(false);
     const [loadingContent, setLoadingContent] = useState(false);
     const [loadingSchema, setLoadingSchema] = useState(false);
     const [viewMode, setViewMode] = useState('welcome'); // welcome, code, schema
 
-    const effectiveFiles = useMemo(() => getEffectiveFileTree(files, state), [files, state]);
+    const effectiveFiles = useMemo(() => getEffectiveFileTree(files), [files]);
 
     useEffect(() => {
         if (!jobId) return undefined;
@@ -1334,16 +1245,21 @@ function FileExplorer({ jobId, generationComplete }) {
     const handleFileClick = async (file) => {
         setSelectedFile(file);
         setViewMode('code');
+        setFileContent(null);
+        setFileError(null);
         setLoadingContent(true);
         try {
             const data = await getFileContent(jobId, file.path);
-            if (data?.content && data.content.trim().length > 0 && !data.content.startsWith('// Error loading')) {
-                setFileContent(data.content);
-            } else {
-                setFileContent(generateDynamicFileContent(file.path, state));
+            if (typeof data?.content !== 'string' || !data.content.trim()) {
+                throw new Error('The backend returned no file content.');
             }
+            if (data.content.startsWith('// Error loading')) {
+                throw new Error(data.content);
+            }
+            setFileContent(data.content);
         } catch (err) {
-            setFileContent(generateDynamicFileContent(file.path, state));
+            const detail = err instanceof Error ? err.message : String(err);
+            setFileError(`Could not load generated file: ${detail}`);
         } finally {
             setLoadingContent(false);
         }
@@ -1618,7 +1534,9 @@ function FileExplorer({ jobId, generationComplete }) {
                             </div>
                         ) : (
                             <div style={{ padding: '2rem' }}>
-                                <pre style={{
+                                {fileError ? (
+                                    <div role="alert" style={{ color: '#fca5a5', padding: '1rem' }}>{fileError}</div>
+                                ) : <pre style={{
                                     margin: 0,
                                     fontSize: '0.875rem',
                                     lineHeight: 1.7,
@@ -1628,7 +1546,7 @@ function FileExplorer({ jobId, generationComplete }) {
                                     tabSize: 4
                                 }}>
                                     {fileContent}
-                                </pre>
+                                </pre>}
                             </div>
                         )}
                     </>
@@ -1686,6 +1604,8 @@ export default function Step5Generate({ viewMode = 'review', resultDelayElapsed 
     const startedConfigRef = useRef(null);
     const [genStartedAt, setGenStartedAt] = useState(null);
     const [nowTick, setNowTick] = useState(Date.now());
+    const [aiStatus, setAiStatus] = useState('pending');
+    const [aiError, setAiError] = useState(null);
 
     // Live elapsed-time ticker while generating
     useEffect(() => {
@@ -1734,6 +1654,10 @@ export default function Step5Generate({ viewMode = 'review', resultDelayElapsed 
             if (jobId) {
                 try {
                     const existing = await getJob(jobId);
+                    if (existing?.ai_status) {
+                        setAiStatus(existing.ai_status);
+                        setAiError(existing.ai_error || null);
+                    }
                     const st = String(existing?.state || '').toUpperCase();
                     if (st === JOB_STATES.COMPLETED) {
                         let layersPresent = false;
@@ -1746,7 +1670,12 @@ export default function Step5Generate({ viewMode = 'review', resultDelayElapsed 
                             layersPresent = false;
                         }
                         if (layersPresent) {
-                            handleWebSocketMessage({ state: JOB_STATES.COMPLETED, result: { jobId } });
+                            handleWebSocketMessage({
+                                state: JOB_STATES.COMPLETED,
+                                result: { jobId },
+                                ai_status: existing.ai_status,
+                                ai_error: existing.ai_error,
+                            });
                             return;
                         }
                         jobId = null;
@@ -1763,6 +1692,10 @@ export default function Step5Generate({ viewMode = 'review', resultDelayElapsed 
                 const snap = JSON.parse(window.sessionStorage.getItem('msaccess_wizard_analysis_config') || 'null');
                 if (snap && snap.jobId === analysisJobId && norm(snap.config) === norm(config)) {
                     const existing = await getJob(analysisJobId);
+                    if (existing?.ai_status) {
+                        setAiStatus(existing.ai_status);
+                        setAiError(existing.ai_error || null);
+                    }
                     const st = String(existing?.state || '').toUpperCase();
                     let layersPresent = true;
                     if (st === JOB_STATES.COMPLETED) {
@@ -1778,7 +1711,12 @@ export default function Step5Generate({ viewMode = 'review', resultDelayElapsed 
                     }
                     if (st === JOB_STATES.COMPLETED && layersPresent) {
                         actions.setGenerationJob(analysisJobId, config);
-                        handleWebSocketMessage({ state: JOB_STATES.COMPLETED, result: { jobId: analysisJobId } });
+                        handleWebSocketMessage({
+                            state: JOB_STATES.COMPLETED,
+                            result: { jobId: analysisJobId },
+                            ai_status: existing.ai_status,
+                            ai_error: existing.ai_error,
+                        });
                         return;
                     }
                     if (st && st !== JOB_STATES.FAILED) {
@@ -1805,6 +1743,8 @@ export default function Step5Generate({ viewMode = 'review', resultDelayElapsed 
                         : await createJob(selectedFile, config, companionFile);
                 }
                 jobId = job.id;
+                setAiStatus(job.ai_status || 'pending');
+                setAiError(job.ai_error || null);
             }
             actions.setGenerationJob(jobId, config);
 
@@ -1823,12 +1763,24 @@ export default function Step5Generate({ viewMode = 'review', resultDelayElapsed 
                     const st = String(j.state || '').toUpperCase();
 
                     if (st === JOB_STATES.COMPLETED || st === 'COMPLETED') {
-                        handleWebSocketMessage({ state: JOB_STATES.COMPLETED, result: { jobId } });
+                        handleWebSocketMessage({
+                            state: JOB_STATES.COMPLETED,
+                            result: { jobId },
+                            ai_status: j.ai_status,
+                            ai_error: j.ai_error,
+                        });
                         stopPolling();
                         return;
                     }
 
-                    handleWebSocketMessage({ state: st, progress: j.progress, error: j.error, result: { jobId } });
+                    handleWebSocketMessage({
+                        state: st,
+                        progress: j.progress,
+                        error: j.error,
+                        result: { jobId },
+                        ai_status: j.ai_status,
+                        ai_error: j.ai_error,
+                    });
                     if (st === JOB_STATES.FAILED || st === 'FAILED') stopPolling();
                 } catch (e) { /* keep polling */ }
             }, 2000);
@@ -1842,7 +1794,11 @@ export default function Step5Generate({ viewMode = 'review', resultDelayElapsed 
     // Handle WebSocket messages
     // Using a ref-based approach to avoid stale closure issues
     const handleWebSocketMessage = useCallback((message) => {
-        const { state: jobState, step, progress, result, error, statistics } = message;
+        const { state: jobState, step, progress, result, error, statistics, ai_status, ai_error } = message;
+        if (ai_status) {
+            setAiStatus(ai_status);
+            setAiError(ai_error || null);
+        }
 
         // Determine the current frontend step key from the backend message.
         // The backend sends step names via broadcast (e.g., "generating_database")
@@ -1973,6 +1929,14 @@ export default function Step5Generate({ viewMode = 'review', resultDelayElapsed 
         : latestGenerationDetail
         || activeGenerationStep?.description
         || 'Preparing the modernization pipeline...';
+    const aiStatusText = {
+        pending: 'AI schema analysis: pending',
+        ai_assisted: 'AI-assisted schema analysis completed',
+        deterministic: 'Deterministic schema analysis (LLM not used)',
+        deterministic_fallback: `Deterministic fallback used; AI failed${aiError ? `: ${aiError}` : ''}`,
+        unavailable: `AI schema analysis unavailable${aiError ? `: ${aiError}` : ''}`,
+        not_run: 'AI schema analysis was not run',
+    }[aiStatus] || `Schema analysis status: ${aiStatus}`;
     const generationDatabaseName = selectedFile?.name
         || localSource?.path?.split(/[/\\]/).pop()
         || 'AccessDatabase.accdb';
@@ -2007,7 +1971,7 @@ export default function Step5Generate({ viewMode = 'review', resultDelayElapsed 
                 jobId={generationJobId || analysisJobId}
                 customStages={MODERNIZATION_STAGES}
                 progressPercent={overallProgress}
-                statusText={generationStatusText}
+                statusText={`${generationStatusText} · ${aiStatusText}`}
                 elapsedLabel={elapsedText}
                 durationHint="Estimated: 10-20 seconds"
                 completionMessage="Modernization complete. Solution Explorer is ready."

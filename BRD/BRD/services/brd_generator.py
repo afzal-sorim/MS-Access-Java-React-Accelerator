@@ -153,13 +153,18 @@ async def generate_brd_for_job(
         # 4. Call Ollama (deepseek-r1:1.5b) or use factual baseline narratives
         ollama_client = OllamaClient()
         narratives = {}
+        narrative_source = "ai_assisted"
         try:
             narratives = await asyncio.to_thread(
                 ollama_client.generate_narratives, prompt, system_prompt
             )
-            logger.info("Successfully received structured narratives from Ollama.")
+            logger.info("Successfully received structured narratives from the configured LLM provider.")
         except Exception as e:
-            logger.warning("Ollama unavailable or error during BRD generation (%s); using factual baseline narratives.", e)
+            narrative_source = "deterministic_fallback"
+            logger.warning(
+                "LLM unavailable or failed during BRD generation (%s); using deterministic factual narratives.",
+                type(e).__name__,
+            )
 
             scope_parts = []
             if has_database:
@@ -235,6 +240,7 @@ async def generate_brd_for_job(
             }
 
         # 5. Render HTML Template
+        facts["narratives_source"] = narrative_source
         rendered_html = render_brd_template(facts, metrics, narratives)
 
         # 6. Save to BRD/output/<project-name>/BRD.html AND BRD/output/<job_id>/BRD.html
@@ -266,6 +272,7 @@ async def generate_brd_for_job(
             "preview_url": f"/api/brd/{job_id}/preview",
             "download_url": f"/api/brd/{job_id}/download",
             "download_pdf_url": f"/api/brd/{job_id}/download-pdf",
+            "narrative_source": narrative_source,
         }
 
     except Exception as exc:
@@ -295,6 +302,7 @@ async def generate_brd_for_job(
             "security_model": "Standard permissions.",
             "integration_points": "Data integration."
         }
+        fallback_facts["narratives_source"] = "deterministic_fallback"
         rendered_html = render_brd_template(fallback_facts, metrics, fallback_narratives)
         project_output_dir = OUTPUT_DIR / project_name
         project_output_dir.mkdir(parents=True, exist_ok=True)
@@ -316,4 +324,5 @@ async def generate_brd_for_job(
             "preview_url": f"/api/brd/{job_id}/preview",
             "download_url": f"/api/brd/{job_id}/download",
             "download_pdf_url": f"/api/brd/{job_id}/download-pdf",
+            "narrative_source": "deterministic_fallback",
         }

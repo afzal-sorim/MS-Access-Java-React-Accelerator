@@ -1,130 +1,95 @@
-"""Ollama Client for BRD Generation.
-Interfaces directly with the local Ollama instance (defaulting to deepseek-r1:1.5b).
-Handles extraction of clean JSON, stripping <think>...</think> reasoning tags,
-and comprehensive error handling.
-"""
+"""Compatibility client for BRD narratives using the shared LLM provider."""
 from __future__ import annotations
 
 import json
 import logging
-import os
 import re
 from typing import Any, Dict, Optional
-import httpx
 
 logger = logging.getLogger("converter.brd.ollama_client")
 
 
 class OllamaUnavailableError(Exception):
-    """Raised when the local Ollama server cannot be reached."""
-    pass
+    """Raised when the configured LLM cannot complete a BRD request."""
 
 
 class OllamaModelError(Exception):
-    """Raised when the specified model is missing or unsupported."""
-    pass
+    """Raised when the configured model is missing or unsupported."""
 
 
 class OllamaClient:
-    """Client for querying local Ollama instance."""
+    """Generate BRD narratives through the shared, metered LLM client."""
 
     def __init__(
         self,
         base_url: Optional[str] = None,
         model: Optional[str] = None,
-        timeout: int = 180,
+        timeout: Optional[int] = None,
     ):
-        self.base_url = (
-            base_url
-            or os.environ.get("LLM_BASE_URL")
-            or os.environ.get("OLLAMA_BASE_URL")
-            or os.environ.get("OLLAMA_HOST")
-            or "http://localhost:11434"
-        ).rstrip("/")
-        self.model = (
-            model
-            or os.environ.get("LLM_MODEL")
-            or os.environ.get("OLLAMA_MODEL")
-            or "deepseek-r1:1.5b"
-        )
+        self.base_url = base_url
+        self.model = model
         self.timeout = timeout
 
+    def _get_llm_client(self):
+        from converter.app.llm.client import LLMClient, get_llm_client
+        from converter.app.llm.provider import (
+            LLMConfig,
+            LLMProviderFactory,
+            LLMProviderType,
+        )
+
+        shared = get_llm_client()
+        if self.base_url or self.model or self.timeout:
+            config = LLMConfig(
+                provider_type=LLMProviderType.OLLAMA,
+                base_url=self.base_url,
+                model=self.model,
+                timeout=self.timeout or 180,
+            )
+            return LLMClient(
+                LLMProviderFactory.create(config),
+                cache=shared.cache,
+                usage=shared.usage,
+            )
+        return shared
+
     def check_health(self) -> bool:
-        """Check if Ollama service is reachable."""
+        """Check reachability and configured-model availability."""
         try:
-            with httpx.Client(timeout=5) as client:
-                res = client.get(f"{self.base_url}/api/tags")
-                return res.status_code == 200
-        except Exception as e:
-            logger.warning("Ollama health check failed: %s", e)
+            client = self._get_llm_client()
+            provider = getattr(client, "inner", client)
+            provider.validate_model()
+            return True
+        except Exception as exc:
+            logger.warning("Configured LLM health check failed: %s", type(exc).__name__)
             return False
 
     def generate_narratives(self, prompt: str, system_prompt: Optional[str] = None) -> Dict[str, Any]:
-        """Send prompt to Ollama and return parsed JSON structure."""
-        url = f"{self.base_url}/api/generate"
-        payload = {
-            "model": self.model,
-            "prompt": prompt,
-            "stream": False,
-            "format": "json",
-            "options": {
-                "temperature": 0.2,
-                "num_predict": 3000,
-            },
-        }
-        if system_prompt:
-            payload["system"] = system_prompt
+        """Call the configured provider and parse its JSON narrative response."""
+        try:
+            response = self._get_llm_client().generate_for_task(
+                "brd_generation",
+                prompt,
+                system_prompt=system_prompt,
+                json_mode=True,
+                use_cache=False,
+            )
+        except Exception as exc:
+            raise OllamaUnavailableError(
+                f"BRD generation failed through the configured LLM provider: {exc}"
+            ) from exc
 
-        logger.info("Calling Ollama at %s with model '%s'", self.base_url, self.model)
+        raw_response = re.sub(
+            r"<think>.*?</think>", "", response.content, flags=re.DOTALL
+        ).strip()
+        if raw_response.startswith("```"):
+            raw_response = re.sub(r"^```(?:json)?\n?", "", raw_response, flags=re.IGNORECASE)
+            raw_response = re.sub(r"\n?```$", "", raw_response).strip()
 
         try:
-            client_timeout = httpx.Timeout(self.timeout, connect=5.0)
-            with httpx.Client(timeout=client_timeout) as client:
-                res = client.post(url, json=payload)
-        except httpx.ConnectError as e:
-            logger.error("Failed to connect to Ollama: %s", e)
-            raise OllamaUnavailableError(
-                "BRD generation is unavailable because the local Ollama service could not be reached."
-            ) from e
-        except httpx.TimeoutException as e:
-            logger.error("Ollama request timed out after %ds", self.timeout)
-            raise OllamaUnavailableError(
-                f"Ollama request timed out after {self.timeout}s. Please verify your local Ollama instance."
-            ) from e
-        except Exception as e:
-            logger.error("Ollama communication error: %s", e)
-            raise OllamaUnavailableError(f"Ollama communication error: {e}") from e
-
-        if res.status_code == 404:
-            raise OllamaModelError(
-                f"Model '{self.model}' was not found in your local Ollama instance. Please run 'ollama pull {self.model}'."
-            )
-        elif res.status_code != 200:
-            raise OllamaUnavailableError(
-                f"Ollama returned HTTP error {res.status_code}: {res.text}"
-            )
-
-        data = res.json()
-        raw_response = data.get("response", "").strip()
-
-        # Clean reasoning tokens e.g. <think>...</think> from deepseek-r1
-        cleaned = re.sub(r"<think>.*?</think>", "", raw_response, flags=re.DOTALL).strip()
-
-        # Strip markdown codeblocks if wrapped
-        if cleaned.startswith("```"):
-            cleaned = re.sub(r"^```(?:json)?\n?", "", cleaned, flags=re.IGNORECASE)
-            cleaned = re.sub(r"\n?```$", "", cleaned)
-            cleaned = cleaned.strip()
-
-        try:
-            return json.loads(cleaned)
-        except json.JSONDecodeError as e:
-            logger.warning("Direct JSON decode failed: %s. Attempting heuristic regex match...", e)
-            match = re.search(r"(\{.*\})", cleaned, flags=re.DOTALL)
-            if match:
-                try:
-                    return json.loads(match.group(1))
-                except Exception:
-                    pass
-            logger.error("Could not parse LLM output as JSON: %s", cleaned[:500])
-            raise ValueError(f"LLM produced invalid JSON format: {e}")
+            parsed = json.loads(raw_response)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"LLM produced invalid BRD JSON: {exc}") from exc
+        if not isinstance(parsed, dict):
+            raise ValueError("LLM BRD response must be a JSON object")
+        return parsed

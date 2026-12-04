@@ -25,7 +25,9 @@ import os
 import random
 import threading
 import time
+from urllib.parse import urlsplit, urlunsplit
 from collections import OrderedDict
+from itertools import chain
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional, Union
@@ -52,6 +54,18 @@ def _env_float(name: str, default: float) -> float:
         return float(os.environ.get(name, default))
     except (TypeError, ValueError):
         return default
+
+
+def _safe_endpoint(value: Optional[str]) -> Optional[str]:
+    if not value:
+        return None
+    parsed = urlsplit(value)
+    if not parsed.scheme or not parsed.hostname:
+        return "<configured>"
+    host = parsed.hostname
+    if parsed.port:
+        host = f"{host}:{parsed.port}"
+    return urlunsplit((parsed.scheme, host, parsed.path, "", ""))
 
 
 # ------------------------------------------------------------------ errors
@@ -105,7 +119,7 @@ class UsageTracker:
 
     def record(self, *, task, prompt_ref, response: Optional[LLMResponse] = None,
                cached=False, failed=False, retries=0, latency=0.0,
-               error: Optional[str] = None) -> None:
+               error: Optional[str] = None, job_id: Optional[str] = None) -> None:
         p_tok = c_tok = total = 0
         if response is not None and not cached:
             usage = (response.raw_response or {}).get("usage") or {}
@@ -134,7 +148,7 @@ class UsageTracker:
                 model=str(getattr(response, "model", "") or "") if response is not None else "",
                 prompt_tokens=p_tok, completion_tokens=c_tok, total_tokens=total,
                 cost_usd=cost, latency_s=latency, cached=cached, failed=failed,
-                retries=retries, error=error)
+                retries=retries, error=error, job_id=job_id)
         except Exception:  # metrics must never break an LLM call
             logger.debug("metrics record failed", exc_info=True)
 
@@ -290,14 +304,15 @@ class LLMClient(LLMProvider):
                  usage: Optional[UsageTracker] = None):
         # Intentionally not calling super().__init__: config is the inner one.
         self.inner = inner
-        self.max_retries = int(os.environ.get("LLM_MAX_RETRIES", 3)) if max_retries is None else max_retries
-        self.backoff = backoff_seconds
+        configured_retries = int(os.environ.get("LLM_MAX_RETRIES", 3)) if max_retries is None else max_retries
+        self.max_retries = min(5, max(0, configured_retries))
+        self.backoff = min(5.0, max(0.0, backoff_seconds))
         cache_dir = os.environ.get("LLM_CACHE_DIR", "").strip()
         if not cache_dir and os.environ.get("LLM_DISK_CACHE", "1").strip().lower() not in ("0", "false", "no"):
             # Persist by default so identical prompts survive restarts (set LLM_DISK_CACHE=0 to disable).
             cache_dir = str(Path(__file__).resolve().parents[2] / "outputs" / ".llm_cache")
         cache_dir = cache_dir or None
-        self.cache = cache or ResponseCache(directory=Path(cache_dir) if cache_dir else None)
+        self.cache = cache if cache is not None else ResponseCache(directory=Path(cache_dir) if cache_dir else None)
         self.usage = usage or UsageTracker()
         self._cache = {}  # base-class attribute some callers inspect
 
@@ -321,12 +336,12 @@ class LLMClient(LLMProvider):
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     def _call(self, fn, prompt, system_prompt, json_mode, *, task=None,
-              prompt_ref=None, use_cache=True) -> LLMResponse:
+              prompt_ref=None, use_cache=True, job_id=None) -> LLMResponse:
         key = self._key(prompt, system_prompt, json_mode, task, prompt_ref)
         if use_cache:
             hit = self.cache.get(key)
             if hit is not None:
-                self.usage.record(task=task, prompt_ref=prompt_ref, cached=True)
+                self.usage.record(task=task, prompt_ref=prompt_ref, cached=True, job_id=job_id)
                 return LLMResponse(content=hit.content, model=hit.model,
                                    tokens_used=hit.tokens_used, cached=True)
         attempt, started = 0, time.perf_counter()
@@ -338,7 +353,8 @@ class LLMClient(LLMProvider):
                 if attempt >= self.max_retries or not is_transient(exc):
                     self.usage.record(task=task, prompt_ref=prompt_ref, failed=True,
                                       retries=attempt, latency=time.perf_counter() - started,
-                                      error=f"{type(exc).__name__}: {exc}"[:300])
+                                      error=f"{type(exc).__name__}: {exc}"[:300],
+                                      job_id=job_id)
                     if is_transient(exc):
                         raise LLMUnavailableError(
                             f"LLM unavailable after {attempt + 1} attempt(s): {exc}") from exc
@@ -349,7 +365,8 @@ class LLMClient(LLMProvider):
                 time.sleep(delay)
                 attempt += 1
         self.usage.record(task=task, prompt_ref=prompt_ref, response=response,
-                          retries=attempt, latency=time.perf_counter() - started)
+                          retries=attempt, latency=time.perf_counter() - started,
+                          job_id=job_id)
         if use_cache and response.content:
             self.cache.put(key, response)
         return response
@@ -357,25 +374,97 @@ class LLMClient(LLMProvider):
     # -- LLMProvider API
     def generate(self, prompt: str, system_prompt: Optional[str] = None,
                  json_mode: bool = False, *, task: Optional[str] = None,
-                 prompt_ref: Optional[str] = None, use_cache: bool = True) -> LLMResponse:
+                 prompt_ref: Optional[str] = None, use_cache: bool = True,
+                 job_id: Optional[str] = None) -> LLMResponse:
         if task:
             return self.generate_for_task(task, prompt, system_prompt, json_mode,
-                                          prompt_ref=prompt_ref, use_cache=use_cache)
+                                          prompt_ref=prompt_ref, use_cache=use_cache,
+                                          job_id=job_id)
         return self._call(lambda: self.inner.generate(prompt, system_prompt=system_prompt, json_mode=json_mode),
-                          prompt, system_prompt, json_mode, prompt_ref=prompt_ref, use_cache=use_cache)
+                          prompt, system_prompt, json_mode, prompt_ref=prompt_ref,
+                          use_cache=use_cache, job_id=job_id)
 
     def generate_for_task(self, task: Optional[str], prompt: str,
                           system_prompt: Optional[str] = None, json_mode: bool = False,
-                          *, prompt_ref: Optional[str] = None, use_cache: bool = True) -> LLMResponse:
+                          *, prompt_ref: Optional[str] = None, use_cache: bool = True,
+                          job_id: Optional[str] = None) -> LLMResponse:
         fn = (lambda: self.inner.generate_for_task(task, prompt, system_prompt=system_prompt, json_mode=json_mode)) \
             if hasattr(self.inner, "generate_for_task") else \
             (lambda: self.inner.generate(prompt, system_prompt=system_prompt, json_mode=json_mode))
         return self._call(fn, prompt, system_prompt, json_mode, task=task,
-                          prompt_ref=prompt_ref, use_cache=use_cache)
+                          prompt_ref=prompt_ref, use_cache=use_cache, job_id=job_id)
+
+    def generate_stream(self, prompt: str, system_prompt: Optional[str] = None,
+                        json_mode: bool = False, *, task: Optional[str] = None,
+                        prompt_ref: Optional[str] = None, job_id: Optional[str] = None):
+        """Yield provider chunks and record one completed or failed LLM call."""
+        stream_factory = getattr(self.inner, "generate_stream", None)
+        if stream_factory is None:
+            raise ValueError(f"{type(self.inner).__name__} does not support streaming")
+
+        started = time.perf_counter()
+        content: list[str] = []
+        recorded = False
+        attempt = 0
+        try:
+            while True:
+                try:
+                    iterator = iter(stream_factory(
+                        prompt, system_prompt=system_prompt, json_mode=json_mode
+                    ))
+                    first_chunk = next(iterator)
+                    break
+                except StopIteration as exc:
+                    raise RuntimeError("LLM stream ended without a response") from exc
+                except Exception as exc:
+                    if attempt >= self.max_retries or not is_transient(exc):
+                        raise
+                    delay = min(15.0, self.backoff * (2 ** attempt) * (1 + random.random() * 0.25))
+                    logger.warning(
+                        "LLM stream connection failed (%s); retry %d/%d in %.1fs",
+                        type(exc).__name__, attempt + 1, self.max_retries, delay,
+                    )
+                    time.sleep(delay)
+                    attempt += 1
+
+            for chunk in chain((first_chunk,), iterator):
+                if not isinstance(chunk, dict):
+                    raise RuntimeError("LLM stream returned an invalid chunk")
+                text = chunk.get("response")
+                if isinstance(text, str):
+                    content.append(text)
+                yield chunk
+                if chunk.get("done") is True:
+                    response = LLMResponse(
+                        content="".join(content),
+                        model=chunk.get("model") or self.config.model or "",
+                        tokens_used=int(chunk.get("eval_count") or 0)
+                        + int(chunk.get("prompt_eval_count") or 0),
+                        raw_response=chunk,
+                    )
+                    self.usage.record(
+                        task=task, prompt_ref=prompt_ref, response=response,
+                        retries=attempt, latency=time.perf_counter() - started,
+                        job_id=job_id,
+                    )
+                    recorded = True
+            if not recorded:
+                raise RuntimeError("LLM stream ended without a final completion chunk")
+        except Exception as exc:
+            if not recorded:
+                self.usage.record(
+                    task=task, prompt_ref=prompt_ref, failed=True,
+                    retries=attempt,
+                    latency=time.perf_counter() - started,
+                    error=f"{type(exc).__name__}: {exc}"[:300],
+                    job_id=job_id,
+                )
+            raise
 
     def generate_structured(self, prompt: str, schema: SchemaLike,
                             system_prompt: Optional[str] = None, *, task: Optional[str] = None,
-                            prompt_ref: Optional[str] = None, retries: int = 1) -> Any:
+                            prompt_ref: Optional[str] = None, retries: int = 1,
+                            job_id: Optional[str] = None) -> Any:
         """Return JSON validated against *schema* (dict or Pydantic model).
 
         Re-prompts with the validation error up to *retries* times, then
@@ -388,7 +477,8 @@ class LLMClient(LLMProvider):
         current, error = base, None
         for attempt in range(retries + 1):
             resp = self.generate_for_task(task, current, system_prompt, json_mode=True,
-                                          prompt_ref=prompt_ref, use_cache=attempt == 0)
+                                          prompt_ref=prompt_ref, use_cache=attempt == 0,
+                                          job_id=job_id)
             try:
                 value = extract_json(resp.content)
             except ValueError as e:
@@ -420,7 +510,7 @@ class LLMClient(LLMProvider):
     # -- ops
     def health(self) -> dict:
         cfg = self.inner.config
-        return {"model": cfg.model, "base_url": cfg.base_url,
+        return {"model": cfg.model, "base_url": _safe_endpoint(cfg.base_url),
                 "provider": getattr(cfg.provider_type, "value", None),
                 "timeout": cfg.timeout, "max_retries": self.max_retries,
                 "cache_entries": len(self.cache)}

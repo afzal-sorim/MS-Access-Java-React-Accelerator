@@ -3,20 +3,48 @@
  * Communicates with the FastAPI backend.
  */
 
-const API_BASE = import.meta.env.VITE_API_URL
-    ? `${import.meta.env.VITE_API_URL}/api`
-    : '/api';
+const configuredApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+const apiOrigin = configuredApiUrl
+    ? (/^https?:\/\//i.test(configuredApiUrl)
+        ? configuredApiUrl
+        : configuredApiUrl.startsWith('/')
+            ? configuredApiUrl
+            : `${typeof window === 'undefined' ? 'https:' : window.location.protocol}//${configuredApiUrl}`)
+    : '';
+const apiRoot = apiOrigin.replace(/\/api$/i, '').replace(/\/+$/, '');
+export const API_BASE_URL = apiRoot ? `${apiRoot}/api` : '/api';
 
 /**
- * Fetch wrapper with error handling.
+ * Fetch wrapper with HTTP status and JSON response validation.
  */
-async function apiFetch(endpoint, options = {}) {
-    console.log(`Calling API: ${API_BASE}${endpoint}`);
-    const response = await fetch(`${API_BASE}${endpoint}`, options);
+export async function apiFetch(endpoint, options = {}, responseType = 'json', { allowStatuses = [] } = {}) {
+    const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+    const response = await fetch(url, options);
 
-    if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
-        throw new Error(errorData.detail || 'API request failed');
+    if (!response.ok && !allowStatuses.includes(response.status)) {
+        let detail = '';
+        try {
+            const errorData = await response.clone().json();
+            detail = errorData?.detail || errorData?.error || '';
+        } catch {
+            detail = (await response.text()).trim().slice(0, 500);
+        }
+        throw new Error(detail || `API request failed with HTTP ${response.status}`);
+    }
+
+    if (response.ok && responseType === 'json') {
+        const contentType = response.headers.get('content-type') || '';
+        if (!/(?:application|text)\/(?:[\w.-]+\+)?json\b/i.test(contentType)) {
+            throw new Error(`Invalid JSON response from ${endpoint}: received ${contentType || 'no content type'}`);
+        }
+        try {
+            const body = await response.clone().json();
+            if (body === null || typeof body !== 'object') {
+                throw new Error('Expected a JSON object or array');
+            }
+        } catch (error) {
+            throw new Error(`Invalid JSON response from ${endpoint}: ${error.message}`);
+        }
     }
 
     return response;
@@ -41,6 +69,24 @@ export async function getLlmCalls(jobId = null, limit = 30) {
 
 export async function printOpsToTerminal() {
     return (await apiFetch('/ops/print', { method: 'POST' })).json();
+}
+
+export async function forgotPassword(email) {
+    const response = await apiFetch('/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+    });
+    return response.json();
+}
+
+export async function resetPassword(token, newPassword) {
+    const response = await apiFetch('/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, new_password: newPassword }),
+    });
+    return response.json();
 }
 
 export async function getVersions() {
@@ -116,7 +162,7 @@ export async function regenerateJob(jobId, config) {
 }
 
 export async function getJob(jobId) {
-    const response = await apiFetch(`/jobs/${jobId}`);
+    const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}`);
     return response.json();
 }
 
@@ -147,16 +193,16 @@ export async function runVerification(jobId, rerun = '', ui = false) {
 
 /** URL of a screenshot captured by the browser verification of one run (names come from the stored run). */
 export function verificationScreenshotUrl(jobId, runId, name) {
-    return `${API_BASE}/jobs/${encodeURIComponent(jobId)}/verification/screenshot/${encodeURIComponent(runId)}/${encodeURIComponent(name)}`;
+    return `${API_BASE_URL}/jobs/${encodeURIComponent(jobId)}/verification/screenshot/${encodeURIComponent(runId)}/${encodeURIComponent(name)}`;
 }
 
 /** Self-contained HTML verification report (screenshots embedded) of the latest run. */
 export function verificationReportUrl(jobId, download = false) {
-    return `${API_BASE}/jobs/${encodeURIComponent(jobId)}/verification/report${download ? '?download=true' : ''}`;
+    return `${API_BASE_URL}/jobs/${encodeURIComponent(jobId)}/verification/report${download ? '?download=true' : ''}`;
 }
 
 export function downloadResult(jobId, projectName = 'ConvertedApplication') {
-    const url = `${API_BASE}/jobs/${jobId}/download`;
+    const url = `${API_BASE_URL}/jobs/${encodeURIComponent(jobId)}/download`;
     const a = document.createElement('a');
     a.href = url;
     a.download = `${projectName || 'ConvertedApplication'}.zip`;
@@ -170,10 +216,7 @@ export function downloadResult(jobId, projectName = 'ConvertedApplication') {
  * Corresponds to GET /api/jobs/{job_id}/discovery
  */
 export async function getJobDiscovery(jobId) {
-    const response = await fetch(`${API_BASE}/jobs/${jobId}/discovery`);
-    if (!response.ok) {
-        throw new Error('Failed to fetch discovery objects');
-    }
+    const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}/discovery`);
     const discovery = await response.json();
     if (discovery && typeof discovery === 'object') {
         const stats = { ...(discovery.statistics || {}) };
@@ -191,10 +234,7 @@ export async function getJobDiscovery(jobId) {
  * List all generated files for a job.
  */
 export async function listJobFiles(jobId) {
-    const response = await fetch(`${API_BASE}/jobs/${jobId}/files`);
-    if (!response.ok) {
-        throw new Error('Failed to fetch job files');
-    }
+    const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}/files`);
     return response.json();
 }
 
@@ -202,9 +242,13 @@ export async function listJobFiles(jobId) {
  * Get content of a specific generated file.
  */
 export async function getFileContent(jobId, path) {
-    const url = `${API_BASE}/jobs/${jobId}/file-content?path=${encodeURIComponent(path)}`;
     for (let attempt = 0; attempt < 4; attempt++) {
-        const response = await fetch(url);
+        const response = await apiFetch(
+            `/jobs/${encodeURIComponent(jobId)}/file-content?path=${encodeURIComponent(path)}`,
+            {},
+            'json',
+            { allowStatuses: [429] },
+        );
         if (response.status === 429) {
             const wait = Number(response.headers.get('Retry-After')) || 1;
             await new Promise((r) => setTimeout(r, Math.min(wait, 5) * 1000));
@@ -223,13 +267,11 @@ export async function getFileContent(jobId, path) {
  * data.sql = INSERT data) built by Python from the job's schema.sql (no LLM).
  */
 export async function getGeneratedSql(jobId, fileName, sampleRows = 5) {
-    const response = await fetch(
-        `${API_BASE}/jobs/${jobId}/sql/${encodeURIComponent(fileName)}?sample_rows=${sampleRows}`
+    const response = await apiFetch(
+        `/jobs/${encodeURIComponent(jobId)}/sql/${encodeURIComponent(fileName)}?sample_rows=${sampleRows}`,
+        {},
+        'text',
     );
-    if (!response.ok) {
-        const err = await response.json().catch(() => ({}));
-        throw new Error(err.detail || `Failed to generate ${fileName}`);
-    }
     return response.text();
 }
 
@@ -237,8 +279,7 @@ export async function getGeneratedSql(jobId, fileName, sampleRows = 5) {
  * Real extracted Access rows ({table: [rows]}) used to power the UI preview.
  */
 export async function getJobPreviewData(jobId) {
-    const response = await fetch(`${API_BASE}/jobs/${encodeURIComponent(jobId)}/preview-data`);
-    if (!response.ok) throw new Error(`Failed to load preview data (${response.status})`);
+    const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}/preview-data`);
     const json = await response.json();
     return json.tables || {};
 }
@@ -300,10 +341,7 @@ export async function getJobFrontendFiles(jobId) {
  * Get database schema for ER diagram.
  */
 export async function getJobDbSchema(jobId) {
-    const response = await fetch(`${API_BASE}/jobs/${jobId}/db-schema`);
-    if (!response.ok) {
-        throw new Error('Failed to fetch DB schema');
-    }
+    const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}/db-schema`);
     return response.json();
 }
 
@@ -312,12 +350,9 @@ export async function getJobDbSchema(jobId) {
  * Corresponds to WS /ws/jobs/{job_id}
  */
 export function connectProgressWebSocket(jobId, onMessage) {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const backendHost = import.meta.env.VITE_API_URL
-        ? import.meta.env.VITE_API_URL.replace(/^https?:\/\//, '')
-        : window.location.host;
-
-    const wsUrl = `${protocol}//${backendHost}/ws/jobs/${jobId}`;
+    const apiUrl = new URL(API_BASE_URL, window.location.origin);
+    const protocol = apiUrl.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${apiUrl.host}/ws/jobs/${encodeURIComponent(jobId)}`;
     const ws = new WebSocket(wsUrl);
 
     ws.onmessage = (event) => {
@@ -344,15 +379,15 @@ export async function generateBrdReport(jobId, scope) {
 }
 
 export function getBrdPreviewUrl(jobId) {
-    return `${API_BASE}/brd/${jobId}/preview`;
+    return `${API_BASE_URL}/brd/${encodeURIComponent(jobId)}/preview`;
 }
 
 export function getBrdDownloadUrl(jobId) {
-    return `${API_BASE}/brd/${jobId}/download`;
+    return `${API_BASE_URL}/brd/${encodeURIComponent(jobId)}/download`;
 }
 
 export function getBrdMarkdownUrl(jobId) {
-    return `${API_BASE}/brd/${jobId}/markdown`;
+    return `${API_BASE_URL}/brd/${encodeURIComponent(jobId)}/markdown`;
 }
 
 // --- Side-by-side preview ---

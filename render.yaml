@@ -19,11 +19,24 @@ services:
       - key: A2J_RETENTION_HOURS
         value: "72"
       - key: LLM_PROVIDER
-        value: openrouter
-      - key: LLM_MODEL
-        value: google/gemini-2.5-flash
-      - key: OPENROUTER_API_KEY
+        value: ollama
+      - key: LLM_REQUIRED
+        value: "true"
+      - key: OLLAMA_BASE_URL
         sync: false
+      - key: OLLAMA_MODEL
+        sync: false
+      - key: OLLAMA_API_KEY
+        sync: false
+      - key: LLM_TIMEOUT
+        value: "180"
+      - key: LLM_MAX_RETRIES
+        value: "2"
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: ms-access-frontend
+          property: host
       - key: PYTHONPATH
         value: /opt/render/project/src
       - key: PYTHONUNBUFFERED
@@ -38,7 +51,10 @@ services:
     staticPublishPath: dist
     envVars:
       - key: VITE_API_URL
-        value: https://ms-access-backend.onrender.com
+        fromService:
+          type: web
+          name: ms-access-backend
+          property: host
     routes:
       - type: rewrite
         source: /*

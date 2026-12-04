@@ -17,7 +17,9 @@ def send_reset_email(email: str, token: str):
         print(f"WARNING: SMTP not configured. Password reset token for {email}: {token}")
         return
 
-    frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:5173")
+    frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:5173").strip().rstrip("/")
+    if frontend_url and "://" not in frontend_url:
+        frontend_url = f"https://{frontend_url}"
     reset_url = f"{frontend_url}/reset-password?token={token}"
 
     message = MIMEMultipart("alternative")

@@ -70,6 +70,19 @@ def render_brd_template(
         raise FileNotFoundError(f"BRD Template file not found at {TEMPLATE_PATH}")
 
     template_str = TEMPLATE_PATH.read_text(encoding="utf-8")
+    narrative_source = facts.get("narratives_source")
+    if narrative_source:
+        source_label = (
+            "AI-assisted narratives"
+            if narrative_source == "ai_assisted"
+            else "Deterministic factual narratives; AI was not used"
+        )
+        status_banner = (
+            '<div role="status" style="padding:10px 16px;background:#eff6ff;'
+            'border-bottom:1px solid #bfdbfe;color:#1e3a8a;font:14px sans-serif">'
+            f"<strong>Narrative source:</strong> {esc(source_label)}</div>"
+        )
+        template_str = template_str.replace("<body>", f"<body>\n{status_banner}", 1)
 
     now = datetime.datetime.utcnow()
     date_str = now.strftime("%B %d, %Y")

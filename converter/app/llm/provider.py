@@ -8,13 +8,30 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import threading
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Optional
+from typing import Any, Iterator, Optional
+from urllib.parse import urlsplit, urlunsplit
 
 logger = logging.getLogger("converter.llm")
+
+
+def _safe_endpoint(value: Optional[str]) -> str:
+    if not value:
+        return "not configured"
+    try:
+        parsed = urlsplit(value)
+        if not parsed.scheme or not parsed.hostname:
+            return "<configured>"
+        host = parsed.hostname
+        if parsed.port:
+            host = f"{host}:{parsed.port}"
+        return urlunsplit((parsed.scheme, host, parsed.path, "", ""))
+    except ValueError:
+        return "<configured>"
 
 
 class LLMProviderType(str, Enum):
@@ -47,53 +64,54 @@ class LLMConfig:
     max_retries: int = 3
 
     def __post_init__(self):
-        import os
         try:
-            self.timeout = int(os.environ.get("LLM_TIMEOUT", self.timeout))
-        except ValueError:
-            pass
-        # Ollama (Local LLM) is the default provider. Ford LLM / OpenRouter is
-        # only used when explicitly requested with LLM_PROVIDER=ford or openrouter.
-        p_type = os.environ.get("LLM_PROVIDER", "ollama").strip().lower()
-        use_ollama = p_type in ("ollama", "local", "") and self.provider_type in (None, LLMProviderType.OLLAMA)
-        if use_ollama:
-            self.provider_type = LLMProviderType.OLLAMA
-            self.model = self.model or os.environ.get("OLLAMA_MODEL") or os.environ.get("LLM_MODEL") or "qwen2.5-coder:7b"
-            self.base_url = self.base_url or os.environ.get("OLLAMA_BASE_URL") or os.environ.get("OLLAMA_HOST") or "http://localhost:11434"
+            self.timeout = max(1, int(os.environ.get("LLM_TIMEOUT", self.timeout)))
+        except (TypeError, ValueError):
+            raise ValueError("LLM_TIMEOUT must be a positive integer") from None
 
+        provider_name = os.environ.get("LLM_PROVIDER", "ollama").strip().lower()
         if self.provider_type is None:
-            if p_type == "openrouter":
+            if provider_name in ("ollama", "local", ""):
+                self.provider_type = LLMProviderType.OLLAMA
+            elif provider_name in ("openrouter", "ford"):
                 self.provider_type = LLMProviderType.OPENROUTER
-            elif p_type == "anthropic":
+            elif provider_name == "anthropic":
                 self.provider_type = LLMProviderType.ANTHROPIC
-            elif p_type in ("ollama", "local", ""):
-                self.provider_type = LLMProviderType.OLLAMA
-            elif p_type == "ford":
-                self.provider_type = LLMProviderType.OPENROUTER
-                self.model = self.model or os.environ.get("FORD_LLM_MODEL") or os.environ.get("LLM_MODEL")
-                self.base_url = self.base_url or os.environ.get("FORD_LLM_BASE_URL")
-                self.api_key = self.api_key or os.environ.get("FORD_LLM_API_KEY")
             else:
-                # Unknown value → Ollama local model
-                self.provider_type = LLMProviderType.OLLAMA
+                raise ValueError(f"Unsupported LLM_PROVIDER: {provider_name}")
 
-        if self.model is None:
-            if self.provider_type == LLMProviderType.OLLAMA:
-                self.model = os.environ.get("OLLAMA_MODEL") or os.environ.get("LLM_MODEL") or "qwen2.5-coder:7b"
-            elif self.provider_type == LLMProviderType.OPENROUTER:
-                self.model = os.environ.get("OPENROUTER_MODEL") or os.environ.get("LLM_MODEL") or "google/gemini-2.5-flash"
-            else:
-                self.model = os.environ.get("LLM_MODEL") or os.environ.get("OLLAMA_MODEL") or "qwen2.5-coder:7b"
+        if provider_name == "ford" and self.provider_type == LLMProviderType.OPENROUTER:
+            self.model = self.model or os.environ.get("FORD_LLM_MODEL")
+            self.base_url = self.base_url or os.environ.get("FORD_LLM_BASE_URL")
+            self.api_key = self.api_key or os.environ.get("FORD_LLM_API_KEY")
 
-        if self.base_url is None:
-            if self.provider_type == LLMProviderType.OLLAMA:
-                self.base_url = os.environ.get("OLLAMA_BASE_URL") or os.environ.get("OLLAMA_HOST") or "http://localhost:11434"
-            elif self.provider_type == LLMProviderType.OPENROUTER:
-                self.base_url = os.environ.get("OPENROUTER_BASE_URL") or "https://openrouter.ai/api/v1"
-
-        if self.api_key is None:
-            if self.provider_type == LLMProviderType.OPENROUTER:
-                self.api_key = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("LLM_API_KEY")
+        if self.provider_type == LLMProviderType.OLLAMA:
+            self.model = self.model or os.environ.get("OLLAMA_MODEL") or os.environ.get("LLM_MODEL") or "qwen2.5-coder:7b"
+            self.base_url = (
+                self.base_url
+                or os.environ.get("OLLAMA_BASE_URL")
+                or os.environ.get("OLLAMA_HOST")
+                or os.environ.get("LLM_BASE_URL")
+            )
+            if not self.base_url and not (
+                os.environ.get("RENDER") or os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+            ):
+                self.base_url = "http://localhost:11434"
+            self.api_key = (
+                self.api_key
+                or os.environ.get("OLLAMA_API_KEY")
+                or os.environ.get("OLLAMA_API_TOKEN")
+                or os.environ.get("OLLAMA_BEARER_TOKEN")
+                or os.environ.get("LLM_API_KEY")
+            )
+        elif self.provider_type == LLMProviderType.OPENROUTER:
+            self.model = self.model or os.environ.get("OPENROUTER_MODEL") or os.environ.get("LLM_MODEL") or "google/gemini-2.5-flash"
+            self.base_url = self.base_url or os.environ.get("OPENROUTER_BASE_URL") or os.environ.get("LLM_BASE_URL") or "https://openrouter.ai/api/v1"
+            self.api_key = self.api_key or os.environ.get("OPENROUTER_API_KEY") or os.environ.get("LLM_API_KEY")
+        else:
+            self.model = self.model or os.environ.get("LLM_MODEL")
+            self.base_url = self.base_url or os.environ.get("LLM_BASE_URL")
+            self.api_key = self.api_key or os.environ.get("LLM_API_KEY")
 
 
 class LLMProvider(ABC):
@@ -178,28 +196,87 @@ class LLMProvider(ABC):
         response.cached = True
         self._cache[cache_key] = response
 
+    def list_models(self) -> list[str]:
+        """Return model identifiers available from this provider."""
+        raise NotImplementedError(f"{type(self).__name__} does not support model discovery")
+
+    def validate_model(self) -> list[str]:
+        """Check that the configured model is available and return all models."""
+        models = self.list_models()
+        if self.config.model not in models:
+            raise ValueError(
+                f"Configured model '{self.config.model}' is unavailable. "
+                f"Available models: {', '.join(models) or 'none'}"
+            )
+        return models
+
 
 class OllamaProvider(LLMProvider):
     """Ollama local LLM provider."""
 
     def __init__(self, config: LLMConfig):
         super().__init__(config)
-        self.base_url = config.base_url or "http://localhost:11434"
+        self.base_url = (config.base_url or "").rstrip("/")
         self._client = None
+        endpoint = _safe_endpoint(self.base_url)
         logger.info(
-            "✓ LLM Connection Initialized: [Provider: OLLAMA] | [Connected Model: %s] | [Base URL: %s] | [Timeout: %ss] | [Temp: %.2f]",
+            "Ollama provider configured: model=%s endpoint=%s timeout=%ss temperature=%.2f",
             self.config.model,
-            self.base_url,
+            endpoint,
             self.config.timeout,
             self.config.temperature,
         )
+
+    def _url(self, path: str) -> str:
+        if not self.base_url:
+            raise RuntimeError(
+                "Ollama URL is not configured. Set OLLAMA_BASE_URL (or LLM_BASE_URL); "
+                "cloud deployments cannot use localhost."
+            )
+        return f"{self.base_url}{path}"
 
     def _get_client(self):
         """Lazy import and create HTTP client."""
         if self._client is None:
             import httpx
-            self._client = httpx.Client(timeout=self.config.timeout)
+            connect_timeout = max(
+                1.0,
+                min(float(os.environ.get("LLM_CONNECT_TIMEOUT", 10)), float(self.config.timeout)),
+            )
+            headers = {}
+            if self.config.api_key:
+                headers["Authorization"] = f"Bearer {self.config.api_key}"
+            self._client = httpx.Client(
+                timeout=httpx.Timeout(self.config.timeout, connect=connect_timeout),
+                headers=headers,
+            )
         return self._client
+
+    def list_models(self) -> list[str]:
+        """Discover models from Ollama's tags endpoint."""
+        response = self._get_client().get(self._url("/api/tags"))
+        response.raise_for_status()
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise RuntimeError("Ollama /api/tags returned invalid JSON") from exc
+        if not isinstance(payload, dict) or not isinstance(payload.get("models"), list):
+            raise RuntimeError("Ollama /api/tags returned an invalid models response")
+        return [
+            item["name"]
+            for item in payload["models"]
+            if isinstance(item, dict) and isinstance(item.get("name"), str)
+        ]
+
+    def validate_model(self) -> list[str]:
+        models = self.list_models()
+        configured = self.config.model
+        if configured not in models and f"{configured}:latest" not in models:
+            raise ValueError(
+                f"Configured Ollama model '{configured}' is not installed. "
+                f"Available models: {', '.join(models) or 'none'}"
+            )
+        return models
 
     def generate(
         self,
@@ -217,7 +294,7 @@ class OllamaProvider(LLMProvider):
         logger.info(
             "Sending request to Ollama LLM: Model='%s' | BaseURL='%s' | PromptLength=%d | JSONMode=%s",
             self.config.model,
-            self.base_url,
+            _safe_endpoint(self.base_url),
             len(prompt),
             json_mode,
         )
@@ -241,16 +318,21 @@ class OllamaProvider(LLMProvider):
             payload["format"] = "json"
 
         response = client.post(
-            f"{self.base_url}/api/generate",
+            self._url("/api/generate"),
             json=payload,
         )
         response.raise_for_status()
 
-        data = response.json()
-        tokens = data.get("eval_count", 0) + data.get("prompt_eval_count", 0)
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise RuntimeError("Ollama /api/generate returned invalid JSON") from exc
+        if not isinstance(data, dict) or not isinstance(data.get("response"), str):
+            raise RuntimeError("Ollama /api/generate returned an invalid response payload")
+        tokens = int(data.get("eval_count") or 0) + int(data.get("prompt_eval_count") or 0)
         result = LLMResponse(
-            content=data.get("response", ""),
-            model=self.config.model,
+            content=data["response"],
+            model=data.get("model") or self.config.model,
             tokens_used=tokens,
             raw_response=data,
         )
@@ -258,6 +340,42 @@ class OllamaProvider(LLMProvider):
         logger.info("Received response from Ollama LLM: Model='%s' | TokensUsed=%d", self.config.model, tokens)
         self._store_cache(cache_key, result)
         return result
+
+    def generate_stream(
+        self,
+        prompt: str,
+        system_prompt: Optional[str] = None,
+        json_mode: bool = False,
+    ) -> Iterator[dict[str, Any]]:
+        """Yield Ollama's validated NDJSON response chunks."""
+        payload: dict[str, Any] = {
+            "model": self.config.model,
+            "prompt": prompt,
+            "stream": True,
+            "options": {
+                "temperature": self._effective_temperature(),
+                "num_predict": self._effective_max_tokens(),
+            },
+        }
+        if system_prompt:
+            payload["system"] = system_prompt
+        if json_mode:
+            payload["format"] = "json"
+
+        with self._get_client().stream("POST", self._url("/api/generate"), json=payload) as response:
+            response.raise_for_status()
+            for line in response.iter_lines():
+                if not line:
+                    continue
+                try:
+                    chunk = json.loads(line)
+                except ValueError as exc:
+                    raise RuntimeError("Ollama stream returned invalid NDJSON") from exc
+                if not isinstance(chunk, dict):
+                    raise RuntimeError("Ollama stream returned an invalid chunk")
+                if chunk.get("error"):
+                    raise RuntimeError(f"Ollama generation failed: {chunk['error']}")
+                yield chunk
 
     def generate_structured(
         self,
@@ -305,12 +423,12 @@ class OpenRouterProvider(LLMProvider):
 
     def __init__(self, config: LLMConfig):
         super().__init__(config)
-        self.base_url = config.base_url or "https://openrouter.ai/api/v1"
+        self.base_url = (config.base_url or "https://openrouter.ai/api/v1").rstrip("/")
         self._client = None
         logger.info(
             "✓ LLM Connection Initialized: [Provider: OPENROUTER] | [Connected Model: %s] | [Base URL: %s] | [Timeout: %ss]",
             self.config.model,
-            self.base_url,
+            _safe_endpoint(self.base_url),
             self.config.timeout,
         )
 
@@ -327,6 +445,22 @@ class OpenRouterProvider(LLMProvider):
                 },
             )
         return self._client
+
+    def list_models(self) -> list[str]:
+        """Discover available OpenRouter models using the authenticated API."""
+        response = self._get_client().get(f"{self.base_url}/models")
+        response.raise_for_status()
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise RuntimeError("OpenRouter /models returned invalid JSON") from exc
+        if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+            raise RuntimeError("OpenRouter /models returned an invalid models response")
+        return [
+            item["id"]
+            for item in payload["data"]
+            if isinstance(item, dict) and isinstance(item.get("id"), str)
+        ]
 
     def generate(
         self,

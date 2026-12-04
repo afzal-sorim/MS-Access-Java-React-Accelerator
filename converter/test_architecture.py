@@ -7,7 +7,7 @@ import pytest
 
 from converter.app.jobs.queue import ExecStatus, InProcessJobQueue
 from converter.app.llm.client import (
-    LLMClient, LLMSchemaError, LLMUnavailableError, validate_schema,
+    LLMClient, LLMSchemaError, LLMUnavailableError, ResponseCache, validate_schema,
 )
 from converter.app.llm.prompts import PromptRegistry
 from converter.app.llm.provider import LLMConfig, LLMProvider, LLMProviderType, LLMResponse
@@ -149,7 +149,7 @@ class _FakeProvider(LLMProvider):
 
 def test_client_retries_transient_and_tracks_usage():
     fake = _FakeProvider([httpx.ConnectError("down"), "hello"])
-    c = LLMClient(fake, max_retries=2, backoff_seconds=0)
+    c = LLMClient(fake, max_retries=2, backoff_seconds=0, cache=ResponseCache(directory=None))
     c.usage.cost_in_per_1k, c.usage.cost_out_per_1k = 1.0, 2.0
     assert c.generate("p").content == "hello"
     assert c.generate("p").cached  # second call served from cache
@@ -159,7 +159,12 @@ def test_client_retries_transient_and_tracks_usage():
 
 
 def test_client_gives_up_after_retries():
-    c = LLMClient(_FakeProvider([httpx.ReadTimeout("t")] * 3), max_retries=1, backoff_seconds=0)
+    c = LLMClient(
+        _FakeProvider([httpx.ReadTimeout("t")] * 3),
+        max_retries=1,
+        backoff_seconds=0,
+        cache=ResponseCache(directory=None),
+    )
     with pytest.raises(LLMUnavailableError):
         c.generate("p", use_cache=False)
 
@@ -167,16 +172,27 @@ def test_client_gives_up_after_retries():
 def test_client_non_transient_error_not_retried():
     fake = _FakeProvider([ValueError("bad"), "x"])
     with pytest.raises(ValueError):
-        LLMClient(fake, max_retries=3, backoff_seconds=0).generate("p")
+        LLMClient(
+            fake,
+            max_retries=3,
+            backoff_seconds=0,
+            cache=ResponseCache(directory=None),
+        ).generate("p", use_cache=False)
     assert fake.calls == 1
 
 
 def test_structured_output_schema_validation_and_reprompt():
     schema = {"type": "object", "required": ["n"], "properties": {"n": {"type": "integer"}}}
     fake = _FakeProvider(['{"n": "oops"}', '```json\n{"n": 3}\n```'])
-    assert LLMClient(fake, backoff_seconds=0).generate_structured("p", schema) == {"n": 3}
+    assert LLMClient(
+        fake, backoff_seconds=0, cache=ResponseCache(directory=None)
+    ).generate_structured("p", schema) == {"n": 3}
     with pytest.raises(LLMSchemaError):
-        LLMClient(_FakeProvider(["{}", "{}"]), backoff_seconds=0).generate_structured("p", schema)
+        LLMClient(
+            _FakeProvider(["{}", "{}"]),
+            backoff_seconds=0,
+            cache=ResponseCache(directory=None),
+        ).generate_structured("p", schema)
 
 
 def test_validate_schema_subset():

@@ -240,8 +240,9 @@ class MetricsStore:
     def llm_call(self, *, task: Optional[str], prompt_ref: Optional[str], model: str = "",
                  prompt_tokens: int = 0, completion_tokens: int = 0, total_tokens: int = 0,
                  cost_usd: float = 0.0, latency_s: float = 0.0, cached: bool = False,
-                 failed: bool = False, retries: int = 0, error: Optional[str] = None) -> None:
-        jid = job_id_var.get()
+                 failed: bool = False, retries: int = 0, error: Optional[str] = None,
+                 job_id: Optional[str] = None) -> None:
+        jid = job_id or job_id_var.get()
         if jid == "-":
             jid = self._running_job_id() or "-"
         status = "failed" if failed else ("cached" if cached else "completed")

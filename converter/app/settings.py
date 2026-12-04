@@ -73,17 +73,25 @@ ADMIN_ROLES = set(_list("A2J_ADMIN_ROLES", ["admin"]))
 RATE_LIMIT_PER_MINUTE = _int("A2J_RATE_LIMIT_PER_MINUTE", 300)
 #: Stricter limit for upload / job-creation endpoints.
 UPLOAD_RATE_LIMIT_PER_MINUTE = _int("A2J_UPLOAD_RATE_LIMIT_PER_MINUTE", 20)
-#: Explicit CORS origins (comma separated).
-CORS_ORIGINS = _list(
+#: Explicit CORS origins (comma separated), plus the configured frontend URL.
+_cors_origins = _list(
     "A2J_CORS_ORIGINS",
     [
         "http://localhost:3000",
         "http://localhost:5173",
         "http://127.0.0.1:3000",
         "http://127.0.0.1:5173",
-        "https://ms-access-java-react-accelerator.onrender.com",
     ],
 )
+_frontend_url = os.environ.get("FRONTEND_URL", "").strip()
+if _frontend_url:
+    if "://" not in _frontend_url:
+        _frontend_url = f"https://{_frontend_url}"
+    from urllib.parse import urlsplit
+    _parsed_frontend_url = urlsplit(_frontend_url)
+    if _parsed_frontend_url.scheme in {"http", "https"} and _parsed_frontend_url.netloc:
+        _cors_origins.append(f"{_parsed_frontend_url.scheme}://{_parsed_frontend_url.netloc}")
+CORS_ORIGINS = list(dict.fromkeys(_cors_origins))
 #: Optional origin regex; empty disables (LAN wildcard is opt-in now).
 CORS_ORIGIN_REGEX = os.environ.get("A2J_CORS_ORIGIN_REGEX", "").strip() or None
 #: Optional antivirus command, e.g. "clamscan --no-summary {path}". Non-zero exit = reject.

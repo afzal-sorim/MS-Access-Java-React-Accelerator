@@ -8,6 +8,7 @@ import { getOpsSummary, getOpsJobs, getLlmCalls, printOpsToTerminal } from './ap
  * - Toast pop-ups for every new LLM call (completed / cached / failed).
  */
 const POLL_MS = 4000;
+const MAX_POLL_MS = 60000;
 const STATUS_COLOR = { completed: '#16a34a', cached: '#ca8a04', failed: '#dc2626', running: '#2563eb' };
 
 const fmt$ = (v) => `$${(v || 0).toFixed(4)}`;
@@ -22,6 +23,9 @@ export default function LlmUsagePopup({ inline = false }) {
     const [toasts, setToasts] = useState([]);
     const [error, setError] = useState(null);
     const lastTs = useRef(null);
+    const pollDelay = useRef(POLL_MS);
+    const refreshInFlight = useRef(false);
+    const mounted = useRef(false);
 
     const pushToast = (c) => {
         const id = `${c.ts}-${Math.random()}`;
@@ -30,9 +34,19 @@ export default function LlmUsagePopup({ inline = false }) {
     };
 
     const refresh = useCallback(async () => {
+        if (refreshInFlight.current) return;
+        refreshInFlight.current = true;
         try {
             const [s, j, c] = await Promise.all([getOpsSummary(), getOpsJobs(20), getLlmCalls(null, 30)]);
-            setSummary(s); setJobs(j); setCalls(c); setError(null);
+            if (!s || typeof s !== 'object' || !Array.isArray(j) || !Array.isArray(c)) {
+                throw new Error('Operations API returned an invalid response.');
+            }
+            if (!mounted.current) return;
+            setSummary(s);
+            setJobs(j);
+            setCalls(c);
+            setError(null);
+            pollDelay.current = POLL_MS;
             if (c.length) {
                 if (lastTs.current !== null) {
                     c.filter((x) => x.ts > lastTs.current).reverse().forEach(pushToast);
@@ -42,14 +56,27 @@ export default function LlmUsagePopup({ inline = false }) {
                 lastTs.current = 0;
             }
         } catch (e) {
-            setError(e.message);
+            pollDelay.current = Math.min(pollDelay.current * 2, MAX_POLL_MS);
+            if (mounted.current) setError(e.message || 'Unable to load operations metrics.');
+        } finally {
+            refreshInFlight.current = false;
         }
     }, []);
 
     useEffect(() => {
-        refresh();
-        const t = setInterval(refresh, POLL_MS);
-        return () => clearInterval(t);
+        mounted.current = true;
+        let timer;
+        let stopped = false;
+        const poll = async () => {
+            await refresh();
+            if (!stopped) timer = setTimeout(poll, pollDelay.current);
+        };
+        poll();
+        return () => {
+            stopped = true;
+            mounted.current = false;
+            clearTimeout(timer);
+        };
     }, [refresh]);
 
     const llm = summary?.llm || {};

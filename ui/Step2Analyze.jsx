@@ -1,7 +1,6 @@
-import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useWizard, filterHiddenTables } from './WizardContext';
 import { createJob, createLocalJob, connectProgressWebSocket, getJob, getJobDiscovery, generateBrdReport, getBrdPreviewUrl, getBrdDownloadUrl } from './apiClient';
-import { parseAccessFile } from './accessParser';
 import { getScope, isInScope, configWithScope } from './migrationScope';
 import AnalysisProgressLoader from './AnalysisProgressLoader';
 // import DiscoverySidebar from './DiscoverySidebar';
@@ -50,8 +49,6 @@ export default function Step2Analyze() {
     };
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
     const [isAutoFit, setIsAutoFit] = useState(false);
-    const [parsedData, setParsedData] = useState(null);
-
     const startedRef = useRef(false);
     const hasFetchedDiscoveryRef = useRef(false);
     const [ws, setWs] = useState(null);
@@ -128,20 +125,6 @@ export default function Step2Analyze() {
         // return '3.23 MB';
     };
 
-    // Client-side quick binary parser for immediate baseline discovery
-    useEffect(() => {
-        if (selectedFile && !parsedData && !selectedFile.vbaBundle) {
-            parseAccessFile(selectedFile).then(data => {
-                if (data) {
-                    setParsedData(data);
-                    if (!state.analysisComplete) {
-                        actions.updateAnalysisProgress(data);
-                    }
-                }
-            }).catch(e => console.warn('Binary parser notice:', e));
-        }
-    }, [selectedFile, parsedData, actions, state.analysisComplete]);
-
     // Finalize discovery completion and freeze exact duration
     const finalizeAnalysisCompletion = useCallback((jobId) => {
         const completedAt = Date.now();
@@ -177,7 +160,7 @@ export default function Step2Analyze() {
                         dependencies: { count: discovery.statistics.dependencies, status: 'completed' },
                     });
                 }
-            }).catch(() => {});
+            }).catch(error => setAnalysisError(error.message || 'Failed to load extracted Access objects.'));
         }
     }, [state.analysisStartedAt, state.analysisStartTime, actions]);
 
@@ -253,8 +236,6 @@ export default function Step2Analyze() {
 
     // Start the analysis job on mount and hold loader until ready
     useEffect(() => {
-        let pollingInterval = null;
-
         const startAnalysis = async () => {
             if (startedRef.current) return;
             startedRef.current = true;
@@ -281,18 +262,16 @@ export default function Step2Analyze() {
                     // below (keyed on state.analysisJobId) so a state change
                     // cannot silently cancel them.
                 } else {
-                    // Fallback to local parsing completion if no backend is running
-                    setTimeout(() => {
-                        actions.setAnalysisComplete(true);
-                        setIsAnalyzing(false);
-                    }, 4000);
+                    throw new Error('Backend did not return a migration job ID.');
                 }
             } catch (err) {
-                console.warn('Backend job notice (using local binary scan):', err.message);
-                setTimeout(() => {
-                    actions.setAnalysisComplete(true);
-                    setIsAnalyzing(false);
-                }, 4000);
+                const message = err.message || 'Backend analysis failed; no migration was completed.';
+                setAnalysisError(message);
+                setLiveStatusText(`Backend analysis failed: ${message}`);
+                if (typeof actions.failAnalysisTimer === 'function') {
+                    actions.failAnalysisTimer(message);
+                }
+                setIsAnalyzing(false);
             }
         };
 
@@ -316,7 +295,7 @@ export default function Step2Analyze() {
                         dependencies: { count: discovery.statistics.dependencies, status: 'completed' },
                     });
                 }
-            }).catch(() => {});
+            }).catch(error => setAnalysisError(error.message || 'Failed to load extracted Access objects.'));
         }
 
         if ((selectedFile || localSource) && !state.analysisJobId) {
@@ -392,9 +371,6 @@ export default function Step2Analyze() {
         if (analysisProgress?.[key]?.items && Array.isArray(analysisProgress[key].items) && analysisProgress[key].items.length > 0) {
             return analysisProgress[key].items.length;
         }
-        if (parsedData?.[key]?.count !== undefined) {
-            return parsedData[key].count;
-        }
         if (analysisResult?.[key] && Array.isArray(analysisResult[key]) && analysisResult[key].length > 0) {
             return analysisResult[key].length;
         }
@@ -419,9 +395,6 @@ export default function Step2Analyze() {
         }
         if (analysisResult?.[key]?.items && Array.isArray(analysisResult[key].items)) {
             return analysisResult[key].items;
-        }
-        if (parsedData?.[key]?.items && Array.isArray(parsedData[key].items) && parsedData[key].items.length > 0) {
-            return parsedData[key].items;
         }
         return [];
     };
@@ -530,6 +503,14 @@ export default function Step2Analyze() {
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', height: '100%', width: '100%', overflow: 'hidden', boxSizing: 'border-box' }}>
+            {analysisError && (
+                <div role="alert" style={{ margin: '0.75rem 1rem', padding: '0.75rem 1rem', border: '1px solid #fecaca', borderRadius: 8, background: '#fef2f2', color: '#991b1b' }}>
+                    Backend analysis failed. The migration has not been marked complete. {analysisError}
+                </div>
+            )}
+            <div style={{ padding: '0 1rem', color: '#475569', fontSize: 12 }}>
+                Access extraction is performed by the backend. AI-assisted schema analysis is reported separately from deterministic output.
+            </div>
             {/* Main Content Dashboard with Dynamic Auto-Fit Zooming */}
             <div style={{ 
                 display: 'flex', flexDirection: 'column', gap: isAutoFit ? '0.75rem' : '1.25rem', flex: 1, 

@@ -41,14 +41,13 @@ const stripUiConfigTables = (rep, includeHiddenNames = new Set()) => {
     return out;
 };
 
-import { getReport, downloadResult, listJobFiles, getFileContent, getJobDbSchema, getGeneratedSql } from './apiClient';
+import { API_BASE_URL, apiFetch, getJob, getReport, downloadResult, listJobFiles, getFileContent, getJobDbSchema, getGeneratedSql } from './apiClient';
 import VerificationPanel from './VerificationPanel';
 import FunctionalVerificationCard from './FunctionalVerificationCard';
 import HumanInterventionPanel from './HumanInterventionPanel';
 import './ResultsBanner3D.css';
 import { requireCredentials } from './credentials';
 import { formatNumber } from './helpers';
-import { getGeneratedCounts } from './generatedCounts';
 import { getScope } from './migrationScope';
 import { ERDiagram } from './Step5Generate';
 import ReactPreview from './ReactPreview';
@@ -917,7 +916,7 @@ function CodePreviewModal({ preview, onClose, onOpenSchema, onOpenDiagram }) {
                                 <span>View Entity Diagram</span>
                             </button>
                         )}
-                        <CopyButton text={preview.content} />
+                        {!preview.error && <CopyButton text={preview.content} />}
                         <button className="s6-modal-close-btn" onClick={onClose}>
                             <XIcon />
                         </button>
@@ -925,14 +924,16 @@ function CodePreviewModal({ preview, onClose, onOpenSchema, onOpenDiagram }) {
                 </div>
 
                 <div className="s6-modal-body" style={{ background: '#181825', padding: '1rem' }}>
-                    <pre className="s6-code-modal-content">
-                        {preview.content}
-                    </pre>
+                    {preview.error ? (
+                        <div role="alert" style={{ color: '#fca5a5', padding: '1rem' }}>{preview.error}</div>
+                    ) : (
+                        <pre className="s6-code-modal-content">{preview.content}</pre>
+                    )}
                 </div>
 
                 <div className="s6-modal-footer" style={{ justifyContent: 'space-between' }}>
                     <div style={{ fontSize: '0.72rem', color: '#64748b' }}>
-                        {preview.content.split('\n').length} lines · {preview.language || 'Code'}
+                        {preview.error ? 'File content unavailable' : `${preview.content.split('\n').length} lines · ${preview.language || 'Code'}`}
                     </div>
                     <button className="s6-hdr-btn s6-hdr-btn--primary" onClick={onClose}>
                         Done
@@ -1286,6 +1287,8 @@ export default function Step6Summary({ onReachedIntervention }) {
     ), [savedReviewData.tables, selectedObjects]);
     const [report, setReport] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [jobAiStatus, setJobAiStatus] = useState(null);
+    const [jobAiError, setJobAiError] = useState(null);
 
     // Modal & Tree state
     const [showMappingsModal, setShowMappingsModal] = useState(false);
@@ -1359,19 +1362,14 @@ export default function Step6Summary({ onReachedIntervention }) {
         if (!filesToRemove.length || !jobId) return;
         setIsRemovingFiles(true);
         try {
-            const apiBase = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api';
-            const response = await fetch(`${apiBase}/jobs/${jobId}/remove-files`, {
+            const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}/remove-files`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ files: filesToRemove })
             });
-            if (response.ok) {
-                const data = await response.json();
-                setRemovedFiles(prev => [...prev, ...(data.removed || [])]);
-                setFilesToRemove([]);
-            } else {
-                console.error('Failed to remove files');
-            }
+            const data = await response.json();
+            setRemovedFiles(prev => [...prev, ...(data.removed || [])]);
+            setFilesToRemove([]);
         } catch (err) {
             console.error('Error removing files:', err);
         } finally {
@@ -1383,8 +1381,7 @@ export default function Step6Summary({ onReachedIntervention }) {
         const jobId = generationJobId || analysisJobId;
         if (!jobId) return;
         if (!(await requireCredentials('download the removed files'))) return;
-        const apiBase = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api';
-        const url = `${apiBase}/jobs/${jobId}/download-removed`;
+        const url = `${API_BASE_URL}/jobs/${encodeURIComponent(jobId)}/download-removed`;
         const a = document.createElement('a');
         a.href = url;
         a.download = `RemovedFiles-${jobId}.zip`;
@@ -1397,8 +1394,7 @@ export default function Step6Summary({ onReachedIntervention }) {
         const jobId = generationJobId || analysisJobId;
         if (!jobId) return;
         if (!(await requireCredentials('download the project ZIP'))) return;
-        const apiBase = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api';
-        const url = `${apiBase}/jobs/${jobId}/download`;
+        const url = `${API_BASE_URL}/jobs/${encodeURIComponent(jobId)}/download`;
         const a = document.createElement('a');
         a.href = url;
         a.download = `${config?.project_name || 'ConvertedApplication'}.zip`;
@@ -1426,6 +1422,13 @@ export default function Step6Summary({ onReachedIntervention }) {
                 console.warn('Could not list job files:', err);
             } finally {
                 setLoading(false);
+            }
+            try {
+                const job = await getJob(targetJobId);
+                setJobAiStatus(job.ai_status || 'not_run');
+                setJobAiError(job.ai_error || null);
+            } catch (err) {
+                console.warn('Could not load AI analysis status:', err);
             }
         };
         loadReportAndFiles();
@@ -1467,7 +1470,7 @@ export default function Step6Summary({ onReachedIntervention }) {
         };
     }, [report, generationResult, analysisResult, analysisProgress]);
 
-    const totalObjects = Object.values(stats).reduce((a, b) => a + b, 0) || 64;
+    const totalObjects = Object.values(stats).reduce((a, b) => a + b, 0);
 
     // ── Helper to build exact file mappings for an object ──
     const buildExactMapping = useCallback((name, category) => {
@@ -1640,18 +1643,6 @@ export default function Step6Summary({ onReachedIntervention }) {
             });
         }
 
-        if (baseItems.length === 0) {
-            baseItems = [
-                { object_name: 'tblAddresses', category: 'TABLE', status: 'fully_automated', description: 'Address records and postal data.' },
-                { object_name: 'tblAppointments', category: 'TABLE', status: 'fully_automated', description: 'Schedule and appointments table.' },
-                { object_name: 'tblAddressTypes', category: 'TABLE', status: 'fully_automated', description: 'Lookup table for address categories.' },
-                { object_name: 'mcrAutoExec', category: 'MACRO', status: 'needs_review', description: 'Application startup initialization macro.' },
-                { object_name: 'mcrCloseActiveWindow', category: 'MACRO', status: 'needs_review', description: 'Window closing and navigation macro.' },
-                { object_name: 'qryYearlySummary', category: 'QUERY', status: 'fully_automated', description: 'Aggregated revenue figures.' },
-                { object_name: 'frmAppointmentEdit', category: 'FORM', status: 'needs_review', description: 'Appointment editing view with validations.' },
-            ];
-        }
-
         return baseItems.map(item => {
             const exact = buildExactMapping(item.object_name || item.name, item.category);
             return {
@@ -1669,12 +1660,16 @@ export default function Step6Summary({ onReachedIntervention }) {
     const manualCount = allFuncs.filter(f => f.status === 'manual_required').length;
 
     const generated = report?.generated || generationResult?.generated || {};
-    const estimated = getGeneratedCounts(analysisProgress);
-    const backendFiles = generated.backend_files || generationResult?.backend_files || estimated.backend || 91;
-    const frontendFiles = generated.frontend_files || generationResult?.frontend_files || estimated.frontend || 21;
-    const totalFilesGenerated = generationResult?.files_generated || generated.total_files || (backendFiles + frontendFiles + 1);
+    const backendFiles = generated.backend_files ?? generationResult?.backend_files
+        ?? countGeneratedFiles(jobFiles?.backend);
+    const frontendFiles = generated.frontend_files ?? generationResult?.frontend_files
+        ?? countGeneratedFiles(jobFiles?.frontend);
+    const totalFilesGenerated = generationResult?.files_generated ?? generated.total_files
+        ?? (jobFiles && typeof jobFiles === 'object'
+            ? Object.values(jobFiles).reduce((count, entries) => count + countGeneratedFiles(entries), 0)
+            : backendFiles + frontendFiles);
 
-    const totalObjCount = allFuncs.length || totalObjects || 86;
+    const totalObjCount = allFuncs.length || totalObjects;
     const hasHeroObjectResults = [
         report?.functionality_summaries,
         report?.supportability,
@@ -1721,10 +1716,13 @@ export default function Step6Summary({ onReachedIntervention }) {
                         : 'pending';
 
     const successRate = Math.round((automatedCount / Math.max(1, totalObjCount)) * 100);
-    const estimatedLoc = Math.round(backendFiles * 135 + frontendFiles * 88 + 1200);
-    const backendPct = Math.max(1, Math.round((backendFiles / Math.max(1, totalFilesGenerated)) * 100));
-    const frontendPct = Math.max(1, Math.round((frontendFiles / Math.max(1, totalFilesGenerated)) * 100));
-    const dbPct = Math.max(1, Math.max(1, 100 - backendPct - frontendPct));
+    const backendPct = totalFilesGenerated > 0
+        ? Math.round((backendFiles / totalFilesGenerated) * 100)
+        : 0;
+    const frontendPct = totalFilesGenerated > 0
+        ? Math.round((frontendFiles / totalFilesGenerated) * 100)
+        : 0;
+    const dbPct = Math.max(0, 100 - backendPct - frontendPct);
 
     // Category readiness dynamic metrics for Card 1
     const categoryReadiness = useMemo(() => {
@@ -1786,21 +1784,10 @@ export default function Step6Summary({ onReachedIntervention }) {
 
         return categories.map(cat => {
             const items = allFuncs.filter(f => f.category === cat.key);
-            const total = items.length || (
-                cat.key === 'TABLE' ? (stats.tables || 11) :
-                cat.key === 'QUERY' ? (stats.queries || 16) :
-                cat.key === 'FORM' ? (stats.forms || 13) :
-                (stats.reports || 8)
-            );
-            const autoCount = items.length > 0
-                ? items.filter(f => f.status === 'fully_automated').length
-                : (
-                    cat.key === 'TABLE' ? total :
-                    cat.key === 'QUERY' ? Math.max(1, total - 1) :
-                    cat.key === 'FORM' ? Math.round(total * 0.65) :
-                    Math.round(total * 0.5)
-                );
-            const pct = Math.min(100, Math.round((autoCount / Math.max(1, total)) * 100));
+            const statKey = { TABLE: 'tables', QUERY: 'queries', FORM: 'forms', REPORT: 'reports' }[cat.key];
+            const total = Math.max(items.length, stats[statKey] || 0);
+            const autoCount = items.filter(f => f.status === 'fully_automated').length;
+            const pct = total > 0 ? Math.min(100, Math.round((autoCount / total) * 100)) : 0;
 
             return {
                 ...cat,
@@ -1857,7 +1844,7 @@ export default function Step6Summary({ onReachedIntervention }) {
     // ── Database SQL file list: schema.sql (DDL) + data.sql (INSERT data) ──
     // Both are generated by deterministic Python code on the backend (no LLM).
     const sqlFilesList = useMemo(() => {
-        const tableCount = stats.tables || 15;
+        const tableCount = stats.tables;
         return [
             {
                 name: 'schema.sql',
@@ -1873,7 +1860,7 @@ export default function Step6Summary({ onReachedIntervention }) {
                 path: 'database/data.sql',
                 kind: 'data',
                 category: 'PostgreSQL 18 DML',
-                purpose: `INSERT data for all ${tableCount} tables (MS Access rows when cached, otherwise type-driven sample rows), FK-ordered.`,
+                purpose: `Generated INSERT data for ${tableCount} tables using source data available to this job.`,
                 statements: `${tableCount} Table Inserts`,
                 engine: 'PostgreSQL 18'
             }
@@ -1890,36 +1877,39 @@ export default function Step6Summary({ onReachedIntervention }) {
 
     // Resolve the real content of schema.sql / data.sql for the current job.
     const resolveSqlContent = async (file) => {
-        if (!targetJobId) return '';
+        if (!targetJobId) throw new Error('No migration job is available for this file.');
         const name = file?.name || 'schema.sql';
         try {
-            return await getGeneratedSql(targetJobId, name);
+            const content = await getGeneratedSql(targetJobId, name);
+            if (content.trim()) return content;
         } catch (e) {
-            console.warn(`Generated ${name} unavailable, falling back:`, e);
+            if (name !== 'schema.sql') throw e;
         }
-        if (name !== 'schema.sql') return '';
-        try {
+        if (name === 'schema.sql') {
             const res = await getFileContent(targetJobId, 'database/schema.sql');
-            return extractDdl((res && res.content) || '');
-        } catch (e) {
-            console.warn('Could not fetch schema.sql:', e);
-            return '';
+            const content = extractDdl(res?.content || '');
+            if (content.trim()) return content;
         }
+        throw new Error(`Generated ${name} is unavailable for this job.`);
     };
 
     const handleDownloadSqlFile = async (file) => {
         if (!(await requireCredentials(`download ${file.name}`))) return;
-        let content = await resolveSqlContent(file);
-        if (!content) content = `-- ${file.name}\n-- Content not available for this job yet.\n`;
-        const blob = new Blob([content], { type: 'application/sql;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = file.name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        try {
+            const content = await resolveSqlContent(file);
+            const blob = new Blob([content], { type: 'application/sql;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = file.name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (err) {
+            const detail = err instanceof Error ? err.message : String(err);
+            window.alert(`Could not download ${file.name}: ${detail}`);
+        }
     };
 
     // ── Architecture summary file trees ──
@@ -1965,14 +1955,11 @@ export default function Step6Summary({ onReachedIntervention }) {
     // ── Comprehensive Tree Data for Drawer File Views ──
     const folderTreeData = useMemo(() => {
         const fallback = buildFallbackTree();
-        if (!jobFiles || typeof jobFiles !== 'object') return fallback;
-        // Prefer real generated files per category; fall back per-category when missing/empty
-        return fallback.map(node => {
-            const real = jobFiles[node.name];
-            return Array.isArray(real) && real.length > 0
-                ? { ...node, children: real }
-                : node;
-        });
+        if (!jobFiles || typeof jobFiles !== 'object') return [];
+        return fallback.map(node => ({
+            ...node,
+            children: Array.isArray(jobFiles[node.name]) ? jobFiles[node.name] : [],
+        }));
 
         function buildFallbackTree() {
         const basePkg = config?.base_package || 'com.generated.app';
@@ -2112,42 +2099,28 @@ export default function Step6Summary({ onReachedIntervention }) {
         const path = node.path || (typeof node === 'string' ? node : '');
         const name = node.name || node.label || (path ? path.split('/').filter(Boolean).pop() : 'Preview');
         if (!path) return;
-        let content = '';
-
-        if (targetJobId && (path === 'database/schema.sql' || path === 'database/data.sql')) {
-            try {
-                content = await resolveSqlContent({ name });
-            } catch (e) {
-                console.warn('Could not resolve SQL content:', e);
+        try {
+            if (!targetJobId) throw new Error('No migration job is available for this file.');
+            const content = path === 'database/schema.sql' || path === 'database/data.sql'
+                ? await resolveSqlContent({ name })
+                : (await getFileContent(targetJobId, path))?.content;
+            if (typeof content !== 'string' || !content.trim()) {
+                throw new Error('The backend returned no file content.');
             }
-        } else if (targetJobId && !path.endsWith('/')) {
-            try {
-                const res = await getFileContent(targetJobId, path);
-                if (res && res.content) content = res.content;
-            } catch (e) {
-                console.warn('Could not fetch real file content, generating preview:', e);
-            }
+            setCodePreview({
+                title: name,
+                path,
+                content,
+                language: path.endsWith('.sql') ? 'SQL' : (path.endsWith('.java') ? 'Java' : 'JavaScript/React'),
+            });
+        } catch (err) {
+            const detail = err instanceof Error ? err.message : String(err);
+            setCodePreview({
+                title: name,
+                path,
+                error: `Could not load generated file: ${detail}`,
+            });
         }
-
-        if (!content) {
-            if (path.endsWith('.sql')) {
-                content = `-- ============================================================\n-- Script: ${name}\n-- Target Engine: PostgreSQL 18+\n-- ============================================================\n\nCREATE TABLE IF NOT EXISTS addresses (\n    address_id BIGSERIAL PRIMARY KEY,\n    street_line1 VARCHAR(255) NOT NULL,\n    street_line2 VARCHAR(255),\n    city VARCHAR(100) NOT NULL,\n    state_province VARCHAR(100),\n    postal_code VARCHAR(20),\n    country VARCHAR(100) DEFAULT 'USA',\n    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,\n    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP\n);\n\nCREATE INDEX IF NOT EXISTS idx_addresses_postal ON addresses(postal_code);\nCREATE INDEX IF NOT EXISTS idx_addresses_city ON addresses(city);\n\n-- Initial migration verification complete`;
-            } else if (path.endsWith('.java')) {
-                const className = name.replace('.java', '');
-                content = `package ${config?.base_package || 'com.generated.app'};\n\nimport jakarta.persistence.*;\nimport java.time.LocalDateTime;\n\n/**\n * Auto-generated modern Spring Boot component.\n * Replaces legacy Access entity structure with JPA.\n */\n@Entity\n@Table(name = "${className.toLowerCase()}s")\npublic class ${className} {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    @Column(nullable = false)\n    private String name;\n\n    @Column(name = "created_at")\n    private LocalDateTime createdAt = LocalDateTime.now();\n\n    public Long getId() { return id; }\n    public void setId(Long id) { this.id = id; }\n\n    public String getName() { return name; }\n    public void setName(String name) { this.name = name; }\n}`;
-            } else if (path.endsWith('/') || !path.includes('.')) {
-                content = `// ============================================================\n// Package / Directory: ${path}\n// Module: ${name}\n// ============================================================\n\n/**\n * Modernized package directory generated by Access2Java Accelerator.\n * Location in output bundle: ${path}\n */`;
-            } else {
-                content = `// Content of ${name}\n// Path: ${path}\n\nexport default function ${name.replace(/\.[^/.]+$/, '')}() {\n    return (\n        <div className="component-container">\n            <h2>${name}</h2>\n            <p>Modernized React component generated from Access source.</p>\n        </div>\n    );\n}`;
-            }
-        }
-
-        setCodePreview({
-            title: name,
-            path: path,
-            content: content,
-            language: path.endsWith('.sql') ? 'SQL' : (path.endsWith('.java') ? 'Java' : 'JavaScript/React')
-        });
     };
 
     // Shared helper to fetch or construct rich database schema
@@ -2420,6 +2393,21 @@ export default function Step6Summary({ onReachedIntervention }) {
                     <h1 className="s6-dossier-title">Results</h1>
                 </div>
             </div>
+            {jobAiStatus && (
+                <div role="status" style={{ margin: '0 1.5rem 1rem', padding: '0.75rem 1rem', border: '1px solid #cbd5e1', borderRadius: 8, background: '#f8fafc', color: '#334155' }}>
+                    <strong>
+                        {{
+                            ai_assisted: 'AI-assisted schema analysis completed.',
+                            deterministic: 'Schema analysis used deterministic rules; no AI result is claimed.',
+                            deterministic_fallback: 'AI was unavailable; deterministic schema analysis was used.',
+                            unavailable: 'AI schema analysis was unavailable.',
+                            not_run: 'AI schema analysis was not run.',
+                            pending: 'AI schema analysis is pending.',
+                        }[jobAiStatus] || `Schema analysis status: ${jobAiStatus}`}
+                    </strong>
+                    {jobAiError && <div style={{ marginTop: 4, fontSize: 13 }}>{jobAiError}</div>}
+                </div>
+            )}
             {workbench === 'sideBySide' && <SideBySidePreview jobId={targetJobId} onClose={() => setWorkbench(null)} />}
             {workbench === 'git' && (
                 <GitPushDialog jobId={targetJobId} projectName={config?.project_name} onClose={() => setWorkbench(null)} />
@@ -2756,8 +2744,8 @@ export default function Step6Summary({ onReachedIntervention }) {
                                 </td>
                                 <td>
                                     <div className="s6-arch-pills-row">
-                                        <span className="s6-arch-pill">Forms: <strong>{stats.forms || 13}</strong></span>
-                                        <span className="s6-arch-pill">DataGrids: <strong>{stats.tables || 15}</strong></span>
+                                        <span className="s6-arch-pill">Forms: <strong>{stats.forms}</strong></span>
+                                        <span className="s6-arch-pill">DataGrids: <strong>{stats.tables}</strong></span>
                                         <span className="s6-arch-pill">Router: <strong>Router 7</strong></span>
                                         <span className="s6-arch-pill">API: <strong>Axios</strong></span>
                                     </div>
@@ -2838,9 +2826,9 @@ export default function Step6Summary({ onReachedIntervention }) {
                                 </td>
                                 <td>
                                     <div className="s6-arch-pills-row">
-                                        <span className="s6-arch-pill">Entities: <strong>{stats.tables || 15}</strong></span>
-                                        <span className="s6-arch-pill">Repos: <strong>{stats.tables || 15}</strong></span>
-                                        <span className="s6-arch-pill">Services: <strong>{stats.tables || 15}</strong></span>
+                                        <span className="s6-arch-pill">Entities: <strong>{stats.tables}</strong></span>
+                                        <span className="s6-arch-pill">Repos: <strong>{stats.tables}</strong></span>
+                                        <span className="s6-arch-pill">Services: <strong>{stats.tables}</strong></span>
                                         <span className="s6-arch-pill">Security: <strong>JWT / CORS</strong></span>
                                     </div>
                                 </td>
@@ -2923,7 +2911,7 @@ export default function Step6Summary({ onReachedIntervention }) {
                                     <div className="s6-arch-pills-row">
                                         <span className="s6-arch-pill">Database: <strong>1 Schema</strong></span>
                                         <span className="s6-arch-pill">DDL: <strong>schema.sql</strong></span>
-                                        <span className="s6-arch-pill">Tables: <strong>{stats.tables || 15}</strong></span>
+                                        <span className="s6-arch-pill">Tables: <strong>{stats.tables}</strong></span>
                                         <span className="s6-arch-pill">PK: <strong>BIGSERIAL</strong></span>
                                     </div>
                                 </td>

@@ -7,6 +7,9 @@ from httpx import AsyncClient, ASGITransport
 from pathlib import Path
 import tempfile
 import shutil
+import json
+
+import httpx
 
 
 @pytest_asyncio.fixture
@@ -45,6 +48,7 @@ class TestJobEndpoints:
     async def test_list_jobs_empty(self, client):
         response = await client.get("/api/jobs")
         assert response.status_code == 200
+        assert response.headers["content-type"].startswith("application/json")
         assert isinstance(response.json(), list)
 
     @pytest.mark.asyncio
@@ -79,14 +83,102 @@ class TestLLMEndpoints:
         assert "total_accesses" in data
 
     @pytest.mark.asyncio
-    async def test_llm_status(self, client):
+    async def test_llm_status_checks_actual_provider(self, client, monkeypatch):
+        from converter.app.api import main
+
+        monkeypatch.setattr(
+            main,
+            "_probe_default_llm",
+            lambda: {
+                "provider": "ollama",
+                "model": "deepseek-r1:8b",
+                "models": ["deepseek-r1:8b"],
+            },
+        )
         response = await client.get("/api/llm/status")
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "connected"
-        assert "provider" in data
-        assert "model" in data
-        assert "base_url" in data
+        assert data["provider"] == "ollama"
+        assert data["model"] == "deepseek-r1:8b"
+
+    @pytest.mark.asyncio
+    async def test_llm_status_reports_unavailable_provider(self, client, monkeypatch):
+        from converter.app.api import main
+
+        def unavailable():
+            raise RuntimeError("Ollama endpoint refused the connection")
+
+        monkeypatch.setattr(main, "_probe_default_llm", unavailable)
+        response = await client.get("/api/llm/status")
+        assert response.status_code == 503
+        assert response.json()["status"] == "unavailable"
+        assert "refused the connection" in response.json()["error"]
+
+    @pytest.mark.asyncio
+    async def test_streaming_generation_preserves_job_correlation(self, client, monkeypatch):
+        from converter.app.api import main
+        from converter.app.llm.client import LLMClient, ResponseCache, UsageTracker
+        from converter.app.llm.provider import LLMConfig, LLMProviderType, OllamaProvider
+        from converter.app.observability import get_metrics
+
+        chunks = [
+            {"model": "deepseek-r1:8b", "response": "converted ", "done": False},
+            {
+                "model": "deepseek-r1:8b",
+                "response": "content",
+                "done": True,
+                "prompt_eval_count": 4,
+                "eval_count": 2,
+            },
+        ]
+        body = "".join(json.dumps(chunk) + "\n" for chunk in chunks).encode()
+        provider = OllamaProvider(
+            LLMConfig(
+                provider_type=LLMProviderType.OLLAMA,
+                base_url="https://ollama.example",
+                model="deepseek-r1:8b",
+            )
+        )
+        provider._client = httpx.Client(
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, content=body))
+        )
+        llm_client = LLMClient(
+            provider,
+            cache=ResponseCache(directory=None),
+            usage=UsageTracker(),
+            max_retries=0,
+        )
+        monkeypatch.setattr(main, "_request_llm_client", lambda request: llm_client)
+
+        response = await client.post(
+            "/api/llm/generate",
+            json={"prompt": "source prompt", "stream": True, "job_id": "job-stream-123"},
+        )
+
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("application/x-ndjson")
+        streamed = [json.loads(line) for line in response.text.splitlines()]
+        assert [chunk["response"] for chunk in streamed] == ["converted ", "content"]
+        calls = get_metrics().recent_llm_calls(job_id="job-stream-123")
+        assert calls and calls[0]["total_tokens"] == 6
+
+
+class TestOperationsEndpoints:
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("path", "expected_type"),
+        [
+            ("/api/ops/summary", dict),
+            ("/api/ops/jobs", list),
+            ("/api/ops/llm-calls", list),
+        ],
+    )
+    async def test_operations_routes_are_mounted_and_return_json(self, client, path, expected_type):
+        response = await client.get(path)
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("application/json")
+        assert isinstance(response.json(), expected_type)
 
 
 class TestHealthCheck:

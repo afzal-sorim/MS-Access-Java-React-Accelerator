@@ -4,7 +4,18 @@ import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default [
-    { ignores: ['dist/**', 'node_modules/**', 'public/**'] },
+    {
+        ignores: [
+            'dist/**',
+            'node_modules/**',
+            'public/**',
+            '**/base-*.js',
+            '**/consoleHook-*.js',
+            '**/index-*.js',
+            '**/node-*.js',
+            '**/runtime-*.js',
+        ],
+    },
     {
         files: ['**/*.{js,jsx}'],
         languageOptions: {
