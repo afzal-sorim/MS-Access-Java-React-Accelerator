@@ -25,27 +25,24 @@ services:
       - key: MONGODB_REQUIRED
         value: "true"
       - key: LLM_PROVIDER
-        value: groq
+        value: ollama
       - key: LLM_REQUIRED
         value: "true"
-      - key: GROQ_API_KEY
+      - key: OLLAMA_BASE_URL
         sync: false
-      - key: GROQ_BASE_URL
-        value: https://api.groq.com/openai/v1
-      - key: GROQ_MODEL
-        value: openai/gpt-oss-20b
+      - key: OLLAMA_MODEL
+        sync: false
+      - key: OLLAMA_API_KEY
+        sync: false
       - key: LLM_TIMEOUT
         value: "180"
-      - key: LLM_CONNECT_TIMEOUT
-        value: "10"
       - key: LLM_MAX_RETRIES
         value: "2"
-      - key: CONVERTER_LLM_SCHEMA
-        value: "1"
       - key: FRONTEND_URL
-        value: https://ms-access-java-react-accelerator-1-74dd.onrender.com
-      - key: A2J_CORS_ORIGINS
-        value: https://ms-access-java-react-accelerator-1-74dd.onrender.com
+        fromService:
+          type: web
+          name: ms-access-frontend
+          property: host
       - key: PYTHONPATH
         value: /opt/render/project/src
       - key: PYTHONUNBUFFERED

@@ -90,24 +90,24 @@ class TestLLMEndpoints:
             main,
             "_probe_default_llm",
             lambda: {
-                "provider": "groq",
-                "model": "openai/gpt-oss-20b",
-                "models": ["openai/gpt-oss-20b"],
+                "provider": "ollama",
+                "model": "deepseek-r1:8b",
+                "models": ["deepseek-r1:8b"],
             },
         )
         response = await client.get("/api/llm/status")
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "connected"
-        assert data["provider"] == "groq"
-        assert data["model"] == "openai/gpt-oss-20b"
+        assert data["provider"] == "ollama"
+        assert data["model"] == "deepseek-r1:8b"
 
     @pytest.mark.asyncio
     async def test_llm_status_reports_unavailable_provider(self, client, monkeypatch):
         from converter.app.api import main
 
         def unavailable():
-            raise RuntimeError("Groq endpoint refused the connection")
+            raise RuntimeError("Ollama endpoint refused the connection")
 
         monkeypatch.setattr(main, "_probe_default_llm", unavailable)
         response = await client.get("/api/llm/status")
@@ -119,37 +119,29 @@ class TestLLMEndpoints:
     async def test_streaming_generation_preserves_job_correlation(self, client, monkeypatch):
         from converter.app.api import main
         from converter.app.llm.client import LLMClient, ResponseCache, UsageTracker
-        from converter.app.llm.provider import LLMConfig, LLMProviderType, GroqProvider
+        from converter.app.llm.provider import LLMConfig, LLMProviderType, OllamaProvider
         from converter.app.observability import get_metrics
 
         chunks = [
+            {"model": "deepseek-r1:8b", "response": "converted ", "done": False},
             {
-                "model": "openai/gpt-oss-20b",
-                "choices": [{"delta": {"content": "converted "}}],
+                "model": "deepseek-r1:8b",
+                "response": "content",
+                "done": True,
+                "prompt_eval_count": 4,
+                "eval_count": 2,
             },
-            {
-                "model": "openai/gpt-oss-20b",
-                "choices": [{"delta": {"content": "content"}}],
-            },
-            {"choices": [], "usage": {"prompt_tokens": 4, "completion_tokens": 2}},
         ]
-        body = "".join(f"data: {json.dumps(chunk)}\n\n" for chunk in chunks) + "data: [DONE]\n\n"
-        provider = GroqProvider(
+        body = "".join(json.dumps(chunk) + "\n" for chunk in chunks).encode()
+        provider = OllamaProvider(
             LLMConfig(
-                provider_type=LLMProviderType.GROQ,
-                base_url="https://api.groq.example/openai/v1",
-                model="openai/gpt-oss-20b",
-                api_key="test-key",
+                provider_type=LLMProviderType.OLLAMA,
+                base_url="https://ollama.example",
+                model="deepseek-r1:8b",
             )
         )
         provider._client = httpx.Client(
-            transport=httpx.MockTransport(
-                lambda request: httpx.Response(
-                    200,
-                    headers={"content-type": "text/event-stream"},
-                    content=body,
-                )
-            )
+            transport=httpx.MockTransport(lambda request: httpx.Response(200, content=body))
         )
         llm_client = LLMClient(
             provider,
@@ -167,7 +159,7 @@ class TestLLMEndpoints:
         assert response.status_code == 200
         assert response.headers["content-type"].startswith("application/x-ndjson")
         streamed = [json.loads(line) for line in response.text.splitlines()]
-        assert [chunk["response"] for chunk in streamed] == ["converted ", "content", ""]
+        assert [chunk["response"] for chunk in streamed] == ["converted ", "content"]
         calls = get_metrics().recent_llm_calls(job_id="job-stream-123")
         assert calls and calls[0]["total_tokens"] == 6
 

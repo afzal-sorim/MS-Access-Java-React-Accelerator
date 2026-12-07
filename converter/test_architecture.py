@@ -132,7 +132,7 @@ def test_cleanup_removes_only_old_entries(tmp_path):
 
 class _FakeProvider(LLMProvider):
     def __init__(self, replies):
-        super().__init__(LLMConfig(provider_type=LLMProviderType.GROQ, model="fake", base_url="x"))
+        super().__init__(LLMConfig(provider_type=LLMProviderType.OLLAMA, model="fake", base_url="x"))
         self.replies, self.calls = list(replies), 0
 
     def generate(self, prompt, system_prompt=None, json_mode=False):

@@ -1,6 +1,6 @@
 """Central LLM client: the single entry point for every LLM call.
 
-Wraps a concrete provider (Groq or OpenRouter) and adds:
+Wraps a concrete provider (Ford/OpenAI-compatible, OpenRouter, Ollama) and adds:
 
 * **timeouts**      - per-request HTTP timeout from ``LLMConfig.timeout`` (``LLM_TIMEOUT``)
 * **retries**       - exponential backoff on transient errors (timeouts,
