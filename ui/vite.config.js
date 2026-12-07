@@ -11,7 +11,12 @@ export default defineConfig(({ mode }) => {
   const publicClientId = (viteName, backendName) =>
     process.env[viteName] || uiEnv[viteName] || process.env[backendName] || backendEnv[backendName] || '';
 
-  const backendUrl = process.env.VITE_API_URL || uiEnv.VITE_API_URL || 'http://localhost:8000';
+  const backendUrl =
+    process.env.VITE_API_URL ||
+    uiEnv.VITE_API_URL ||
+    process.env.VITE_API_BASE_URL ||
+    uiEnv.VITE_API_BASE_URL ||
+    'http://localhost:8000';
   const wsTarget = backendUrl.replace(/^http/, 'ws');
 
   return {

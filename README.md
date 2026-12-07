@@ -28,6 +28,14 @@ Deploy the repository using `render.yaml`. The blueprint wires the frontend
 and backend service hosts through Render service references; no service URL
 needs to be embedded in the frontend bundle or CORS defaults.
 
+Render does not load `.env.example` as a deployment configuration file. Add
+environment variables under each Render service's **Environment** settings
+(or configure them in `render.yaml`). The blueprint already sets the frontend
+`VITE_API_URL` to the backend host. If configuring the frontend manually, set
+`VITE_API_URL` to the public backend URL (for example,
+`https://<backend-service>.onrender.com`) and redeploy so the static bundle is
+rebuilt. `VITE_API_BASE_URL` is also accepted as a compatibility alias.
+
 In the backend service environment, provide:
 
 - `MONGODB_URI`: the Atlas-provided `mongodb+srv://` connection string. Store it
