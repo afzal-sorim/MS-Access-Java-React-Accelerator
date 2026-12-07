@@ -297,7 +297,7 @@ class LLMClient(LLMProvider):
             # Persist by default so identical prompts survive restarts (set LLM_DISK_CACHE=0 to disable).
             cache_dir = str(Path(__file__).resolve().parents[2] / "outputs" / ".llm_cache")
         cache_dir = cache_dir or None
-        self.cache = cache or ResponseCache(directory=Path(cache_dir) if cache_dir else None)
+        self.cache = cache if cache is not None else ResponseCache(directory=Path(cache_dir) if cache_dir else None)
         self.usage = usage or UsageTracker()
         self._cache = {}  # base-class attribute some callers inspect
 

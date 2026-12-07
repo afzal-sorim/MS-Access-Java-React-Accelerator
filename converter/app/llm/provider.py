@@ -21,6 +21,7 @@ class LLMProviderType(str, Enum):
     OLLAMA = "ollama"
     OPENROUTER = "openrouter"
     ANTHROPIC = "anthropic"
+    GROQ = "groq"
 
 
 @dataclass
@@ -52,21 +53,16 @@ class LLMConfig:
             self.timeout = int(os.environ.get("LLM_TIMEOUT", self.timeout))
         except ValueError:
             pass
-        # Ollama (Local LLM) is the default provider. Ford LLM / OpenRouter is
-        # only used when explicitly requested with LLM_PROVIDER=ford or openrouter.
-        p_type = os.environ.get("LLM_PROVIDER", "ollama").strip().lower()
-        use_ollama = p_type in ("ollama", "local", "") and self.provider_type in (None, LLMProviderType.OLLAMA)
-        if use_ollama:
-            self.provider_type = LLMProviderType.OLLAMA
-            self.model = self.model or os.environ.get("OLLAMA_MODEL") or os.environ.get("LLM_MODEL") or "qwen2.5-coder:7b"
-            self.base_url = self.base_url or os.environ.get("OLLAMA_BASE_URL") or os.environ.get("OLLAMA_HOST") or "http://localhost:11434"
 
+        p_type = os.environ.get("LLM_PROVIDER", "groq").strip().lower()
         if self.provider_type is None:
-            if p_type == "openrouter":
+            if p_type in ("groq", "grog"):
+                self.provider_type = LLMProviderType.GROQ
+            elif p_type == "openrouter":
                 self.provider_type = LLMProviderType.OPENROUTER
             elif p_type == "anthropic":
                 self.provider_type = LLMProviderType.ANTHROPIC
-            elif p_type in ("ollama", "local", ""):
+            elif p_type in ("ollama", "local"):
                 self.provider_type = LLMProviderType.OLLAMA
             elif p_type == "ford":
                 self.provider_type = LLMProviderType.OPENROUTER
@@ -74,25 +70,30 @@ class LLMConfig:
                 self.base_url = self.base_url or os.environ.get("FORD_LLM_BASE_URL")
                 self.api_key = self.api_key or os.environ.get("FORD_LLM_API_KEY")
             else:
-                # Unknown value → Ollama local model
-                self.provider_type = LLMProviderType.OLLAMA
+                self.provider_type = LLMProviderType.GROQ
 
         if self.model is None:
-            if self.provider_type == LLMProviderType.OLLAMA:
+            if self.provider_type == LLMProviderType.GROQ:
+                self.model = os.environ.get("GROQ_MODEL") or os.environ.get("LLM_MODEL") or "openai/gpt-oss-120b"
+            elif self.provider_type == LLMProviderType.OLLAMA:
                 self.model = os.environ.get("OLLAMA_MODEL") or os.environ.get("LLM_MODEL") or "qwen2.5-coder:7b"
             elif self.provider_type == LLMProviderType.OPENROUTER:
                 self.model = os.environ.get("OPENROUTER_MODEL") or os.environ.get("LLM_MODEL") or "google/gemini-2.5-flash"
             else:
-                self.model = os.environ.get("LLM_MODEL") or os.environ.get("OLLAMA_MODEL") or "qwen2.5-coder:7b"
+                self.model = os.environ.get("LLM_MODEL") or "openai/gpt-oss-120b"
 
         if self.base_url is None:
-            if self.provider_type == LLMProviderType.OLLAMA:
+            if self.provider_type == LLMProviderType.GROQ:
+                self.base_url = os.environ.get("GROQ_BASE_URL") or "https://api.groq.com/openai/v1"
+            elif self.provider_type == LLMProviderType.OLLAMA:
                 self.base_url = os.environ.get("OLLAMA_BASE_URL") or os.environ.get("OLLAMA_HOST") or "http://localhost:11434"
             elif self.provider_type == LLMProviderType.OPENROUTER:
                 self.base_url = os.environ.get("OPENROUTER_BASE_URL") or "https://openrouter.ai/api/v1"
 
         if self.api_key is None:
-            if self.provider_type == LLMProviderType.OPENROUTER:
+            if self.provider_type == LLMProviderType.GROQ:
+                self.api_key = os.environ.get("GROQ_API_KEY") or os.environ.get("LLM_API_KEY") or ""
+            elif self.provider_type == LLMProviderType.OPENROUTER:
                 self.api_key = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("LLM_API_KEY")
 
 
@@ -409,6 +410,120 @@ Respond ONLY with the JSON, no other text."""
         return extract_json(response.content)
 
 
+class GroqProvider(LLMProvider):
+    """Groq API provider for ultra-fast cloud LLM inference."""
+
+    def __init__(self, config: LLMConfig):
+        super().__init__(config)
+        self.base_url = (config.base_url or "https://api.groq.com/openai/v1").rstrip("/")
+        self._client = None
+        logger.info(
+            "✓ LLM Connection Initialized: [Provider: GROQ] | [Connected Model: %s] | [Base URL: %s] | [Timeout: %ss]",
+            self.config.model,
+            self.base_url,
+            self.config.timeout,
+        )
+
+    def _get_client(self):
+        """Lazy import and create HTTP client."""
+        if self._client is None:
+            import httpx
+            api_key = self.config.api_key or os.environ.get("GROQ_API_KEY") or os.environ.get("LLM_API_KEY") or ""
+            self._client = httpx.Client(
+                timeout=self.config.timeout,
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                },
+            )
+        return self._client
+
+    def generate(
+        self,
+        prompt: str,
+        system_prompt: Optional[str] = None,
+        json_mode: bool = False,
+    ) -> LLMResponse:
+        """Generate response using Groq API."""
+        cache_key = self._cache_key(prompt, system_prompt)
+        cached = self._check_cache(cache_key)
+        if cached:
+            logger.info("LLM cache hit for model %s (prompt length: %d)", self.config.model, len(prompt))
+            return cached
+
+        logger.info(
+            "Sending request to Groq LLM: Model='%s' | BaseURL='%s' | PromptLength=%d | JSONMode=%s",
+            self.config.model,
+            self.base_url,
+            len(prompt),
+            json_mode,
+        )
+
+        client = self._get_client()
+
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+
+        payload = {
+            "model": self.config.model,
+            "messages": messages,
+            "max_tokens": self._effective_max_tokens(),
+            "temperature": self._effective_temperature(),
+        }
+
+        if json_mode:
+            payload["response_format"] = {"type": "json_object"}
+
+        url = f"{self.base_url}/chat/completions"
+        response = client.post(url, json=payload)
+        response.raise_for_status()
+
+        data = response.json()
+        usage = data.get("usage", {})
+        tokens = usage.get("total_tokens", 0)
+        content = data["choices"][0]["message"]["content"]
+
+        # Clean reasoning tokens e.g. <think>...</think> if present
+        import re
+        content = re.sub(r"<think>.*?</think>", "", content, flags=re.DOTALL).strip()
+
+        result = LLMResponse(
+            content=content,
+            model=self.config.model,
+            tokens_used=tokens,
+            raw_response=data,
+        )
+
+        logger.info("Received response from Groq LLM: Model='%s' | TokensUsed=%d", self.config.model, tokens)
+        self._store_cache(cache_key, result)
+        return result
+
+    def generate_structured(
+        self,
+        prompt: str,
+        schema: dict,
+        system_prompt: Optional[str] = None,
+    ) -> dict:
+        """Generate structured JSON response."""
+        enhanced_prompt = f"""{prompt}
+
+You must respond with valid JSON conforming to this schema:
+{json.dumps(schema, indent=2)}
+
+Respond ONLY with valid JSON, no other text."""
+
+        response = self.generate(
+            enhanced_prompt,
+            system_prompt=system_prompt,
+            json_mode=True,
+        )
+
+        from .tuning import extract_json
+        return extract_json(response.content)
+
+
 class LLMProviderFactory:
     """Factory for creating LLM providers."""
 
@@ -417,14 +532,16 @@ class LLMProviderFactory:
         """Create an LLM provider based on configuration."""
         p_type = config.provider_type.value if config.provider_type else "unknown"
         logger.info("Initializing LLM connection provider: [Type: %s] | [Target Model: %s]", p_type, config.model)
-        if config.provider_type == LLMProviderType.OLLAMA:
+        if config.provider_type == LLMProviderType.GROQ:
+            return GroqProvider(config)
+        elif config.provider_type == LLMProviderType.OLLAMA:
             return OllamaProvider(config)
         elif config.provider_type == LLMProviderType.OPENROUTER:
             if not config.api_key:
                 raise ValueError("OpenRouter requires an API key")
             return OpenRouterProvider(config)
         else:
-            raise ValueError(f"Unknown provider type: {config.provider_type}")
+            return GroqProvider(config)
 
 
 # Default provider instance

@@ -156,8 +156,10 @@ async def lifespan(app: FastAPI):
         from converter.app.llm.provider import get_default_provider
         default_provider = get_default_provider()
         cfg = default_provider.config
-        p_name = cfg.provider_type.value.upper() if cfg.provider_type else "OLLAMA"
-        if os.environ.get("LLM_PROVIDER", "ollama").strip().lower() in ("ollama", "local"):
+        p_name = cfg.provider_type.value.upper() if cfg.provider_type else "GROQ"
+        if os.environ.get("LLM_PROVIDER", "groq").strip().lower() in ("groq", "grog"):
+            p_name = "GROQ (Cloud LLM)"
+        elif os.environ.get("LLM_PROVIDER", "groq").strip().lower() in ("ollama", "local"):
             p_name = "OLLAMA (Local LLM)"
         logger.info("------------------------------------------------------------")
         logger.info("✓ LLM Connection Initialized successfully:")
@@ -2706,15 +2708,20 @@ class LLMRequest(BaseModel):
 
 
 def _llm_config_for_request(provider: str, model: Optional[str], temperature: float, max_tokens: int):
-    """Build an LLMConfig for ad-hoc API requests.
-
-    ``ollama`` (default) resolves model/base URL from OLLAMA_* env vars.
-    ``openrouter`` / ``ford`` are honoured only when explicitly requested.
-    """
+    """Build an LLMConfig for ad-hoc API requests."""
     import os
     from converter.app.llm.provider import LLMConfig, LLMProviderType
 
-    name = (provider or "ollama").strip().lower()
+    name = (provider or os.environ.get("LLM_PROVIDER", "groq")).strip().lower()
+    if name in ("groq", "grog"):
+        return LLMConfig(
+            provider_type=LLMProviderType.GROQ,
+            model=model or os.environ.get("GROQ_MODEL") or os.environ.get("LLM_MODEL") or "openai/gpt-oss-120b",
+            base_url=os.environ.get("GROQ_BASE_URL") or "https://api.groq.com/openai/v1",
+            api_key=os.environ.get("GROQ_API_KEY") or os.environ.get("LLM_API_KEY") or "",
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
     if name in ("ollama", "local"):
         return LLMConfig(provider_type=LLMProviderType.OLLAMA, model=model,
                          temperature=temperature, max_tokens=max_tokens)
@@ -2731,8 +2738,8 @@ def _llm_config_for_request(provider: str, model: Optional[str], temperature: fl
             max_tokens=max_tokens,
         )
     return LLMConfig(
-        provider_type=LLMProviderType.OLLAMA,
-        model=model or os.environ.get("OLLAMA_MODEL"),
+        provider_type=LLMProviderType.GROQ,
+        model=model or os.environ.get("GROQ_MODEL") or os.environ.get("LLM_MODEL") or "llama-3.3-70b-versatile",
         temperature=temperature,
         max_tokens=max_tokens,
     )
@@ -2786,8 +2793,7 @@ async def llm_status():
         cfg = provider.config
         return {
             "status": "connected",
-            "provider": "ollama" if os.environ.get("LLM_PROVIDER", "ollama").strip().lower() in ("ollama", "local")
-            else (cfg.provider_type.value if cfg.provider_type else "ollama"),
+            "provider": cfg.provider_type.value if cfg.provider_type else "groq",
             "model": cfg.model,
             "base_url": cfg.base_url,
             "temperature": cfg.temperature,

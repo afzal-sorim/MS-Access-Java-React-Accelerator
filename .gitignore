@@ -12,7 +12,13 @@ venv/
 
 # Environment secrets
 .env
+.env.*
+*.env
 **/.env
+**/.env.*
+*.key
+*.pem
+
 
 # Generated files and runtime data
 outputs/
