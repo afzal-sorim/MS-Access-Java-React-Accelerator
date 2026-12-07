@@ -36,13 +36,14 @@ services:
         sync: false
       - key: LLM_TIMEOUT
         value: "180"
+      - key: LLM_CONNECT_TIMEOUT
+        value: "10"
       - key: LLM_MAX_RETRIES
         value: "2"
+      - key: CONVERTER_LLM_SCHEMA
+        value: "1"
       - key: FRONTEND_URL
-        fromService:
-          type: web
-          name: ms-access-frontend
-          property: host
+        value: https://ms-access-java-react-accelerator-1-74dd.onrender.com
       - key: PYTHONPATH
         value: /opt/render/project/src
       - key: PYTHONUNBUFFERED
