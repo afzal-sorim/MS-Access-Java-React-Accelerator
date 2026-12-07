@@ -109,7 +109,7 @@ def test_validation_rejects_invented_tables_and_destructive_sql():
 
 class _Fake(LLMProvider):
     def __init__(self, replies):
-        super().__init__(LLMConfig(provider_type=LLMProviderType.OLLAMA, model="fake", base_url="x"))
+        super().__init__(LLMConfig(provider_type=LLMProviderType.GROQ, model="fake", base_url="x"))
         self.replies, self.prompts = list(replies), []
 
     def generate(self, prompt, system_prompt=None, json_mode=False):

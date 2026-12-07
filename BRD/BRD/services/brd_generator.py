@@ -1,5 +1,5 @@
 """BRD Generator Orchestrator.
-Coordinates source analysis, static metric extraction, LLM narrative generation via Ollama,
+Coordinates source analysis, static metric extraction, LLM narrative generation via Groq,
 and HTML template rendering to produce BRD/output/<project-name>/BRD.html.
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from .source_analyzer import extract_project_facts
 from .static_analyzer import compute_static_metrics
-from .ollama_client import OllamaClient, OllamaUnavailableError, OllamaModelError
+from .llm_narrative_client import BRDNarrativeClient, BRDLLMUnavailableError, BRDLLMModelError
 from .template_renderer import render_brd_template
 
 logger = logging.getLogger("converter.brd.generator")
@@ -150,13 +150,13 @@ async def generate_brd_for_job(
             target_instructions=target_instructions,
         )
 
-        # 4. Call Ollama (deepseek-r1:1.5b) or use factual baseline narratives
-        ollama_client = OllamaClient()
+        # 4. Generate LLM narratives or use factual baseline narratives.
+        narrative_client = BRDNarrativeClient()
         narratives = {}
         narrative_source = "ai_assisted"
         try:
             narratives = await asyncio.to_thread(
-                ollama_client.generate_narratives, prompt, system_prompt
+                narrative_client.generate_narratives, prompt, system_prompt
             )
             logger.info("Successfully received structured narratives from the configured LLM provider.")
         except Exception as e:

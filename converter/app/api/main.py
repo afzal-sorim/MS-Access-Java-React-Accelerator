@@ -2792,15 +2792,15 @@ class LLMRequest(BaseModel):
 def _llm_config_for_request(provider: Optional[str], model: Optional[str], temperature: float, max_tokens: int):
     """Build an LLMConfig for ad-hoc API requests.
 
-    ``ollama`` (default) resolves model/base URL from OLLAMA_* env vars.
-    ``openrouter`` / ``ford`` are honoured only when explicitly requested.
+    Groq is the default. OpenRouter and Ford can be selected explicitly for
+    individual API requests.
     """
     import os
     from converter.app.llm.provider import LLMConfig, LLMProviderType
 
-    name = (provider or os.environ.get("LLM_PROVIDER", "ollama")).strip().lower()
-    if name in ("ollama", "local"):
-        return LLMConfig(provider_type=LLMProviderType.OLLAMA, model=model,
+    name = (provider or os.environ.get("LLM_PROVIDER", "groq")).strip().lower()
+    if name == "groq":
+        return LLMConfig(provider_type=LLMProviderType.GROQ, model=model,
                          temperature=temperature, max_tokens=max_tokens)
     if name == "openrouter":
         return LLMConfig(provider_type=LLMProviderType.OPENROUTER, model=model,
@@ -2814,12 +2814,7 @@ def _llm_config_for_request(provider: Optional[str], model: Optional[str], tempe
             temperature=temperature,
             max_tokens=max_tokens,
         )
-    return LLMConfig(
-        provider_type=LLMProviderType.OLLAMA,
-        model=model or os.environ.get("OLLAMA_MODEL"),
-        temperature=temperature,
-        max_tokens=max_tokens,
-    )
+    raise ValueError(f"Unsupported LLM provider: {name}")
 
 
 class LLMStructuredRequest(BaseModel):
@@ -2863,8 +2858,7 @@ def _probe_default_llm() -> dict[str, Any]:
 def _safe_llm_error(exc: Exception) -> str:
     detail = str(exc)
     for secret_name in (
-        "OLLAMA_API_KEY", "OLLAMA_API_TOKEN", "OLLAMA_BEARER_TOKEN",
-        "LLM_API_KEY", "OPENROUTER_API_KEY", "FORD_LLM_API_KEY",
+        "LLM_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY", "FORD_LLM_API_KEY",
     ):
         secret = os.environ.get(secret_name)
         if secret:

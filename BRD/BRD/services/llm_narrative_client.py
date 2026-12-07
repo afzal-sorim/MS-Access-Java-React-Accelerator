@@ -6,18 +6,18 @@ import logging
 import re
 from typing import Any, Dict, Optional
 
-logger = logging.getLogger("converter.brd.ollama_client")
+logger = logging.getLogger("converter.brd.llm_narrative")
 
 
-class OllamaUnavailableError(Exception):
+class BRDLLMUnavailableError(Exception):
     """Raised when the configured LLM cannot complete a BRD request."""
 
 
-class OllamaModelError(Exception):
+class BRDLLMModelError(Exception):
     """Raised when the configured model is missing or unsupported."""
 
 
-class OllamaClient:
+class BRDNarrativeClient:
     """Generate BRD narratives through the shared, metered LLM client."""
 
     def __init__(
@@ -41,7 +41,7 @@ class OllamaClient:
         shared = get_llm_client()
         if self.base_url or self.model or self.timeout:
             config = LLMConfig(
-                provider_type=LLMProviderType.OLLAMA,
+                provider_type=LLMProviderType.GROQ,
                 base_url=self.base_url,
                 model=self.model,
                 timeout=self.timeout or 180,
@@ -75,7 +75,7 @@ class OllamaClient:
                 use_cache=False,
             )
         except Exception as exc:
-            raise OllamaUnavailableError(
+            raise BRDLLMUnavailableError(
                 f"BRD generation failed through the configured LLM provider: {exc}"
             ) from exc
 

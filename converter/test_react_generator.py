@@ -153,7 +153,7 @@ class _FakeProvider(LLMProvider):
     """Records effective sampling and replays scripted responses."""
 
     def __init__(self, responses):
-        super().__init__(LLMConfig(provider_type=LLMProviderType.OLLAMA, model="fake",
+        super().__init__(LLMConfig(provider_type=LLMProviderType.GROQ, model="fake",
                                    base_url="http://x", temperature=0.7, max_tokens=999))
         self.responses = list(responses)
         self.calls: list[dict] = []

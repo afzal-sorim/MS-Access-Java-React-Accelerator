@@ -16,7 +16,7 @@ from sqlalchemy import select
 from converter.app.database import get_db_session, get_session, JobModel
 from BRD.services.source_analyzer import extract_project_facts
 from BRD.services.brd_generator import generate_brd_for_job, sanitize_project_name, OUTPUT_DIR
-from BRD.services.ollama_client import OllamaUnavailableError, OllamaModelError
+from BRD.services.llm_narrative_client import BRDLLMUnavailableError, BRDLLMModelError
 
 logger = logging.getLogger("converter.brd.api")
 
@@ -83,14 +83,14 @@ async def generate_brd(payload: BRDGenerateRequest):
     try:
         result = await generate_brd_for_job(job_id, facts=facts)
         return result
-    except OllamaUnavailableError as e:
-        logger.error("Ollama service unavailable: %s", e)
+    except BRDLLMUnavailableError as e:
+        logger.error("LLM provider unavailable: %s", e)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="BRD generation is unavailable because the local Ollama service could not be reached.",
+            detail="BRD generation is unavailable because the configured LLM provider could not be reached.",
         ) from e
-    except OllamaModelError as e:
-        logger.error("Ollama model error: %s", e)
+    except BRDLLMModelError as e:
+        logger.error("LLM model error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(e),
