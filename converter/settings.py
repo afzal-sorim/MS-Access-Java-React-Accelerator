@@ -85,7 +85,7 @@ CORS_ORIGINS = _list(
     ],
 )
 #: Optional origin regex; empty disables (LAN wildcard is opt-in now).
-CORS_ORIGIN_REGEX = os.environ.get("A2J_CORS_ORIGIN_REGEX", "").strip() or None
+CORS_ORIGIN_REGEX = os.environ.get("A2J_CORS_ORIGIN_REGEX", r"https://.*\.onrender\.com").strip() or None
 #: Optional antivirus command, e.g. "clamscan --no-summary {path}". Non-zero exit = reject.
 UPLOAD_SCAN_COMMAND = os.environ.get("A2J_UPLOAD_SCAN_COMMAND", "").strip()
 
