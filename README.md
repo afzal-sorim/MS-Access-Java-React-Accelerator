@@ -24,8 +24,9 @@ provider and configured model before a migration job is queued.
 ## Render deployment
 
 Deploy the repository using `render.yaml`. The blueprint wires the frontend
-API URL through a Render service reference. `FRONTEND_URL` is set to the
-frontend's public origin for backend CORS; update it if the frontend URL changes.
+API URL through a Render service reference. `FRONTEND_URL` and
+`A2J_CORS_ORIGINS` are set to the frontend's public origin for backend CORS;
+update both if the frontend URL changes.
 
 Render does not load `.env.example` as a deployment configuration file. Add
 environment variables under each Render service's **Environment** settings
@@ -57,7 +58,8 @@ startup checks the configured provider/model against its live model list. A
 failed check prevents Render from reporting a healthy, AI-capable service.
 Use `LLM_TIMEOUT` and
 `LLM_MAX_RETRIES` to adjust bounded request timeouts and transient retries.
-`FRONTEND_URL` must exactly match the deployed frontend origin.
+`FRONTEND_URL` and `A2J_CORS_ORIGINS` must exactly match the deployed frontend
+origin.
 
 For Atlas TLS/handshake errors, confirm the cluster is running and the Atlas
 Network Access list includes the Render service's outbound IP ranges. Use the
