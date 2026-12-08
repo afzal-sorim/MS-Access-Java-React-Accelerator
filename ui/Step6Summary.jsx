@@ -1444,10 +1444,10 @@ export default function Step6Summary({ onReachedIntervention }) {
         return () => observer.disconnect();
     }, [onReachedIntervention]);
 
-    // Statistics derived directly from report, generationResult, or analysis
+    // Statistics derived directly from report, generationResult, analysisResult, savedReviewData, or analysisProgress
     const stats = useMemo(() => {
         const repStats = report?.statistics || generationResult?.statistics || analysisResult?.statistics;
-        if (repStats) {
+        if (repStats && (repStats.tables || repStats.queries || repStats.forms || repStats.reports)) {
             return {
                 tables: repStats.tables ?? 0,
                 queries: repStats.queries ?? 0,
@@ -1455,6 +1455,16 @@ export default function Step6Summary({ onReachedIntervention }) {
                 reports: repStats.reports ?? 0,
                 macros: repStats.macros ?? 0,
                 vbaModules: repStats.vba_modules ?? repStats.vbaModules ?? 0,
+            };
+        }
+        if (savedReviewData && Object.keys(savedReviewData).length > 0) {
+            return {
+                tables: (savedReviewData.tables || []).length,
+                queries: (savedReviewData.queries || []).length,
+                forms: (savedReviewData.forms || []).length,
+                reports: (savedReviewData.reports || []).length,
+                macros: (savedReviewData.macros || []).length,
+                vbaModules: (savedReviewData.modules || []).length,
             };
         }
         return {
@@ -1465,9 +1475,9 @@ export default function Step6Summary({ onReachedIntervention }) {
             macros: analysisProgress?.macros?.count || (analysisProgress?.macros?.items?.length || 0),
             vbaModules: analysisProgress?.vba?.count || (analysisProgress?.vba?.items?.length || 0),
         };
-    }, [report, generationResult, analysisResult, analysisProgress]);
+    }, [report, generationResult, analysisResult, savedReviewData, analysisProgress]);
 
-    const totalObjects = Object.values(stats).reduce((a, b) => a + b, 0) || 64;
+    const totalObjects = Object.values(stats).reduce((a, b) => a + b, 0);
 
     // ── Helper to build exact file mappings for an object ──
     const buildExactMapping = useCallback((name, category) => {
@@ -1610,7 +1620,14 @@ export default function Step6Summary({ onReachedIntervention }) {
                     complexity: s.complexity || 'Medium'
                 };
             });
-        } else if (savedReviewData && Object.keys(savedReviewData).length > 0) {
+        } else if (savedReviewData && Object.keys(savedReviewData).length > 0 && (
+            (savedReviewData.tables || []).length > 0 ||
+            (savedReviewData.queries || []).length > 0 ||
+            (savedReviewData.forms || []).length > 0 ||
+            (savedReviewData.reports || []).length > 0 ||
+            (savedReviewData.macros || []).length > 0 ||
+            (savedReviewData.modules || []).length > 0
+        )) {
             const catSpecs = [
                 { key: 'tables', cat: 'TABLE' },
                 { key: 'queries', cat: 'QUERY' },
@@ -1638,6 +1655,33 @@ export default function Step6Summary({ onReachedIntervention }) {
                     });
                 });
             });
+        } else if (analysisResult || analysisProgress) {
+            const raw = analysisResult || {};
+            const catSources = [
+                { items: raw.tables || analysisProgress?.tables?.items || [], cat: 'TABLE' },
+                { items: raw.queries || analysisProgress?.queries?.items || [], cat: 'QUERY' },
+                { items: raw.forms || analysisProgress?.forms?.items || [], cat: 'FORM' },
+                { items: raw.reports || analysisProgress?.reports?.items || [], cat: 'REPORT' },
+                { items: raw.macros || analysisProgress?.macros?.items || [], cat: 'MACRO' },
+                { items: raw.vba_modules || raw.modules || raw.vba || analysisProgress?.vba?.items || [], cat: 'VBA' },
+            ];
+            catSources.forEach(({ items, cat }) => {
+                const arr = Array.isArray(items) ? items : [];
+                arr.forEach(item => {
+                    const name = typeof item === 'string' ? item : (item.name || item.object_name || item.id);
+                    if (name) {
+                        baseItems.push({
+                            object_name: name,
+                            category: cat,
+                            status: 'fully_automated',
+                            description: `Discovered Access ${cat.toLowerCase()} component.`,
+                            confidence: 0.98,
+                            risk: 'LOW',
+                            complexity: 'Low'
+                        });
+                    }
+                });
+            });
         }
 
         if (baseItems.length === 0) {
@@ -1662,19 +1706,19 @@ export default function Step6Summary({ onReachedIntervention }) {
                 conversion_target: exact.target_files.map(tf => tf.name).join(', ')
             };
         });
-    }, [report, savedReviewData, buildExactMapping]);
+    }, [report, savedReviewData, analysisResult, analysisProgress, buildExactMapping]);
 
     const automatedCount = allFuncs.filter(f => f.status === 'fully_automated').length;
     const reviewCount = allFuncs.filter(f => f.status === 'needs_review').length;
     const manualCount = allFuncs.filter(f => f.status === 'manual_required').length;
 
     const generated = report?.generated || generationResult?.generated || {};
-    const estimated = getGeneratedCounts(analysisProgress);
-    const backendFiles = generated.backend_files || generationResult?.backend_files || estimated.backend || 91;
-    const frontendFiles = generated.frontend_files || generationResult?.frontend_files || estimated.frontend || 21;
+    const estimated = getGeneratedCounts(stats);
+    const backendFiles = generated.backend_files || generationResult?.backend_files || estimated.backend;
+    const frontendFiles = generated.frontend_files || generationResult?.frontend_files || estimated.frontend;
     const totalFilesGenerated = generationResult?.files_generated || generated.total_files || (backendFiles + frontendFiles + 1);
 
-    const totalObjCount = allFuncs.length || totalObjects || 86;
+    const totalObjCount = allFuncs.length > 0 ? allFuncs.length : totalObjects;
     const hasHeroObjectResults = [
         report?.functionality_summaries,
         report?.supportability,
@@ -1784,23 +1828,49 @@ export default function Step6Summary({ onReachedIntervention }) {
             },
         ];
 
+        if (stats.macros > 0 || allFuncs.some(f => f.category === 'MACRO')) {
+            categories.push({
+                key: 'MACRO',
+                label: 'Macros',
+                colorClass: 'orange',
+                badgeBg: '#ffedd5',
+                icon: (
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#ea580c" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                    </svg>
+                )
+            });
+        }
+
+        if (stats.vbaModules > 0 || allFuncs.some(f => f.category === 'VBA' || f.category === 'MODULE')) {
+            categories.push({
+                key: 'VBA',
+                label: 'Modules',
+                colorClass: 'indigo',
+                badgeBg: '#e0e7ff',
+                icon: (
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#4f46e5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="16 18 22 12 16 6"/>
+                        <polyline points="8 6 2 12 8 18"/>
+                    </svg>
+                )
+            });
+        }
+
         return categories.map(cat => {
-            const items = allFuncs.filter(f => f.category === cat.key);
+            const items = allFuncs.filter(f => f.category === cat.key || (cat.key === 'VBA' && f.category === 'MODULE'));
             const total = items.length || (
-                cat.key === 'TABLE' ? (stats.tables || 11) :
-                cat.key === 'QUERY' ? (stats.queries || 16) :
-                cat.key === 'FORM' ? (stats.forms || 13) :
-                (stats.reports || 8)
+                cat.key === 'TABLE' ? (stats.tables || 0) :
+                cat.key === 'QUERY' ? (stats.queries || 0) :
+                cat.key === 'FORM' ? (stats.forms || 0) :
+                cat.key === 'REPORT' ? (stats.reports || 0) :
+                cat.key === 'MACRO' ? (stats.macros || 0) :
+                (stats.vbaModules || 0)
             );
             const autoCount = items.length > 0
                 ? items.filter(f => f.status === 'fully_automated').length
-                : (
-                    cat.key === 'TABLE' ? total :
-                    cat.key === 'QUERY' ? Math.max(1, total - 1) :
-                    cat.key === 'FORM' ? Math.round(total * 0.65) :
-                    Math.round(total * 0.5)
-                );
-            const pct = Math.min(100, Math.round((autoCount / Math.max(1, total)) * 100));
+                : total;
+            const pct = total > 0 ? Math.min(100, Math.round((autoCount / total) * 100)) : 100;
 
             return {
                 ...cat,
