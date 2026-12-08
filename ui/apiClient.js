@@ -3,9 +3,35 @@
  * Communicates with the FastAPI backend.
  */
 
-const API_BASE = import.meta.env.VITE_API_URL
-    ? `${import.meta.env.VITE_API_URL}/api`
-    : '/api';
+/**
+ * Dynamic API base URL resolution logic for local & production.
+ */
+export function getApiBaseUrl() {
+    let rawUrl = (
+        (typeof window !== 'undefined' && window.__API_URL__) ||
+        (typeof window !== 'undefined' && window.VITE_API_URL) ||
+        (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_URL) ||
+        ''
+    ).trim();
+
+    if (!rawUrl && typeof window !== 'undefined' && window.location.hostname.endsWith('.onrender.com')) {
+        rawUrl = 'https://ms-access-backend.onrender.com';
+    }
+
+    if (!rawUrl) {
+        return '/api';
+    }
+
+    rawUrl = rawUrl.replace(/\/+$/, '');
+
+    if (rawUrl.endsWith('/api')) {
+        return rawUrl;
+    }
+
+    return `${rawUrl}/api`;
+}
+
+export const API_BASE = getApiBaseUrl();
 
 /**
  * Fetch wrapper with error handling.
@@ -312,12 +338,16 @@ export async function getJobDbSchema(jobId) {
  * Corresponds to WS /ws/jobs/{job_id}
  */
 export function connectProgressWebSocket(jobId, onMessage) {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const backendHost = import.meta.env.VITE_API_URL
-        ? import.meta.env.VITE_API_URL.replace(/^https?:\/\//, '')
-        : window.location.host;
-
-    const wsUrl = `${protocol}//${backendHost}/ws/jobs/${jobId}`;
+    const apiBase = getApiBaseUrl();
+    let wsUrl;
+    if (apiBase.startsWith('http')) {
+        const urlObj = new URL(apiBase);
+        const protocol = urlObj.protocol === 'https:' ? 'wss:' : 'ws:';
+        wsUrl = `${protocol}//${urlObj.host}/ws/jobs/${jobId}`;
+    } else {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        wsUrl = `${protocol}//${window.location.host}/ws/jobs/${jobId}`;
+    }
     const ws = new WebSocket(wsUrl);
 
     ws.onmessage = (event) => {
@@ -402,5 +432,25 @@ export async function getAnalysisCache() {
 export async function clearAnalysisCache(sourceHash) {
     const q = sourceHash ? `?source_hash=${encodeURIComponent(sourceHash)}` : '';
     const response = await apiFetch(`/analysis-cache${q}`, { method: 'DELETE' });
+    return response.json();
+}
+
+// --- Auth Endpoints ---
+
+export async function forgotPassword(email) {
+    const response = await apiFetch('/auth/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+    });
+    return response.json();
+}
+
+export async function resetPassword(token, password) {
+    const response = await apiFetch('/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, password }),
+    });
     return response.json();
 }

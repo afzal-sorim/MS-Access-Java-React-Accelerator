@@ -23,6 +23,9 @@ export default defineConfig(({ mode }) => {
       'import.meta.env.VITE_GITHUB_CLIENT_ID': JSON.stringify(
         publicClientId('VITE_GITHUB_CLIENT_ID', 'GITHUB_CLIENT_ID'),
       ),
+      'import.meta.env.VITE_API_URL': JSON.stringify(
+        process.env.VITE_API_URL || uiEnv.VITE_API_URL || ''
+      ),
     },
     server: {
       host: '0.0.0.0',
