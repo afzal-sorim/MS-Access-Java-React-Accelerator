@@ -11,7 +11,8 @@ export default defineConfig(({ mode }) => {
   const publicClientId = (viteName, backendName) =>
     process.env[viteName] || uiEnv[viteName] || process.env[backendName] || backendEnv[backendName] || '';
 
-  const backendUrl = process.env.VITE_API_URL || uiEnv.VITE_API_URL || 'http://localhost:8000';
+  const apiBaseUrlVal = process.env.VITE_API_BASE_URL || process.env.VITE_API_URL || uiEnv.VITE_API_BASE_URL || uiEnv.VITE_API_URL || '';
+  const backendUrl = apiBaseUrlVal || 'http://localhost:8000';
   const wsTarget = backendUrl.replace(/^http/, 'ws');
 
   return {
@@ -23,9 +24,8 @@ export default defineConfig(({ mode }) => {
       'import.meta.env.VITE_GITHUB_CLIENT_ID': JSON.stringify(
         publicClientId('VITE_GITHUB_CLIENT_ID', 'GITHUB_CLIENT_ID'),
       ),
-      'import.meta.env.VITE_API_URL': JSON.stringify(
-        process.env.VITE_API_URL || uiEnv.VITE_API_URL || ''
-      ),
+      'import.meta.env.VITE_API_URL': JSON.stringify(apiBaseUrlVal),
+      'import.meta.env.VITE_API_BASE_URL': JSON.stringify(apiBaseUrlVal),
     },
     server: {
       host: '0.0.0.0',
