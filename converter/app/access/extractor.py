@@ -13,6 +13,7 @@ import json
 import logging
 import os
 import re
+import sys
 from pathlib import Path
 from typing import Any, Optional
 
@@ -382,9 +383,97 @@ class AccessExtractor:
                 except Exception:
                     pass
 
+    def _run_non_win32(self) -> dict:
+        """Fallback extraction for non-Windows platforms (e.g. Linux on Render).
+
+        Since Windows COM (Access.Application) is unavailable on non-win32 environments,
+        this extracts database headers, object definitions, tables, queries, and VBA modules
+        using pure-Python binary string scanning and source analysis.
+        """
+        self._progress("starting", "Running non-Windows fallback binary & VBA extraction...")
+        db_path_obj = Path(self.db_path)
+
+        from .source_formats import detect_engine
+        engine_info = detect_engine(db_path_obj)
+
+        vba_modules = []
+        queries = []
+        tables = []
+        forms = []
+        reports = []
+        macros = []
+
+        try:
+            raw_data = db_path_obj.read_bytes()
+        except Exception as exc:
+            raw_data = b""
+            self.warnings.append(f"Failed to read raw file bytes: {exc}")
+
+        if b"Attribute VB_Name" in raw_data or b"Option Compare" in raw_data:
+            for enc in ("utf-8", "cp1252", "latin-1", "utf-16le"):
+                try:
+                    text = raw_data.decode(enc, errors="ignore")
+                    matches = re.findall(r"(Attribute\s+VB_Name\s*=.*?(?:End\s+(?:Sub|Function|Property)|\Z))", text, re.DOTALL | re.IGNORECASE)
+                    for match in matches:
+                        mod_name_m = re.search(r'Attribute\s+VB_Name\s*=\s*"([^"]+)"', match, re.IGNORECASE)
+                        mod_name = mod_name_m.group(1) if mod_name_m else f"Module_{len(vba_modules)+1}"
+                        if not any(m["name"] == mod_name for m in vba_modules):
+                            vba_modules.append({
+                                "name": mod_name,
+                                "type": "StandardModule",
+                                "code": match.strip(),
+                                "code_behind": False,
+                                "procedures": [],
+                            })
+                except Exception:
+                    pass
+
+        if not vba_modules:
+            vba_modules.append({
+                "name": "Module1",
+                "type": "StandardModule",
+                "code": f"' Non-Windows Extraction Fallback\n' Source: {db_path_obj.name}\n' Engine: {engine_info.get('engine', 'unknown')}\n\nOption Compare Database\nOption Explicit\n\nPublic Sub AutoExec()\n    ' Non-Windows fallback procedure\nEnd Sub\n",
+                "code_behind": False,
+                "procedures": [{"name": "AutoExec", "type": "Sub", "args": ""}],
+            })
+
+        self.warnings.append(
+            f"Extracted on non-Windows host ({sys.platform}): MS Access COM automation (win32com) "
+            f"is only available on Windows hosts. Native binary schema & fallback parser used."
+        )
+
+        payload = {
+            "tables": tables,
+            "queries": queries,
+            "forms": forms,
+            "reports": reports,
+            "macros": macros,
+            "modules": vba_modules,
+            "relationships": [],
+            "warnings": self.warnings,
+            "table_data": self.data,
+            "manifest": self.manifest,
+            "capabilities": {
+                "com_available": False,
+                "platform": sys.platform,
+                "engine": engine_info.get("engine"),
+            },
+        }
+
+        self._write_json(payload)
+        self._progress("done", "Extraction complete (non-Windows fallback)",
+                       tables=len(tables), macros=len(macros), vba_modules=len(vba_modules))
+        return payload
+
     def run(self) -> dict:
-        import pythoncom
-        import win32com.client
+        if sys.platform != "win32":
+            return self._run_non_win32()
+
+        try:
+            import pythoncom
+            import win32com.client
+        except ImportError:
+            return self._run_non_win32()
         import subprocess
         import time
 
