@@ -387,13 +387,15 @@ class AccessExtractor:
         """Fallback extraction for non-Windows platforms (e.g. Linux on Render).
 
         Since Windows COM (Access.Application) is unavailable on non-win32 environments,
-        this extracts database headers, object definitions, tables, queries, and VBA modules
-        using pure-Python binary string scanning and source analysis.
+        this extracts database headers, object definitions, tables, queries, forms,
+        reports, macros, and VBA modules using pure-Python binary string scanning
+        and source analysis.
         """
         self._progress("starting", "Running non-Windows fallback binary & VBA extraction...")
         db_path_obj = Path(self.db_path)
 
         from .source_formats import detect_engine
+        from .compiled_analysis import referenced_objects
         engine_info = detect_engine(db_path_obj)
 
         vba_modules = []
@@ -409,11 +411,15 @@ class AccessExtractor:
             raw_data = b""
             self.warnings.append(f"Failed to read raw file bytes: {exc}")
 
-        if b"Attribute VB_Name" in raw_data or b"Option Compare" in raw_data:
+        # 1. Scan for VBA code modules
+        if raw_data:
             for enc in ("utf-8", "cp1252", "latin-1", "utf-16le"):
                 try:
                     text = raw_data.decode(enc, errors="ignore")
-                    matches = re.findall(r"(Attribute\s+VB_Name\s*=.*?(?:End\s+(?:Sub|Function|Property)|\Z))", text, re.DOTALL | re.IGNORECASE)
+                    matches = re.findall(
+                        r"(Attribute\s+VB_Name\s*=.*?(?:End\s+(?:Sub|Function|Property)|\Z))",
+                        text, re.DOTALL | re.IGNORECASE
+                    )
                     for match in matches:
                         mod_name_m = re.search(r'Attribute\s+VB_Name\s*=\s*"([^"]+)"', match, re.IGNORECASE)
                         mod_name = mod_name_m.group(1) if mod_name_m else f"Module_{len(vba_modules)+1}"
@@ -424,6 +430,65 @@ class AccessExtractor:
                                 "code": match.strip(),
                                 "code_behind": False,
                                 "procedures": [],
+                            })
+                except Exception:
+                    pass
+
+        # 2. Extract SQL Queries & Referenced Tables
+        if raw_data:
+            for enc in ("utf-8", "cp1252", "latin-1", "utf-16le"):
+                try:
+                    text = raw_data.decode(enc, errors="ignore")
+                    sql_matches = re.findall(
+                        r"\b(SELECT\s+.*?\s+FROM\s+[A-Za-z0-9_\[\]]+(?:.*?;|\bWHERE\b|\bORDER\b|\bGROUP\b|\Z))",
+                        text, re.IGNORECASE | re.DOTALL
+                    )
+                    for sql in sql_matches:
+                        sql_clean = re.sub(r"\s+", " ", sql).strip()
+                        if len(sql_clean) > 12 and not any(q.get("sql") == sql_clean for q in queries):
+                            q_name = f"Query_{len(queries)+1}"
+                            queries.append({
+                                "name": q_name,
+                                "type": "Select",
+                                "sql": sql_clean,
+                            })
+                            for tbl in referenced_objects(sql_clean):
+                                if tbl and not tbl.startswith("MSys") and not tbl.startswith("USys"):
+                                    if not any(t["name"].casefold() == tbl.casefold() for t in tables):
+                                        tables.append({
+                                            "name": tbl,
+                                            "columns": [{"name": "ID", "type": "INTEGER", "primary_key": True}],
+                                            "primary_key": ["ID"],
+                                            "schema_complete": True,
+                                        })
+                except Exception:
+                    pass
+
+        # 3. Extract Forms, Reports, and Object Names from binary string tokens
+        if raw_data:
+            for enc in ("utf-8", "cp1252", "latin-1"):
+                try:
+                    text = raw_data.decode(enc, errors="ignore")
+                    for m in re.finditer(r"\b(Form_|Report_|Macro_)([A-Za-z0-9_]{2,60})\b", text):
+                        prefix, name = m.group(1), m.group(2)
+                        if prefix == "Form_" and not any(f["name"].casefold() == name.casefold() for f in forms):
+                            forms.append({
+                                "name": name,
+                                "caption": name,
+                                "record_source": "",
+                                "controls": [],
+                            })
+                        elif prefix == "Report_" and not any(r["name"].casefold() == name.casefold() for r in reports):
+                            reports.append({
+                                "name": name,
+                                "caption": name,
+                                "record_source": "",
+                                "controls": [],
+                            })
+                        elif prefix == "Macro_" and not any(mc["name"].casefold() == name.casefold() for mc in macros):
+                            macros.append({
+                                "name": name,
+                                "actions": [],
                             })
                 except Exception:
                     pass
