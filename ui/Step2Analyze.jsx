@@ -173,7 +173,11 @@ export default function Step2Analyze() {
                         forms: { count: discovery.statistics.forms, status: 'completed', items: discovery.forms },
                         reports: { count: discovery.statistics.reports, status: 'completed', items: discovery.reports },
                         macros: { count: discovery.statistics.macros, status: 'completed', items: discovery.macros },
-                        vba: { count: discovery.statistics.vba_modules, status: 'completed', items: discovery.modules },
+                        vba: {
+                            count: discovery.statistics?.vba_modules ?? discovery.statistics?.vba ?? discovery.statistics?.modules ?? discovery.statistics?.vbaModules ?? (discovery.modules?.length || discovery.vba_modules?.length || 0),
+                            status: 'completed',
+                            items: discovery.modules || discovery.vba_modules || discovery.vba || []
+                        },
                         dependencies: { count: discovery.statistics.dependencies, status: 'completed' },
                     });
                 }
@@ -312,7 +316,11 @@ export default function Step2Analyze() {
                         forms: { count: discovery.statistics.forms, status: 'completed', items: discovery.forms },
                         reports: { count: discovery.statistics.reports, status: 'completed', items: discovery.reports },
                         macros: { count: discovery.statistics.macros, status: 'completed', items: discovery.macros },
-                        vba: { count: discovery.statistics.vba_modules, status: 'completed', items: discovery.modules },
+                        vba: {
+                            count: discovery.statistics?.vba_modules ?? discovery.statistics?.vba ?? discovery.statistics?.modules ?? discovery.statistics?.vbaModules ?? (discovery.modules?.length || discovery.vba_modules?.length || 0),
+                            status: 'completed',
+                            items: discovery.modules || discovery.vba_modules || discovery.vba || []
+                        },
                         dependencies: { count: discovery.statistics.dependencies, status: 'completed' },
                     });
                 }

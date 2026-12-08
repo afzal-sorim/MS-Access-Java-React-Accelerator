@@ -516,10 +516,6 @@ class SchemaAnalysisResult:
 def split_sections(text: str) -> tuple[str, str, str]:
     from .tuning import clean_llm_text
     t = clean_llm_text(text or "")
-    i, j, k = t.find(MARK_JSON), t.find(MARK_DDL), t.find(MARK_REPORT)
-    if min(i, j, k) < 0 or not (i < j < k):
-        raise ValueError("response must contain the three section markers in order: "
-                         f"{MARK_JSON}, {MARK_DDL}, {MARK_REPORT}")
 
     def strip_fence(s: str) -> str:
         s = s.strip()
@@ -529,8 +525,31 @@ def split_sections(text: str) -> tuple[str, str, str]:
             s = s[:-3]
         return s.strip()
 
-    return (strip_fence(t[i + len(MARK_JSON):j]), strip_fence(t[j + len(MARK_DDL):k]),
-            strip_fence(t[k + len(MARK_REPORT):]))
+    i, j, k = t.find(MARK_JSON), t.find(MARK_DDL), t.find(MARK_REPORT)
+    if i >= 0 and j >= 0 and k >= 0 and (i < j < k):
+        return (
+            strip_fence(t[i + len(MARK_JSON):j]),
+            strip_fence(t[j + len(MARK_DDL):k]),
+            strip_fence(t[k + len(MARK_REPORT):])
+        )
+
+    # Fallback to flexible regex search if exact string match fails
+    import re
+    m_json = re.search(r"===?\s*SCHEMA_ANALYSIS_JSON\s*===?", t, re.IGNORECASE)
+    m_ddl = re.search(r"===?\s*POSTGRESQL_DDL\s*===?", t, re.IGNORECASE)
+    m_rep = re.search(r"===?\s*MIGRATION_REVIEW_REPORT\s*===?", t, re.IGNORECASE)
+
+    if m_json and m_ddl and m_rep:
+        i, j, k = m_json.start(), m_ddl.start(), m_rep.start()
+        i_end, j_end, k_end = m_json.end(), m_ddl.end(), m_rep.end()
+        if i < j < k:
+            return (
+                strip_fence(t[i_end:j]),
+                strip_fence(t[j_end:k]),
+                strip_fence(t[k_end:])
+            )
+
+    raise ValueError(f"response must contain the three section markers in order: {MARK_JSON}, {MARK_DDL}, {MARK_REPORT}")
 
 
 def _sql_code_words(ddl: str) -> list[str]:
