@@ -84,7 +84,7 @@ class LLMConfig:
 
         if self.base_url is None:
             if self.provider_type == LLMProviderType.GROQ:
-                self.base_url = os.environ.get("GROQ_BASE_URL") or "https://api.groq.com/openai/v1"
+                self.base_url = os.environ.get("GROQ_BASE_URL") or os.environ.get("LLM_BASE_URL") or "https://api.groq.com/openai/v1"
             elif self.provider_type == LLMProviderType.OLLAMA:
                 self.base_url = os.environ.get("OLLAMA_BASE_URL") or os.environ.get("OLLAMA_HOST") or "http://localhost:11434"
             elif self.provider_type == LLMProviderType.OPENROUTER:

@@ -2717,7 +2717,7 @@ def _llm_config_for_request(provider: str, model: Optional[str], temperature: fl
         return LLMConfig(
             provider_type=LLMProviderType.GROQ,
             model=model or os.environ.get("GROQ_MODEL") or os.environ.get("LLM_MODEL") or "openai/gpt-oss-120b",
-            base_url=os.environ.get("GROQ_BASE_URL") or "https://api.groq.com/openai/v1",
+            base_url=os.environ.get("GROQ_BASE_URL") or os.environ.get("LLM_BASE_URL") or "https://api.groq.com/openai/v1",
             api_key=os.environ.get("GROQ_API_KEY") or os.environ.get("LLM_API_KEY") or "",
             temperature=temperature,
             max_tokens=max_tokens,
