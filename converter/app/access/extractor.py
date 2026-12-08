@@ -1897,15 +1897,16 @@ def run_extraction(db_path: str, workdir: str | Path, progress_cb=None, *, use_c
             import shutil as _sh
             _sh.copyfile(cache_file, output_file)
             payload = json.loads(output_file.read_text(encoding="utf-8"))
-            if progress_cb:
-                try:
-                    progress_cb({"stage": "finalizing", "detail": "Reusing cached extraction",
-                                 "tables": len(payload.get("tables", [])),
-                                 "macros": len(payload.get("macros", [])),
-                                 "vba_modules": len(payload.get("modules", []))})
-                except Exception:
-                    pass
-            return payload
+            if any(payload.get(k) for k in ("tables", "queries", "forms", "reports", "macros", "modules")):
+                if progress_cb:
+                    try:
+                        progress_cb({"stage": "finalizing", "detail": "Reusing cached extraction",
+                                     "tables": len(payload.get("tables", [])),
+                                     "macros": len(payload.get("macros", [])),
+                                     "vba_modules": len(payload.get("modules", []))})
+                    except Exception:
+                        pass
+                return payload
     except Exception:
         cache_file = None
 
