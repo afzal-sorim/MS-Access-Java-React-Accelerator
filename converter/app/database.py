@@ -86,6 +86,7 @@ class JobModel(Base):
     react_version = Column(String(50), nullable=False, default="19.2.8")
     node_version = Column(Integer, nullable=False, default=24)
     postgres_version = Column(String(50), nullable=False, default="18")
+    frontend_framework = Column(String(50), nullable=False, default="react")
     ui_style = Column(String(50), nullable=False, default="classic")
     ui_reasoning = Column(String(50), nullable=False, default="automatic")
     db_region = Column(String(100), nullable=True)
@@ -385,6 +386,7 @@ _ADDITIVE_COLUMNS: list[tuple[str, str, str]] = [
     ("migration_jobs", "ui_reasoning", "VARCHAR(50) DEFAULT 'automatic'"),
     ("migration_jobs", "db_region", "VARCHAR(100)"),
     ("migration_jobs", "db_schema_name", "VARCHAR(100)"),
+    ("migration_jobs", "frontend_framework", "VARCHAR(50) DEFAULT 'react'"),
 ]
 
 
@@ -458,7 +460,7 @@ class JobRepository:
                     "project_name": job.project_name, "base_package": job.base_package,
                     "java_version": job.java_version, "spring_boot_version": job.spring_boot_version,
                     "react_version": job.react_version, "node_version": job.node_version,
-                    "postgres_version": job.postgres_version, "ui_style": job.ui_style,
+                    "postgres_version": job.postgres_version, "frontend_framework": job.frontend_framework, "ui_style": job.ui_style,
                     "ui_reasoning": job.ui_reasoning, "db_region": job.db_region,
                     "db_schema_name": job.db_schema_name, "progress": job.progress,
                     "extraction_path": job.extraction_path, "ir_path": job.ir_path,

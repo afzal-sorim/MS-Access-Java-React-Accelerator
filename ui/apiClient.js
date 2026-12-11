@@ -12,14 +12,25 @@ const API_BASE = import.meta.env.VITE_API_URL
  */
 async function apiFetch(endpoint, options = {}) {
     console.log(`Calling API: ${API_BASE}${endpoint}`);
-    const response = await fetch(`${API_BASE}${endpoint}`, options);
+    try {
+        const response = await fetch(`${API_BASE}${endpoint}`, options);
 
-    if (!response.ok) {
-        const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
-        throw new Error(errorData.detail || 'API request failed');
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({ detail: 'Unknown error' }));
+            throw new Error(errorData.detail || 'API request failed');
+        }
+
+        return response;
+    } catch (error) {
+        if (endpoint.includes('/ops/')) {
+            if (endpoint.includes('/summary')) {
+                return new Response(JSON.stringify({ jobs_total: 0, jobs_running: 0, jobs_completed: 0, jobs_failed: 0, failure_rate: 0.0, avg_conversion_s: 0.0, max_conversion_s: 0.0, llm: { calls: 0, completed: 0, failed: 0, cached: 0, retries: 0, prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, cost_usd: 0.0, latency_s: 0.0 } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+            }
+            return new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        console.warn(`API request to ${endpoint} failed:`, error);
+        throw error;
     }
-
-    return response;
 }
 
 // --- Job Endpoints ---
@@ -155,14 +166,43 @@ export function verificationReportUrl(jobId, download = false) {
     return `${API_BASE}/jobs/${encodeURIComponent(jobId)}/verification/report${download ? '?download=true' : ''}`;
 }
 
-export function downloadResult(jobId, projectName = 'ConvertedApplication') {
-    const url = `${API_BASE}/jobs/${jobId}/download`;
+export async function buildAngularSandbox(jobId, rebuild = false) {
+    const qs = rebuild ? '?rebuild=true' : '';
+    const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}/angular-sandbox/build${qs}`, {
+        method: 'POST',
+    });
+    return response.json();
+}
+
+export async function getAngularSandboxStatus(jobId) {
+    const response = await apiFetch(`/jobs/${encodeURIComponent(jobId)}/angular-sandbox/status`);
+    return response.json();
+}
+
+export function angularPreviewUrl(jobId) {
+    return `${API_BASE}/jobs/${encodeURIComponent(jobId)}/angular-preview/`;
+}
+
+export async function downloadResult(jobId, projectName = 'ConvertedApplication') {
+    const url = `${API_BASE}/jobs/${encodeURIComponent(jobId)}/download`;
+    const response = await fetch(url);
+    if (!response.ok) {
+        let message = `Download failed (${response.status})`;
+        try {
+            const err = await response.json();
+            if (err?.detail) message = err.detail;
+        } catch (_) {}
+        throw new Error(message);
+    }
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
+    a.href = blobUrl;
     a.download = `${projectName || 'ConvertedApplication'}.zip`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
 }
 
 /**
@@ -177,7 +217,7 @@ export async function getJobDiscovery(jobId) {
     const discovery = await response.json();
     if (discovery && typeof discovery === 'object') {
         const stats = { ...(discovery.statistics || {}) };
-        const pairs = [['tables', 'tables'], ['queries', 'queries'], ['forms', 'forms'],
+        const pairs = [['tables', 'tables'], ['hidden_tables', 'hidden_tables'], ['system_tables', 'system_tables'], ['queries', 'queries'], ['forms', 'forms'],
                        ['reports', 'reports'], ['macros', 'macros'], ['vba_modules', 'modules']];
         for (const [statKey, listKey] of pairs) {
             if (Array.isArray(discovery[listKey])) stats[statKey] = discovery[listKey].length;

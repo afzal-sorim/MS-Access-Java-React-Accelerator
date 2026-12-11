@@ -1000,6 +1000,25 @@ async def extract_project_facts(job_id: str, session: AsyncSession) -> Dict[str,
         "has_vba_exports": len(vba_exports) > 0,
     }
 
+    # 17. Extract Deep Business & Functional Logic via Logic Extractor Engine
+    from .logic_extractor import extract_all_logic
+    logic_details = extract_all_logic(
+        tables=business_tables,
+        queries=queries,
+        forms=forms,
+        reports=reports,
+        macros=macros,
+        vba_modules=vba_modules,
+        relationships=relationships,
+        runtime_objects=runtime_objects,
+        output_targets=output_targets,
+        java_ver=job.java_version or 25,
+        spring_ver=job.spring_boot_version or "4.1.0",
+        react_ver=job.react_version or "19.2.8",
+        pg_ver=job.postgres_version or "18",
+        base_pkg=job.base_package or "com.generated.app",
+    )
+
     return {
         "job_id": job_id,
         "project_name": project_name,
@@ -1058,4 +1077,11 @@ async def extract_project_facts(job_id: str, session: AsyncSession) -> Dict[str,
             }
             for s in sup_items
         ],
+        "business_rules": logic_details["business_rules"],
+        "functional_requirements": logic_details["functional_requirements"],
+        "event_handlers": logic_details["event_handlers"],
+        "workflows": logic_details["workflows"],
+        "traceability_matrix": logic_details["traceability_matrix"],
+        "coverage_metrics": logic_details["coverage"],
     }
+

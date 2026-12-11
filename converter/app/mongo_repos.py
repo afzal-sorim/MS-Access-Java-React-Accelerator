@@ -120,6 +120,7 @@ class MongoJob:
             "react_version": self.react_version,
             "node_version": self.node_version,
             "postgres_version": self.postgres_version,
+            "frontend_framework": self.frontend_framework,
             "ui_style": self.ui_style,
             "ui_reasoning": self.ui_reasoning,
             "db_region": self.db_region,

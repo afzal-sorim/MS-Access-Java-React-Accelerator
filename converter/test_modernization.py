@@ -10,7 +10,9 @@ from converter.app.generators.modernization import ModernizationGenerator
 from converter.app.ir.builder import build_ir
 from converter.app.reporting.sql_translate import translate_access_sql
 
-FIXTURE = Path(__file__).parent / "fixtures" / "access_example_vba" / "extraction.json"
+_FIXTURE_PATH = Path(__file__).parent / "fixtures" / "access_example_vba" / "extraction.json"
+_FALLBACK_PATH = Path(__file__).parent / "extraction.json"
+FIXTURE = _FIXTURE_PATH if _FIXTURE_PATH.exists() else _FALLBACK_PATH
 
 
 @pytest.fixture(scope="module")

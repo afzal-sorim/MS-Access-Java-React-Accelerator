@@ -93,38 +93,103 @@ class BuildValidator:
 
     async def run_npm_install(self) -> BuildStepResult:
         """Run npm ci for clean install."""
+        from converter.app.services.angular_sandbox import angular_install_command, is_angular_project
+
+        frontend_dir = self.project_dir / "frontend"
+        if is_angular_project(frontend_dir):
+            return await self._run_build_step(
+                BuildPhase.NPM,
+                "npm_ci_isolated",
+                angular_install_command(frontend_dir),
+                cwd=frontend_dir,
+                timeout=600,
+            )
         return await self._run_build_step(
             BuildPhase.NPM,
             "npm_ci",
             ["npm", "ci"],
-            cwd=self.project_dir / "frontend",
+            cwd=frontend_dir,
         )
 
     async def run_npm_build(self) -> BuildStepResult:
         """Run npm run build."""
+        from converter.app.services.angular_sandbox import angular_build_command, is_angular_project
+
+        frontend_dir = self.project_dir / "frontend"
+        if is_angular_project(frontend_dir):
+            return await self._run_build_step(
+                BuildPhase.NPM,
+                "angular_build_isolated",
+                angular_build_command(frontend_dir),
+                cwd=frontend_dir,
+                timeout=600,
+            )
         return await self._run_build_step(
             BuildPhase.NPM,
             "npm_build",
             ["npm", "run", "build"],
-            cwd=self.project_dir / "frontend",
+            cwd=frontend_dir,
         )
 
     async def run_npm_test(self) -> BuildStepResult:
         """Run npm test."""
+        from converter.app.services.angular_sandbox import (
+            angular_cli_command,
+            angular_target_exists,
+            is_angular_project,
+        )
+
+        frontend_dir = self.project_dir / "frontend"
+        if is_angular_project(frontend_dir):
+            if not angular_target_exists(frontend_dir, "test"):
+                return await self._record_skipped_step(
+                    BuildPhase.NPM,
+                    "angular_test",
+                    "Angular project has no test target; no tests were run.",
+                )
+            command = angular_cli_command(frontend_dir, ["test", "--watch=false"])
+            return await self._run_build_step(
+                BuildPhase.NPM,
+                "angular_test_isolated",
+                command,
+                cwd=frontend_dir,
+                timeout=600,
+            )
         return await self._run_build_step(
             BuildPhase.NPM,
             "npm_test",
             ["npm", "test", "--", "--watchAll=false", "--passWithNoTests"],
-            cwd=self.project_dir / "frontend",
+            cwd=frontend_dir,
         )
 
     async def run_npm_lint(self) -> BuildStepResult:
         """Run npm lint."""
+        from converter.app.services.angular_sandbox import (
+            angular_cli_command,
+            angular_target_exists,
+            is_angular_project,
+        )
+
+        frontend_dir = self.project_dir / "frontend"
+        if is_angular_project(frontend_dir):
+            if not angular_target_exists(frontend_dir, "lint"):
+                return await self._record_skipped_step(
+                    BuildPhase.NPM,
+                    "angular_lint",
+                    "Angular project has no lint target; no lint command was run.",
+                )
+            return await self._run_build_step(
+                BuildPhase.NPM,
+                "angular_lint_isolated",
+                angular_cli_command(frontend_dir, ["lint"]),
+                cwd=frontend_dir,
+                timeout=600,
+            )
         return await self._run_build_step(
             BuildPhase.NPM,
             "npm_lint",
             ["npm", "run", "lint"],
-            cwd=self.project_dir / "frontend",
+            cwd=frontend_dir,
         )
 
     async def run_database_migration(self) -> BuildStepResult:
@@ -138,8 +203,7 @@ class BuildValidator:
                 error="No schema.sql found",
             )
 
-        # This would connect to PostgreSQL and run the schema
-        # For now, just validate the schema file exists and is valid SQL
+        # A non-empty schema file is not evidence that a database migration ran.
         try:
             content = schema_path.read_text()
             if not content.strip():
@@ -157,11 +221,10 @@ class BuildValidator:
                 error=str(e),
             )
 
-        return BuildStepResult(
-            phase=BuildPhase.DATABASE,
-            step="database_migration",
-            status=BuildStatus.COMPLETED,
-            output=f"Schema validated: {len(content)} chars",
+        return await self._record_skipped_step(
+            BuildPhase.DATABASE,
+            "database_migration",
+            "PostgreSQL migration was not executed; this build pipeline has no configured database connection.",
         )
 
     async def run_full_build(self) -> Dict[str, Any]:
@@ -175,16 +238,22 @@ class BuildValidator:
             self.run_database_migration,
         ]
 
-        all_passed = True
         for step_fn in steps:
             result = await step_fn()
             self.results.append(result)
             if result.status == BuildStatus.FAILED:
-                all_passed = False
                 break
 
+        execution_success = all(r.status != BuildStatus.FAILED for r in self.results)
+        incomplete_steps = [
+            r.step for r in self.results if r.status == BuildStatus.SKIPPED
+        ]
+        fully_validated = execution_success and not incomplete_steps
         return {
-            "success": all_passed,
+            "success": fully_validated,
+            "execution_success": execution_success,
+            "fully_validated": fully_validated,
+            "incomplete_steps": incomplete_steps,
             "steps": [
                 {
                     "phase": r.phase.value,
@@ -265,6 +334,7 @@ class BuildValidator:
         command = [resolved_exe, *command[1:]]
 
         # Run command
+        process = None
         try:
             process = await asyncio.create_subprocess_exec(
                 *command,
@@ -292,11 +362,30 @@ class BuildValidator:
                 error = f"Exit code {process.returncode}: {error}"
 
         except asyncio.TimeoutError:
+            if process is not None and process.returncode is None:
+                try:
+                    process.kill()
+                except ProcessLookupError:
+                    pass
+                await process.wait()
             duration = time.time() - start_time
             completed_at = datetime.utcnow()
             status = BuildStatus.FAILED
             output = ""
             error = f"Timeout after {timeout} seconds"
+
+        except asyncio.CancelledError:
+            if process is not None and process.returncode is None:
+                try:
+                    process.kill()
+                except ProcessLookupError:
+                    pass
+                await process.wait()
+            await self.build_log_repo.update(
+                log_entry.id, BuildStatus.FAILED.value, error="Build step cancelled",
+            )
+            await self.db_session.commit()
+            raise
 
         except Exception as e:
             duration = time.time() - start_time
@@ -327,6 +416,31 @@ class BuildValidator:
         await self.db_session.commit()
 
         return result
+
+    async def _record_skipped_step(
+        self,
+        phase: BuildPhase,
+        step: str,
+        reason: str,
+    ) -> BuildStepResult:
+        started_at = datetime.utcnow()
+        log_entry = await self.build_log_repo.create(
+            self.job_id, phase.value, step, BuildStatus.STARTED.value
+        )
+        await self.build_log_repo.update(
+            log_entry.id,
+            BuildStatus.SKIPPED.value,
+            output=reason,
+        )
+        await self.db_session.commit()
+        return BuildStepResult(
+            phase=phase,
+            step=step,
+            status=BuildStatus.SKIPPED,
+            output=reason,
+            started_at=started_at,
+            completed_at=datetime.utcnow(),
+        )
 
 
 from .repair import BuildRepair as StandaloneBuildRepair, RepairStrategy

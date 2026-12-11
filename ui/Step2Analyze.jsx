@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { useWizard, filterUiConfigTables } from './WizardContext';
+import { useWizard, filterHiddenTables } from './WizardContext';
 import { createJob, createLocalJob, connectProgressWebSocket, getJob, getJobDiscovery, generateBrdReport, getBrdPreviewUrl, getBrdDownloadUrl } from './apiClient';
 import { parseAccessFile } from './accessParser';
 import { getScope, isInScope, configWithScope } from './migrationScope';
-import Access2JavaLoader from './Access2JavaLoader';
+import AnalysisProgressLoader from './AnalysisProgressLoader';
 // import DiscoverySidebar from './DiscoverySidebar';
 import StatCard from './StatCard';
 import ObjectDistributionChart from './ObjectDistributionChart';
@@ -164,6 +164,11 @@ export default function Step2Analyze() {
                     actions.setAnalysisResult(discovery);
                     actions.updateAnalysisProgress({
                         tables: { count: discovery.statistics.tables, status: 'completed', items: discovery.tables },
+                        hiddenTables: {
+                            count: discovery.statistics.hidden_tables || discovery.statistics.system_tables || discovery.hidden_tables?.length || discovery.system_tables?.length || 0,
+                            status: 'completed',
+                            items: discovery.hidden_tables?.length ? discovery.hidden_tables : (discovery.system_tables || []),
+                        },
                         queries: { count: discovery.statistics.queries, status: 'completed', items: discovery.queries },
                         forms: { count: discovery.statistics.forms, status: 'completed', items: discovery.forms },
                         reports: { count: discovery.statistics.reports, status: 'completed', items: discovery.reports },
@@ -298,6 +303,11 @@ export default function Step2Analyze() {
                     actions.setAnalysisResult(discovery);
                     actions.updateAnalysisProgress({
                         tables: { count: discovery.statistics.tables, status: 'completed', items: discovery.tables },
+                        hiddenTables: {
+                            count: discovery.statistics.hidden_tables || discovery.statistics.system_tables || discovery.hidden_tables?.length || discovery.system_tables?.length || 0,
+                            status: 'completed',
+                            items: discovery.hidden_tables?.length ? discovery.hidden_tables : (discovery.system_tables || []),
+                        },
                         queries: { count: discovery.statistics.queries, status: 'completed', items: discovery.queries },
                         forms: { count: discovery.statistics.forms, status: 'completed', items: discovery.forms },
                         reports: { count: discovery.statistics.reports, status: 'completed', items: discovery.reports },
@@ -388,6 +398,9 @@ export default function Step2Analyze() {
         if (analysisResult?.[key] && Array.isArray(analysisResult[key]) && analysisResult[key].length > 0) {
             return analysisResult[key].length;
         }
+        if (typeof analysisResult?.[key]?.count === 'number') {
+            return analysisResult[key].count;
+        }
         if (analysisResult?.statistics?.[key] !== undefined) {
             return analysisResult.statistics[key];
         }
@@ -401,6 +414,12 @@ export default function Step2Analyze() {
         if (analysisProgress?.[key]?.items && Array.isArray(analysisProgress[key].items) && analysisProgress[key].items.length > 0) {
             return analysisProgress[key].items;
         }
+        if (analysisResult?.[key] && Array.isArray(analysisResult[key])) {
+            return analysisResult[key];
+        }
+        if (analysisResult?.[key]?.items && Array.isArray(analysisResult[key].items)) {
+            return analysisResult[key].items;
+        }
         if (parsedData?.[key]?.items && Array.isArray(parsedData[key].items) && parsedData[key].items.length > 0) {
             return parsedData[key].items;
         }
@@ -410,10 +429,14 @@ export default function Step2Analyze() {
     const effectiveProgress = {
         tables: (() => {
             const raw = getItems('tables');
-            const items = filterUiConfigTables(raw);
+            const items = filterHiddenTables(raw);
             const removed = raw.length - items.length;
             return { count: Math.max(0, getCount('tables') - removed), items };
         })(),
+        hiddenTables: {
+            count: getCount('hidden_tables') || getCount('system_tables'),
+            items: getItems('hidden_tables').length ? getItems('hidden_tables') : getItems('system_tables'),
+        },
         queries: {
             count: getCount('queries'),
             items: getItems('queries')
@@ -481,6 +504,7 @@ export default function Step2Analyze() {
     const scopedProgress = {
         ...effectiveProgress,
         tables: scope.database ? effectiveProgress.tables : emptyCat,
+        hiddenTables: scope.database ? effectiveProgress.hiddenTables : emptyCat,
         queries: scope.backend ? effectiveProgress.queries : emptyCat,
         macros: scope.backend ? effectiveProgress.macros : emptyCat,
         vba: scope.backend ? effectiveProgress.vba : emptyCat,
@@ -496,11 +520,8 @@ export default function Step2Analyze() {
     if (isStillWaiting && (selectedFile || localSource)) {
         return (
             <div style={{ width: '100%', height: '100%', minHeight: '500px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Access2JavaLoader 
-                    isVisible={true}
+                <AnalysisProgressLoader
                     databaseName={dbName}
-                    fileSize={getFileSize()}
-                    scannedData={effectiveProgress}
                     isComplete={state.analysisComplete}
                 />
             </div>
@@ -655,6 +676,7 @@ export default function Step2Analyze() {
                         {/* Stat count row */}
                         <div className="d3-panels" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: isAutoFit ? '0.625rem' : '0.75rem', width: '100%' }}>
                             {scope.database && <StatCard title="Tables" value={effectiveProgress.tables.count} subtitle="Total Tables" icon={Database} iconColor="#6366f1" items={effectiveProgress.tables.items} onSelectTab={setActiveTab} />}
+                            {scope.database && <StatCard title="Hidden Tables" value={effectiveProgress.hiddenTables.count} subtitle="Opt-in on Modernization · unchecked by default" icon={Database} iconColor="#64748b" items={effectiveProgress.hiddenTables.items} onSelectTab={setActiveTab} />}
                             {scope.backend && <StatCard title="Queries" value={effectiveProgress.queries.count} subtitle="Total Queries" icon={Database} iconColor="#10b981" items={effectiveProgress.queries.items} onSelectTab={setActiveTab} />}
                             {scope.frontend && <StatCard title="Forms" value={effectiveProgress.forms.count} subtitle="Total Forms" icon={Layout} iconColor="#f59e0b" items={effectiveProgress.forms.items} onSelectTab={setActiveTab} />}
                             {scope.frontend && <StatCard title="Reports" value={effectiveProgress.reports.count} subtitle="Total Reports" icon={FileText} iconColor="#3b82f6" items={effectiveProgress.reports.items} onSelectTab={setActiveTab} />}

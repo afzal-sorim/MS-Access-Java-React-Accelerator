@@ -210,14 +210,45 @@ def _auth_url(url: str, username: Optional[str], token: Optional[str]) -> str:
     return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
 
 
-def _redact(text: str, token: Optional[str]) -> str:
-    return text.replace(token, "***") if token else text
+def _redact(text: str, token: Optional[str] = None) -> str:
+    tokens = {
+        t for t in [
+            token,
+            getattr(_settings, "GIT_TOKEN", None),
+            os.environ.get("GIT_TOKEN"),
+            os.environ.get("GITHUB_TOKEN"),
+            os.environ.get("GITHUB_PAT"),
+            os.environ.get("GIT_PAT"),
+        ]
+        if t and t.strip()
+    }
+    for t in tokens:
+        text = text.replace(t, "***")
+    return text
 
 
 def _git_push(src: Path, req: GitPushRequest) -> dict[str, Any]:
     if not shutil.which("git"):
         raise RuntimeError("git is not installed on the server")
-    remote = _auth_url(req.repo_url, req.username, req.token)
+
+    username = (
+        (req.username or "").strip()
+        or getattr(_settings, "GIT_USERNAME", "")
+        or os.environ.get("GIT_USERNAME", "").strip()
+        or os.environ.get("GITHUB_USERNAME", "").strip()
+        or None
+    )
+    token = (
+        (req.token or "").strip()
+        or getattr(_settings, "GIT_TOKEN", "")
+        or os.environ.get("GIT_TOKEN", "").strip()
+        or os.environ.get("GITHUB_TOKEN", "").strip()
+        or os.environ.get("GITHUB_PAT", "").strip()
+        or os.environ.get("GIT_PAT", "").strip()
+        or None
+    )
+
+    remote = _auth_url(req.repo_url, username, token)
     with tempfile.TemporaryDirectory(prefix="a2j-git-") as tmp:
         work = Path(tmp) / "repo"
         shutil.copytree(src, work, ignore=shutil.ignore_patterns(*_SKIP_DIRS))
@@ -226,7 +257,10 @@ def _git_push(src: Path, req: GitPushRequest) -> dict[str, Any]:
             res = subprocess.run(["git", *args], cwd=work, capture_output=True, text=True, timeout=180,
                                  env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
             if check and res.returncode != 0:
-                raise RuntimeError(_redact(f"git {args[0]} failed: {res.stderr or res.stdout}", req.token))
+                err_text = res.stderr or res.stdout
+                if any(p in err_text for p in ["Password authentication is not supported", "Invalid username or token", "Authentication failed"]):
+                    err_text += " Note: GitHub requires a Personal Access Token (PAT with 'repo' scope, starting with ghp_ or github_pat_) instead of account password, or set GIT_TOKEN and GIT_USERNAME in environment variables."
+                raise RuntimeError(_redact(f"git {args[0]} failed: {err_text}", token))
             return res
 
         git("init", "-q")

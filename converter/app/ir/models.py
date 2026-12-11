@@ -95,6 +95,8 @@ class TableIR(BaseModel):
     columns: list[ColumnIR] = Field(default_factory=list)
     indexes: list[IndexIR] = Field(default_factory=list)
     row_count: Optional[int] = None
+    is_hidden: bool = False
+    is_system: bool = False
     is_linked: bool = False
     connect_string: Optional[str] = None   # sanitized: never contains PWD
     source_table_name: Optional[str] = None

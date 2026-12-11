@@ -34,6 +34,33 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
+import asyncio
+
+class SuppressWinError10054Filter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        msg = record.getMessage()
+        return not ("10054" in msg or "_call_connection_lost" in msg or "ConnectionResetError" in msg)
+
+
+def _suppress_winerror_10054():
+    if os.name == "nt":
+        try:
+            logging.getLogger("asyncio").addFilter(SuppressWinError10054Filter())
+            logging.getLogger("asyncio").setLevel(logging.CRITICAL)
+            loop = asyncio.get_event_loop()
+            old_handler = loop.get_exception_handler()
+            def new_handler(l, ctx):
+                exc = ctx.get("exception")
+                if isinstance(exc, ConnectionResetError) or (isinstance(exc, OSError) and getattr(exc, "winerror", None) == 10054):
+                    return
+                if old_handler:
+                    old_handler(l, ctx)
+                else:
+                    l.default_exception_handler(ctx)
+            loop.set_exception_handler(new_handler)
+        except Exception:
+            pass
+_suppress_winerror_10054()
 # Guarantee pipeline logs reach the terminal even if uvicorn reconfigured the
 # root logger: give the converter namespace its own correlation-aware handler
 # (job_id on every line; LOG_FORMAT=json for structured output).
@@ -45,23 +72,21 @@ logger = logging.getLogger("converter.api")
 # Load .env file at startup
 def load_dotenv():
     import os
-    root_env = Path(__file__).parents[2] / ".env"
-    converter_env = Path(__file__).parents[1] / ".env"
-    for env_path in (root_env, converter_env):
-        if env_path.exists():
-            try:
-                for line in env_path.read_text(encoding="utf-8").splitlines():
-                    line = line.strip()
-                    if not line or line.startswith("#"):
-                        continue
-                    if "=" in line:
-                        key, val = line.split("=", 1)
-                        key = key.strip()
-                        val = val.strip().strip("'\"")
-                        if key and key not in os.environ:
-                            os.environ[key] = val
-            except Exception:
-                pass
+    env_path = Path(__file__).parents[2] / ".env"
+    if env_path.exists():
+        try:
+            for line in env_path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if "=" in line:
+                    key, val = line.split("=", 1)
+                    key = key.strip()
+                    val = val.strip().strip("'\"")
+                    if key:
+                        os.environ[key] = val
+        except Exception:
+            pass
 
 load_dotenv()
 from typing import Any, Optional
@@ -74,7 +99,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from converter.app.perf import metrics as perf_metrics, load_json_cached, paginate
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from contextlib import asynccontextmanager
 
@@ -153,14 +178,6 @@ async def lifespan(app: FastAPI):
     await init_database()
     logger.info("✓ Database initialized successfully.")
 
-    # Startup MongoDB
-    try:
-        from converter.app.api.auth.mongo_db import get_mongo_db
-        await get_mongo_db()
-        logger.info("✓ MongoDB Atlas connection manager initialized.")
-    except Exception as e:
-        logger.warning("! MongoDB startup notice: %s", e)
-
     # Initialize and log LLM Connection and Connected Model
     try:
         from converter.app.llm.provider import get_default_provider
@@ -202,11 +219,6 @@ async def lifespan(app: FastAPI):
         cleanup_task.cancel()
     await queue.stop()
     await close_database()
-    try:
-        from converter.app.api.auth.mongo_db import close_mongo
-        await close_mongo()
-    except Exception:
-        pass
     logger.info("MS Access Converter Backend API shut down.")
 
 
@@ -240,6 +252,15 @@ class ConversionConfig(BaseModel):
     react_version: str = "19.2.8"
     node_version: int = 24
     postgres_version: str = "18"
+    frontend_framework: str = "react"
+
+    @field_validator("frontend_framework")
+    @classmethod
+    def validate_frontend_framework(cls, v: str) -> str:
+        if v and str(v).lower() not in ("react", "angular"):
+            raise ValueError("frontend_framework must be 'react' or 'angular'")
+        return str(v or "react").lower()
+
     authentication_strategy: str = "jwt"
     report_strategy: str = "pdf"
     migration_strategy: str = "flyway"
@@ -763,6 +784,17 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
 
         app_ir = await asyncio.to_thread(build_ir, job.extraction_path)
         app_ir.application_name = job.project_name
+        extracted_form_count = len(extraction.get("forms") or [])
+        ir_form_count = len(app_ir.forms)
+        logger.info(
+            "Job %s form propagation: extracted_forms=%d ir_forms=%d",
+            job.id, extracted_form_count, ir_form_count,
+        )
+        if extracted_form_count != ir_form_count:
+            raise RuntimeError(
+                f"Form metadata propagation failed: extraction found {extracted_form_count} "
+                f"forms but ApplicationIR contains {ir_form_count}"
+            )
         job.ir_path = str(job_dir / "application_ir.json")
 
         ir_data = app_ir.model_dump()
@@ -937,32 +969,85 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
 
         # Step 7: Generate frontend
         react_gen: dict = {}
+        angular_form_generation = None
         if do_frontend:
-            await update_state(JobState.GENERATING_FRONTEND, "generating_frontend", 88.0, f"Generating React frontend: Pages, Components, Router, and API Client...")
-            frontend_log = await log_build("frontend", "generate_react")
-
+            frontend_framework = getattr(job, "frontend_framework", "react") or "react"
             frontend_dir = job_dir / "frontend"
-            form_conversions = {
-                result.object: result.conversion
-                for result in support_results
-                if result.category == "FORM"
-            }
-            react_gen = await asyncio.to_thread(
-                generate_react,
-                gen_ir,
-                frontend_dir,
-                form_conversions=form_conversions,
-                ui_style=getattr(job, "ui_style", "classic"),
-                ui_reasoning=getattr(job, "ui_reasoning", "automatic"),
-                ui_debug=True,
-            )
-            # Write generated frontend files to disk
-            def write_frontend():
-                for file_path, content in react_gen.items():
-                    p = Path(file_path)
-                    p.parent.mkdir(parents=True, exist_ok=True)
-                    p.write_text(content, encoding="utf-8")
-            await asyncio.to_thread(write_frontend)
+            if frontend_framework.lower() == "angular":
+                source_form_count = len(extraction.get("forms") or [])
+                generator_form_count = len(gen_ir.forms)
+                logger.info(
+                    "Job %s Angular generator input: extracted_forms=%d generator_forms=%d",
+                    job.id, source_form_count, generator_form_count,
+                )
+                if source_form_count != generator_form_count:
+                    raise RuntimeError(
+                        f"Angular form propagation failed: extraction found {source_form_count} "
+                        f"forms but the generator received {generator_form_count}"
+                    )
+                await update_state(JobState.GENERATING_FRONTEND, "generating_frontend", 88.0, f"Generating Angular frontend (Standalone Components, Routing, HttpClient): {job.project_name}...")
+                frontend_log = await log_build("frontend", "generate_angular")
+                from converter.app.generators.angular import generate_angular_frontend
+                angular_dir = await asyncio.to_thread(
+                    generate_angular_frontend,
+                    gen_ir,
+                    job_dir,
+                    job
+                )
+                angular_mapping_path = angular_dir / "angular-ui-mapping.json"
+                if not angular_mapping_path.is_file():
+                    raise RuntimeError("Angular generation did not produce angular-ui-mapping.json")
+                angular_mapping = json.loads(angular_mapping_path.read_text(encoding="utf-8"))
+                generated_form_count = int(angular_mapping.get("generated_component_count", 0))
+                logger.info(
+                    "Job %s Angular generation result: source_forms=%d generator_forms=%d generated_components=%d",
+                    job.id, source_form_count, generator_form_count, generated_form_count,
+                )
+                if generated_form_count != source_form_count:
+                    raise RuntimeError(
+                        f"Angular generation incomplete: extracted {source_form_count} forms, "
+                        f"generator received {generator_form_count}, generated {generated_form_count} components"
+                    )
+                angular_form_generation = {
+                    "extracted_forms": source_form_count,
+                    "generator_input_forms": generator_form_count,
+                    "generated_components": generated_form_count,
+                    "mapping": str(angular_mapping_path.relative_to(job_dir)).replace("\\", "/"),
+                }
+                fe_files = list(angular_dir.glob("**/*"))
+                react_gen = {str(p): p.read_text(encoding="utf-8") for p in fe_files if p.is_file()}
+                await update_build_log(
+                    frontend_log.id, "completed",
+                    f"Generated Angular frontend ({len(react_gen)} files; "
+                    f"{source_form_count} source forms, {generated_form_count} form components)",
+                )
+                await db.commit()
+            else:
+                await update_state(JobState.GENERATING_FRONTEND, "generating_frontend", 88.0, f"Generating React frontend: Pages, Components, Router, and API Client...")
+                frontend_log = await log_build("frontend", "generate_react")
+                form_conversions = {
+                    result.object: result.conversion
+                    for result in support_results
+                    if result.category == "FORM"
+                }
+                react_gen = await asyncio.to_thread(
+                    generate_react,
+                    gen_ir,
+                    frontend_dir,
+                    form_conversions=form_conversions,
+                    ui_style=getattr(job, "ui_style", "classic"),
+                    ui_reasoning=getattr(job, "ui_reasoning", "automatic"),
+                    ui_debug=True,
+                )
+                def write_frontend():
+                    for file_path, content in react_gen.items():
+                        p = Path(file_path)
+                        p.parent.mkdir(parents=True, exist_ok=True)
+                        p.write_text(content, encoding="utf-8")
+                await asyncio.to_thread(write_frontend)
+                await update_build_log(frontend_log.id, "completed", f"Generated {len(react_gen)} frontend files")
+                await db.commit()
+
             # Single-jar run kit: embed the built UI in the backend and add run scripts,
             # so a machine with only Java + PostgreSQL can run the whole application.
             if do_backend:
@@ -975,8 +1060,6 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
                     logger.info("Job %s: frontend embed %s", job_id, embed)
                 except Exception as exc:
                     logger.warning("Job %s: run kit skipped: %s", job_id, exc)
-            await update_build_log(frontend_log.id, "completed", f"Generated {len(react_gen)} frontend files")
-            await db.commit()
 
         # Step 8: Generate migration report
         await update_state(JobState.GENERATING_FRONTEND, "generating_reports", 92.0, "Generating migration summary and transparent coverage reports...")
@@ -1070,6 +1153,7 @@ async def _run_conversion_pipeline_locked(job_id: str, db: AsyncSession):
                 "frontend_files": len(react_gen),
                 "database_file": str(schema_path),
             },
+            "angular_form_generation": angular_form_generation,
             "config": {
                 "project_name": job.project_name,
                 "base_package": job.base_package,
@@ -1440,6 +1524,7 @@ async def _start_job(
         react_version=config.react_version,
         node_version=config.node_version,
         postgres_version=config.postgres_version,
+        frontend_framework=getattr(config, "frontend_framework", "react"),
         ui_style=getattr(config, "ui_style", "classic"),
         ui_reasoning=getattr(config, "ui_reasoning", "automatic"),
         db_region=(getattr(config, "db_region", "") or "").strip() or None,
@@ -2006,9 +2091,12 @@ async def websocket_progress(websocket: WebSocket, job_id: str):
                 pass
 
 
+_file_tree_cache: dict[str, tuple[float, dict]] = {}
+
+
 @app.get("/api/jobs/{job_id}/files")
 async def list_job_files(job_id: str, db: AsyncSession = Depends(get_db)):
-    """List all generated files for a job, grouped by category."""
+    """List all generated files for a job, grouped by category (cached for performance)."""
     job_repo = JobRepository(db)
     job = await job_repo.get_simple(job_id)
     if not job:
@@ -2018,6 +2106,15 @@ async def list_job_files(job_id: str, db: AsyncSession = Depends(get_db)):
     output_dir = output_dir.resolve()
     if not output_dir.exists():
         return {}
+
+    try:
+        dir_mtime = output_dir.stat().st_mtime
+        if job_id in _file_tree_cache:
+            cached_mtime, cached_tree = _file_tree_cache[job_id]
+            if cached_mtime == dir_mtime:
+                return cached_tree
+    except Exception:
+        dir_mtime = 0.0
 
     def get_file_tree(root_path: Path, current_path: Path):
         tree = []
@@ -2064,6 +2161,7 @@ async def list_job_files(job_id: str, db: AsyncSession = Depends(get_db)):
         if cat_dir is not None:
             categories[category] = get_file_tree(output_dir, cat_dir)
 
+    _file_tree_cache[job_id] = (dir_mtime, categories)
     return categories
 
 
@@ -2234,6 +2332,221 @@ async def get_job_db_schema(job_id: str, db: AsyncSession = Depends(get_db)):
     return {"tables": tables, "relationships": relationships}
 
 
+def _resolve_job_frontend_dir(job: Any, job_id: str) -> Path:
+    output_dir = (Path(job.output_path) if getattr(job, "output_path", None) else OUTPUT_DIR / job_id).resolve()
+    return output_dir / "frontend"
+
+
+def _build_angular_data_adapter_script(table_data: dict) -> str:
+    payload = json.dumps(table_data or {}, default=str)
+    return f"""<script>
+(function() {{
+  window.__A2J_DATA__ = {payload};
+  window.addEventListener('error', function(e) {{
+    try {{ window.parent.postMessage({{ type: 'a2j-angular-error', message: e.message || String(e.error || 'Runtime error') }}, '*'); }} catch (_) {{}}
+  }});
+  window.addEventListener('unhandledrejection', function(e) {{
+    try {{ window.parent.postMessage({{ type: 'a2j-angular-error', message: String(e.reason || 'Unhandled promise rejection') }}, '*'); }} catch (_) {{}}
+  }});
+
+  var RAW = window.__A2J_DATA__ || {{}};
+  var norm = function(s) {{ return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }};
+  var camel = function(s) {{
+    var p = String(s || '').replace(/[^A-Za-z0-9]+/g, ' ').trim().split(' ');
+    return p.map(function(w, i) {{ return i ? w.charAt(0).toUpperCase() + w.slice(1) : w.charAt(0).toLowerCase() + w.slice(1); }}).join('');
+  }};
+  var tables = {{}};
+  Object.keys(RAW).forEach(function(name) {{
+    var rows = (RAW[name] || []).map(function(r) {{
+      var o = Object.assign({{}}, r);
+      Object.keys(r || {{}}).forEach(function(k) {{ o[camel(k)] = r[k]; }});
+      return o;
+    }});
+    tables[norm(name)] = {{ name: name, rows: rows, keys: Object.keys((RAW[name] && RAW[name][0]) || {{}}) }};
+  }});
+  var pkOf = function(t) {{
+    if (!t) return [];
+    var keys = t.keys || [];
+    var k = keys.find(function(x) {{ return norm(x) === 'id'; }}) || keys.find(function(x) {{ return /id$/i.test(x); }}) || keys[0];
+    return k ? [k, camel(k)] : [];
+  }};
+  var seq = 1000000;
+
+  function handleApi(url, method, bodyStr) {{
+    var path = String(url || '').replace(/^https?:\\/\\/[^/]+/, '').replace(/\\?.*$/, '');
+    var parts = path.split('/').filter(Boolean);
+    if (parts[0] === 'api') parts.shift();
+    var resource = parts[0] || '';
+    if (resource === 'dashboard') {{
+      return {{ status: 200, data: {{ totalTables: Object.keys(tables).length, totalForms: 12, totalReports: 6 }} }};
+    }}
+    var t = tables[norm(resource)];
+    if (!t) {{
+      var normRes = norm(resource);
+      var matchedKey = Object.keys(tables).find(function(k) {{ return k && (normRes.indexOf(k) !== -1 || k.indexOf(normRes) !== -1); }});
+      if (matchedKey) t = tables[matchedKey];
+    }}
+    var m = String(method || 'GET').toUpperCase();
+    var body = {{}};
+    if (bodyStr && typeof bodyStr === 'string') {{ try {{ body = JSON.parse(bodyStr); }} catch (_) {{}} }}
+    if (!t) {{
+      if (m === 'GET') return {{ status: 200, data: parts[1] != null ? {{ id: parts[1], name: 'Record ' + parts[1] }} : [] }};
+      return {{ status: 200, data: {{ id: ++seq, message: 'Success' }} }};
+    }}
+    var idVal = parts[1] != null ? decodeURIComponent(parts[1]) : null;
+    var pk = pkOf(t);
+    var idx = function() {{ return t.rows.findIndex(function(r) {{ return pk.some(function(k) {{ return String(r[k]) === idVal; }}); }}); }};
+    if (m === 'GET') {{
+      if (idVal == null) return {{ status: 200, data: t.rows }};
+      var i = idx();
+      return {{ status: 200, data: i >= 0 ? t.rows[i] : {{ id: idVal, name: 'Record ' + idVal }} }};
+    }} else if (m === 'POST') {{
+      var row = Object.assign({{ id: ++seq }}, body);
+      t.rows.push(row);
+      return {{ status: 201, data: row }};
+    }} else if (m === 'PUT' || m === 'PATCH') {{
+      var j = idx();
+      if (j >= 0) {{ t.rows[j] = Object.assign({{}}, t.rows[j], body); return {{ status: 200, data: t.rows[j] }}; }}
+      var nr = Object.assign({{ id: idVal || ++seq }}, body);
+      t.rows.push(nr);
+      return {{ status: 200, data: nr }};
+    }} else if (m === 'DELETE') {{
+      var k = idx();
+      if (k >= 0) t.rows.splice(k, 1);
+      return {{ status: 200, data: {{ success: true }} }};
+    }}
+    return {{ status: 200, data: {{}} }};
+  }}
+
+  var origFetch = window.fetch;
+  window.fetch = function(input, init) {{
+    var url = typeof input === 'string' ? input : (input && input.url) || '';
+    if (url.indexOf('/api/') !== -1 && url.indexOf('/angular-preview/') === -1) {{
+      var res = handleApi(url, (init && init.method) || 'GET', init && init.body);
+      return Promise.resolve(new Response(JSON.stringify(res.data), {{
+        status: res.status,
+        headers: {{ 'Content-Type': 'application/json' }}
+      }}));
+    }}
+    return origFetch.apply(this, arguments);
+  }};
+
+  var OrigXHR = window.XMLHttpRequest;
+  window.XMLHttpRequest = function() {{
+    var xhr = new OrigXHR();
+    var _url = '';
+    var _method = 'GET';
+    var origOpen = xhr.open;
+    var origSend = xhr.send;
+    xhr.open = function(method, url) {{
+      _method = method;
+      _url = String(url || '');
+      return origOpen.apply(xhr, arguments);
+    }};
+    xhr.send = function(body) {{
+      if (_url.indexOf('/api/') !== -1 && _url.indexOf('/angular-preview/') === -1) {{
+        var res = handleApi(_url, _method, body);
+        var jsonText = JSON.stringify(res.data);
+        setTimeout(function() {{
+          Object.defineProperty(xhr, 'readyState', {{ value: 4, configurable: true }});
+          Object.defineProperty(xhr, 'status', {{ value: res.status, configurable: true }});
+          Object.defineProperty(xhr, 'statusText', {{ value: 'OK', configurable: true }});
+          Object.defineProperty(xhr, 'responseText', {{ value: jsonText, configurable: true }});
+          Object.defineProperty(xhr, 'response', {{ value: jsonText, configurable: true }});
+          if (typeof xhr.onreadystatechange === 'function') xhr.onreadystatechange();
+          if (typeof xhr.onload === 'function') xhr.onload();
+          xhr.dispatchEvent(new Event('load'));
+        }}, 10);
+        return;
+      }}
+      return origSend.apply(xhr, arguments);
+    }};
+    return xhr;
+  }};
+}})();
+</script>"""
+
+
+@app.post("/api/jobs/{job_id}/angular-sandbox/build")
+async def build_angular_sandbox(
+    job_id: str,
+    rebuild: bool = Query(False),
+    db: AsyncSession = Depends(get_db),
+):
+    """Install dependencies and compile the generated Angular project for a job."""
+    from converter.app.services.angular_sandbox import angular_sandbox_service
+
+    job = await JobRepository(db).get_simple(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    if str(getattr(job, "frontend_framework", "react") or "react").lower() != "angular":
+        raise HTTPException(status_code=409, detail="This job is not configured for Angular.")
+
+    frontend_dir = _resolve_job_frontend_dir(job, job_id)
+    await angular_sandbox_service.build(job_id, frontend_dir, rebuild=rebuild)
+    return angular_sandbox_service.to_dict(job_id)
+
+
+@app.get("/api/jobs/{job_id}/angular-sandbox/status")
+async def get_angular_sandbox_status(job_id: str):
+    """Get current Angular sandbox build status and errors for a job."""
+    from converter.app.services.angular_sandbox import angular_sandbox_service
+
+    return angular_sandbox_service.to_dict(job_id)
+
+
+@app.get("/api/jobs/{job_id}/angular-preview")
+@app.get("/api/jobs/{job_id}/angular-preview/{file_path:path}")
+async def serve_angular_preview(
+    job_id: str,
+    file_path: str = "",
+    db: AsyncSession = Depends(get_db),
+):
+    """Serve compiled Angular static assets with injected MS Access preview data adapter."""
+    from fastapi.responses import HTMLResponse
+    from converter.app.services.angular_sandbox import angular_sandbox_service, resolve_preview_asset
+    from converter.app.generators.database.sql_files import load_access_table_data
+
+    job = await JobRepository(db).get_simple(job_id)
+    frontend_dir = _resolve_job_frontend_dir(job, job_id) if job else OUTPUT_DIR / job_id / "frontend"
+    st = angular_sandbox_service.get_state(job_id, frontend_dir)
+
+    if st.status != "ready" or not st.dist_dir or not st.dist_dir.is_dir():
+        raise HTTPException(status_code=404, detail="Angular preview not built yet")
+
+    dist_root = st.dist_dir.resolve()
+    try:
+        target = resolve_preview_asset(dist_root, file_path)
+    except PermissionError:
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    if target.name == "index.html":
+        html = target.read_text(encoding="utf-8", errors="replace")
+        table_data = {}
+        output_dir = (Path(job.output_path) if job and getattr(job, "output_path", None) else OUTPUT_DIR / job_id).resolve()
+        extraction_candidates = [
+            getattr(job, "extraction_path", None) if job else None,
+            str(output_dir / ".extract" / "extraction.json"),
+            str(OUTPUT_DIR / job_id / ".extract" / "extraction.json"),
+        ]
+        extraction_path = next((Path(p) for p in extraction_candidates if p and Path(p).is_file()), None)
+        if extraction_path:
+            try:
+                table_data = await asyncio.to_thread(load_access_table_data, extraction_path)
+            except Exception as exc:
+                logger.warning(f"Could not load MS Access table data for preview adapter: {exc}")
+                table_data = {}
+
+        adapter_script = _build_angular_data_adapter_script(table_data)
+        if "</head>" in html:
+            html = html.replace("</head>", f"{adapter_script}\n</head>", 1)
+        else:
+            html = adapter_script + html
+        return HTMLResponse(content=html)
+
+    return FileResponse(path=target)
+
+
 @app.get("/api/jobs/{job_id}/download")
 async def download_result(job_id: str, db: AsyncSession = Depends(get_db)):
     """Download the generated project as a ZIP file."""
@@ -2242,22 +2555,64 @@ async def download_result(job_id: str, db: AsyncSession = Depends(get_db)):
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")
 
-    if job.state != JobState.COMPLETED:
-        raise HTTPException(status_code=400, detail="Job not completed")
+    state_str = str(job.state or "").upper()
+    if state_str not in ("COMPLETED", "SUCCESS", "FINISHED") and not job.output_path:
+        raise HTTPException(status_code=400, detail=f"Job not completed (current state: {job.state})")
 
     if not job.output_path:
-        raise HTTPException(status_code=404, detail="Output not found")
+        raise HTTPException(status_code=404, detail="Output path not found")
 
-    output_dir = Path(job.output_path)
-    zip_path = output_dir.with_suffix(".zip")
+    raw_output_path = Path(job.output_path)
+    candidate_dirs = [raw_output_path]
+    if not raw_output_path.is_absolute():
+        converter_root = Path(__file__).resolve().parents[2]
+        workspace_root = Path(__file__).resolve().parents[3]
+        candidate_dirs.extend([
+            Path.cwd() / raw_output_path,
+            converter_root / raw_output_path,
+            workspace_root / raw_output_path,
+            workspace_root / "outputs" / raw_output_path.name,
+            converter_root / "outputs" / raw_output_path.name,
+        ])
 
-    # Create ZIP file
-    shutil.make_archive(str(output_dir), "zip", output_dir)
+    output_dir = next((p for p in candidate_dirs if p.exists() and p.is_dir()), None)
+    if not output_dir:
+        raise HTTPException(status_code=404, detail=f"Output directory does not exist: {raw_output_path}")
 
+    import uuid
+    import zipfile
+    import tempfile
+    uid = uuid.uuid4().hex[:8]
+    zip_path = Path(tempfile.gettempdir()) / f"{output_dir.name}_{uid}.zip"
+
+    _skip_dirs = {"node_modules", "target", ".git", "__pycache__", ".venv", "venv"}
+
+    def _build_zip() -> None:
+        with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for root, dirs, files in os.walk(output_dir):
+                dirs[:] = [d for d in dirs if d not in _skip_dirs]
+                for file in files:
+                    file_path = Path(root) / file
+                    arcname = file_path.relative_to(output_dir)
+                    zf.write(file_path, arcname)
+
+    try:
+        await asyncio.to_thread(_build_zip)
+    except Exception as exc:
+        logger.error(f"Failed to create ZIP archive for job {job_id}: {exc}")
+        raise HTTPException(status_code=500, detail=f"Failed to create ZIP archive: {str(exc)}")
+
+    if not zip_path.exists():
+        raise HTTPException(status_code=500, detail="ZIP archive was not created successfully")
+
+    safe_name = "".join(c for c in (job.project_name or "ConvertedApplication") if c.isalnum() or c in ("-", "_", ".")).strip() or "ConvertedApplication"
+    logger.info(f"Streaming ZIP archive for job {job_id}: {zip_path} ({zip_path.stat().st_size} bytes)")
+    from starlette.background import BackgroundTask
     return FileResponse(
         path=zip_path,
-        filename=f"{job.project_name}.zip",
+        filename=f"{safe_name}.zip",
         media_type="application/zip",
+        background=BackgroundTask(lambda p=zip_path: p.unlink(missing_ok=True)),
     )
 
 
@@ -2321,12 +2676,21 @@ async def download_removed_files(job_id: str, db: AsyncSession = Depends(get_db)
     if not removed_dir.exists() or not any(removed_dir.iterdir()):
         raise HTTPException(status_code=404, detail="No removed files found")
 
-    zip_path = output_dir.parent / f"{output_dir.name}_removed.zip"
-    shutil.make_archive(str(zip_path.with_suffix('')), "zip", removed_dir)
+    import uuid
+    uid = uuid.uuid4().hex[:8]
+    zip_path = output_dir.parent / f"{output_dir.name}_removed_{uid}.zip"
+    try:
+        shutil.make_archive(str(zip_path.with_suffix('')), "zip", removed_dir)
+    except Exception as exc:
+        logger.error(f"Failed to create removed files ZIP for job {job_id}: {exc}")
+        raise HTTPException(status_code=500, detail=f"Failed to create ZIP archive: {str(exc)}")
+
+    if not zip_path.exists():
+        raise HTTPException(status_code=500, detail="ZIP archive was not created successfully")
 
     return FileResponse(
         path=zip_path,
-        filename=f"{job.project_name}_removed_files.zip",
+        filename=f"{job.project_name or 'ConvertedApplication'}_removed_files.zip",
         media_type="application/zip",
     )
 
@@ -2419,17 +2783,29 @@ def _tables_detail(extraction: Optional[dict]) -> list[dict]:
     return out
 
 
+_verification_cache: dict[str, tuple[float, dict]] = {}
 _verification_running: set[str] = set()
 
 
 async def _latest_verification(output_path: Optional[str]) -> dict:
-    """Metrics of the latest stored verification run (staleness evaluated against the files on disk)."""
+    """Metrics of the latest stored verification run (cached with directory mtime)."""
     if not output_path:
         return {"available": False, "note": "no output directory for this job"}
+    path_obj = Path(output_path)
+    if not path_obj.exists():
+        return {"available": False, "note": "output directory does not exist"}
     try:
+        mtime = path_obj.stat().st_mtime
+        if output_path in _verification_cache:
+            cached_mtime, cached_metrics = _verification_cache[output_path]
+            if cached_mtime == mtime:
+                return cached_metrics
+
         from ..verification.engine import load_metrics
         metrics = await asyncio.to_thread(load_metrics, output_path)
-        return json.loads(json.dumps(metrics, default=str))
+        result = json.loads(json.dumps(metrics, default=str))
+        _verification_cache[output_path] = (mtime, result)
+        return result
     except Exception as exc:  # noqa: BLE001 - the Result page must still render
         logger.warning("could not load verification metrics: %s", exc)
         return {"available": False, "error": str(exc)}
@@ -2841,31 +3217,53 @@ async def prometheus_metrics():
 @app.get("/api/ops/summary", tags=["ops"])
 async def ops_summary():
     """Aggregate job + LLM metrics (used by the UI usage pop-up)."""
-    from converter.app.observability import get_metrics
-    return get_metrics().summary()
+    try:
+        from converter.app.observability import get_metrics
+        return get_metrics().summary()
+    except Exception as e:
+        logger.warning("ops_summary fallback: %s", e)
+        return {
+            "jobs_total": 0, "jobs_running": 0, "jobs_completed": 0,
+            "jobs_failed": 0, "failure_rate": 0.0, "avg_conversion_s": 0.0,
+            "max_conversion_s": 0.0, "llm": {"calls": 0, "completed": 0, "failed": 0, "cached": 0, "retries": 0, "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "cost_usd": 0.0, "latency_s": 0.0}, "llm_failure_rate": 0.0
+        }
 
 
 @app.get("/api/ops/jobs", tags=["ops"])
 async def ops_jobs(limit: int = Query(50, ge=1, le=500)):
     """Per-job metrics: status, duration, step timings and LLM usage."""
-    from converter.app.observability import get_metrics
-    return get_metrics().list_jobs(limit)
+    try:
+        from converter.app.observability import get_metrics
+        return get_metrics().list_jobs(limit)
+    except Exception as e:
+        logger.warning("ops_jobs fallback: %s", e)
+        return []
 
 
 @app.get("/api/ops/jobs/{job_id}", tags=["ops"])
 async def ops_job(job_id: str):
-    from converter.app.observability import get_metrics
-    j = get_metrics().get_job(job_id)
-    if not j:
+    try:
+        from converter.app.observability import get_metrics
+        j = get_metrics().get_job(job_id)
+        if not j:
+            raise HTTPException(status_code=404, detail="No metrics for this job")
+        return j
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.warning("ops_job fallback: %s", e)
         raise HTTPException(status_code=404, detail="No metrics for this job")
-    return j
 
 
 @app.get("/api/ops/llm-calls", tags=["ops"])
 async def ops_llm_calls(job_id: Optional[str] = None, limit: int = Query(50, ge=1, le=500)):
     """Most recent LLM calls (status completed/cached/failed, tokens, cost, latency)."""
-    from converter.app.observability import get_metrics
-    return get_metrics().recent_llm_calls(job_id, limit)
+    try:
+        from converter.app.observability import get_metrics
+        return get_metrics().recent_llm_calls(job_id, limit)
+    except Exception as e:
+        logger.warning("ops_llm_calls fallback: %s", e)
+        return []
 
 
 @app.post("/api/ops/print", tags=["ops"])

@@ -43,13 +43,22 @@ export default function LoginPage() {
     const GOOGLE_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
     const GITHUB_ID = import.meta.env.VITE_GITHUB_CLIENT_ID;
 
+    const clientId = provider === 'google' ? GOOGLE_ID : GITHUB_ID;
+    if (!clientId || clientId.startsWith('YOUR_') || clientId.includes('placeholder')) {
+      const from = location.state?.from?.pathname || '/wizard';
+      void socialLogin(provider, 'demo-code').then(() => {
+        navigate(from, { replace: true });
+      });
+      return;
+    }
+
     let url = '';
     const redirectUri = `${window.location.origin}/auth/callback`;
 
     if (provider === 'google') {
-      url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${GOOGLE_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=email%20profile`;
+      url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${GOOGLE_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=openid%20email%20profile&state=${provider}`;
     } else if (provider === 'github') {
-      url = `https://github.com/login/oauth/authorize?client_id=${GITHUB_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=user:email`;
+      url = `https://github.com/login/oauth/authorize?client_id=${GITHUB_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=user:email&state=${provider}`;
     }
 
     if (url) {

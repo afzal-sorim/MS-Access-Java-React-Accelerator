@@ -10,6 +10,7 @@ export const DEFAULT_SCOPE = { frontend: true, backend: true, database: true };
 // Access object category -> scope area
 const CATEGORY_SCOPE = {
     tables: 'database',
+    'hidden tables': 'database',
     relationships: 'database',
     'data dictionary': 'database',
     'database health': 'database',
@@ -31,11 +32,16 @@ export function getScope(state) {
 /** Wizard config + scope flags sent to the backend so unselected layers are skipped. */
 export function configWithScope(state) {
     const s = getScope(state);
+    const selectedHiddenTables = (state?.reviewData?.tables || [])
+        .filter((table) => table.isHidden && state?.selectedObjects?.has?.(table.id))
+        .map((table) => table.name);
     return {
         ...(state?.config || {}),
         generate_frontend: !!s.frontend,
         generate_backend: !!s.backend,
         generate_database: !!s.database,
+        frontend_framework: state?.config?.frontend_framework || 'react',
+        include_hidden_tables: s.database ? selectedHiddenTables : [],
     };
 }
 

@@ -1585,6 +1585,15 @@ class BuildRepair:
             return None
 
         try:
+            from converter.app.llm.tuning import task_generate, extract_json
+
+            is_angular = (
+                (self.frontend_dir / "angular.json").is_file()
+                or (self.frontend_dir / "package.json").is_file()
+                and '"@angular/core"' in (self.frontend_dir / "package.json").read_text(encoding="utf-8", errors="ignore")
+            )
+            task = "angular_build_repair" if is_angular and component == "frontend" else "build_repair"
+
             # Get file context if available
             file_context = ""
             if error.file:
@@ -1600,7 +1609,8 @@ class BuildRepair:
                     )
 
             # Build comprehensive prompt
-            prompt = f"""You are an expert software engineer fixing build errors in a generated Spring Boot (backend) / React (frontend) application.
+            frontend_type = "Angular standalone components and TypeScript" if is_angular and component == "frontend" else "React or the other configured frontend"
+            prompt = f"""You are an expert software engineer fixing build errors in a generated Spring Boot (backend) / {frontend_type} application.
 
 Build Error Details:
 - Component: {component}
@@ -1630,14 +1640,15 @@ Rules:
 3. Confidence should reflect how certain you are (0.8+ for clear fixes, 0.3-0.5 for speculative)
 4. Only suggest fixes for the specific error - don't refactor unrelated code
 5. For Java: prefer adding imports, fixing annotations, correcting types
-6. For React/TypeScript: prefer adding imports, fixing types, correcting JSX
-7. For Maven: prefer dependency fixes, version alignment, plugin config
-8. For npm: prefer dependency installs, peer dep resolution, config fixes
+6. For Angular/TypeScript: preserve standalone component imports, Angular template syntax, and strict type compatibility
+7. For React/TypeScript: prefer adding imports, fixing types, correcting JSX
+8. For Maven: prefer dependency fixes, version alignment, plugin config
+9. For npm: prefer dependency installs, peer dep resolution, config fixes
 
 No other text - only the JSON."""
 
-            response = self.llm_provider.generate(prompt, json_mode=True)
-            result = json.loads(response.content)
+            response = task_generate(self.llm_provider, task, prompt, json_mode=True)
+            result = extract_json(response.content)
 
             fix_desc = result.get("fix", "")
             file_path = result.get("file", "")
@@ -1660,9 +1671,15 @@ No other text - only the JSON."""
 
                 return plan
 
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, ValueError):
             # Try one retry with correction
             try:
+                is_angular = (
+                    (self.frontend_dir / "angular.json").is_file()
+                    or (self.frontend_dir / "package.json").is_file()
+                    and '"@angular/core"' in (self.frontend_dir / "package.json").read_text(encoding="utf-8", errors="ignore")
+                )
+                task = "angular_build_repair" if is_angular and component == "frontend" else "build_repair"
                 retry_prompt = f"""The previous response was invalid JSON. Please respond with ONLY valid JSON matching this schema:
 {{
   "fix": "string",
@@ -1674,8 +1691,9 @@ No other text - only the JSON."""
 Error to fix: {error.message} ({error.category.value})
 File: {error.file or 'unknown'}
 Output: {error.raw_output[:2000]}"""
-                response = self.llm_provider.generate(retry_prompt, json_mode=True)
-                result = json.loads(response.content)
+                from converter.app.llm.tuning import task_generate, extract_json
+                response = task_generate(self.llm_provider, task, retry_prompt, json_mode=True)
+                result = extract_json(response.content)
                 fix_desc = result.get("fix", "")
                 file_path = result.get("file", "")
                 change = result.get("change", "")

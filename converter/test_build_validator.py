@@ -1,8 +1,10 @@
 """Tests for build validation pipeline."""
 from __future__ import annotations
 
+import asyncio
 import pytest
 import pytest_asyncio
+import json
 from pathlib import Path
 import tempfile
 import shutil
@@ -96,6 +98,30 @@ class TestBuildValidator:
 
         result = validator.build_frontend()
         assert result.status == BuildStatus.SKIPPED
+
+    def test_angular_frontend_build_uses_docker_only(self, temp_project_dir):
+        """Angular dependency installation and compilation must not run on the host."""
+        package_file = temp_project_dir / "frontend" / "package.json"
+        package_file.write_text(json.dumps({
+            "dependencies": {"@angular/core": "22.3.2"},
+            "devDependencies": {"@angular/cli": "22.3.0"},
+        }), encoding="utf-8")
+        validator = BuildValidator(temp_project_dir)
+
+        with patch("converter.app.services.angular_sandbox._is_docker_available", return_value=True):
+            with patch.object(validator, "_run_command") as run_command:
+                run_command.side_effect = [
+                    BuildResult(status=BuildStatus.SUCCESS, output="installed"),
+                    BuildResult(status=BuildStatus.SUCCESS, output="built"),
+                ]
+                result = validator.build_frontend()
+
+        assert result.status == BuildStatus.SUCCESS
+        commands = [call.args[0] for call in run_command.call_args_list]
+        assert len(commands) == 2
+        assert all(command[0] == "docker" for command in commands)
+        assert commands[0][commands[0].index("--network") + 1] == "bridge"
+        assert commands[1][commands[1].index("--network") + 1] == "none"
 
     def test_validate_database_skipped_when_missing(self, temp_project_dir):
         """Test database validation is skipped when directory missing."""
@@ -298,13 +324,42 @@ class TestPipelineBuildValidator:
         assert "not found" in result.error.lower()
 
     @pytest.mark.asyncio
+    async def test_angular_pipeline_install_uses_isolated_container(
+        self, temp_project_dir, mock_build_log_repo, mock_db_session
+    ):
+        package_file = temp_project_dir / "frontend" / "package.json"
+        package_file.write_text(json.dumps({
+            "dependencies": {"@angular/core": "22.3.2"},
+            "devDependencies": {"@angular/cli": "22.3.0"},
+        }), encoding="utf-8")
+        validator = PipelineBuildValidator(
+            temp_project_dir, "job123", mock_build_log_repo, mock_db_session
+        )
+        expected = BuildStepResult(
+            phase=BuildPhase.NPM,
+            step="npm_ci_isolated",
+            status=PipelineBuildStatus.COMPLETED,
+        )
+
+        with patch("converter.app.services.angular_sandbox._is_docker_available", return_value=True):
+            with patch.object(
+                validator, "_run_build_step", new_callable=AsyncMock, return_value=expected
+            ) as run_step:
+                result = await validator.run_npm_install()
+
+        assert result is expected
+        command = run_step.call_args.args[2]
+        assert command[0] == "docker"
+        assert command[command.index("--network") + 1] == "bridge"
+
+    @pytest.mark.asyncio
     async def test_run_database_migration_valid(self, temp_project_dir, mock_build_log_repo, mock_db_session):
-        """Test database migration validation passes for valid schema."""
+        """A valid schema file is not evidence that PostgreSQL was migrated."""
         validator = PipelineBuildValidator(temp_project_dir, "job123", mock_build_log_repo, mock_db_session)
         result = await validator.run_database_migration()
 
-        assert result.status == PipelineBuildStatus.COMPLETED
-        assert "validated" in result.output.lower()
+        assert result.status == PipelineBuildStatus.SKIPPED
+        assert "not executed" in result.output.lower()
 
     @pytest.mark.asyncio
     async def test_run_database_migration_empty(self, temp_project_dir, mock_build_log_repo, mock_db_session):
@@ -340,7 +395,119 @@ class TestPipelineBuildValidator:
 
             result = await validator.run_full_build()
             assert result["success"] is True
+            assert result["execution_success"] is True
+            assert result["fully_validated"] is True
+            assert result["incomplete_steps"] == []
             assert len(result["steps"]) == 6
+
+    @pytest.mark.asyncio
+    async def test_run_full_build_does_not_claim_success_when_a_gate_is_skipped(
+        self, temp_project_dir, mock_build_log_repo, mock_db_session
+    ):
+        validator = PipelineBuildValidator(temp_project_dir, "job123", mock_build_log_repo, mock_db_session)
+        methods = (
+            "run_maven_build", "run_maven_test", "run_npm_install",
+            "run_npm_build", "run_npm_test",
+        )
+        patches = [
+            patch.object(validator, name, new_callable=AsyncMock, return_value=BuildStepResult(
+                phase=BuildPhase.MAVEN,
+                step=name,
+                status=PipelineBuildStatus.COMPLETED,
+            ))
+            for name in methods
+        ]
+        with patches[0], patches[1], patches[2], patches[3], patches[4]:
+            with patch.object(
+                validator, "run_database_migration", new_callable=AsyncMock,
+                return_value=BuildStepResult(
+                    phase=BuildPhase.DATABASE,
+                    step="database_migration",
+                    status=PipelineBuildStatus.SKIPPED,
+                    output="PostgreSQL migration was not executed.",
+                ),
+            ):
+                result = await validator.run_full_build()
+
+        assert result["execution_success"] is True
+        assert result["fully_validated"] is False
+        assert result["success"] is False
+        assert result["incomplete_steps"] == ["database_migration"]
+
+    @pytest.mark.asyncio
+    async def test_timed_out_build_process_is_terminated(
+        self, temp_project_dir, mock_build_log_repo, mock_db_session
+    ):
+        class HangingProcess:
+            returncode = None
+            killed = False
+
+            async def communicate(self):
+                await asyncio.sleep(10)
+
+            def kill(self):
+                self.killed = True
+                self.returncode = -9
+
+            async def wait(self):
+                return self.returncode
+
+        process = HangingProcess()
+        validator = PipelineBuildValidator(temp_project_dir, "job123", mock_build_log_repo, mock_db_session)
+        with patch("converter.app.build.pipeline.shutil.which", return_value="tool"), patch(
+            "converter.app.build.pipeline.asyncio.create_subprocess_exec",
+            new_callable=AsyncMock,
+            return_value=process,
+        ):
+            result = await validator._run_build_step(
+                BuildPhase.NPM, "timed_out", ["tool"], temp_project_dir, timeout=0.01,
+            )
+
+        assert result.status == PipelineBuildStatus.FAILED
+        assert "timeout" in result.error.lower()
+        assert process.killed is True
+
+    @pytest.mark.asyncio
+    async def test_cancelled_build_process_is_terminated_and_logged(
+        self, temp_project_dir, mock_build_log_repo, mock_db_session
+    ):
+        class HangingProcess:
+            returncode = None
+            killed = False
+
+            def __init__(self):
+                self.started = asyncio.Event()
+
+            async def communicate(self):
+                self.started.set()
+                await asyncio.sleep(10)
+
+            def kill(self):
+                self.killed = True
+                self.returncode = -9
+
+            async def wait(self):
+                return self.returncode
+
+        process = HangingProcess()
+        validator = PipelineBuildValidator(temp_project_dir, "job123", mock_build_log_repo, mock_db_session)
+        with patch("converter.app.build.pipeline.shutil.which", return_value="tool"), patch(
+            "converter.app.build.pipeline.asyncio.create_subprocess_exec",
+            new_callable=AsyncMock,
+            return_value=process,
+        ):
+            task = asyncio.create_task(validator._run_build_step(
+                BuildPhase.NPM, "cancelled", ["tool"], temp_project_dir, timeout=30,
+            ))
+            await process.started.wait()
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+
+        assert process.killed is True
+        mock_build_log_repo.update.assert_awaited_with(
+            "test-id", PipelineBuildStatus.FAILED.value, error="Build step cancelled",
+        )
 
 
 class TestBuildRepair:

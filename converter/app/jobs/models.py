@@ -84,6 +84,7 @@ class MigrationJob(BaseModel):
     react_version: str = "19.2.8"
     node_version: int = 24
     postgres_version: str = "18"
+    frontend_framework: str = "react"
 
     # Progress
     progress: JobProgress = Field(default_factory=JobProgress)

@@ -132,7 +132,8 @@ def test_llm_output_is_validated_and_reprompted():
     invented = json.loads(json.dumps(good.analysis))
     invented["tables"].append({"sourceTable": "tblGhost", "status": "INFERRED", "confidence": 0.6, "columns": []})
     fake = _Fake([_llm_reply(ctx, invented, good.ddl), _llm_reply(ctx, good.analysis, good.ddl)])
-    res = sa.analyse_schema(app, use_llm=True, client=LLMClient(fake, backoff_seconds=0))
+    from converter.app.llm.client import ResponseCache
+    res = sa.analyse_schema(app, use_llm=True, client=LLMClient(fake, backoff_seconds=0, cache=ResponseCache(directory=None)))
     assert res.generator == "llm" and res.prompt_ref.startswith("schema/migration_analyst@1")
     assert len(fake.prompts) == 2 and "tblGhost" in fake.prompts[1]
     # The prompt carries the AST evidence and the real schema.

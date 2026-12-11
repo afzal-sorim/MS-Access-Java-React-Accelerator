@@ -44,10 +44,13 @@ class TaskProfile:
 _DEFAULT_PROFILES: dict[str, TaskProfile] = {
     # Frontend
     "ui_planner": TaskProfile(temperature=0.0, max_tokens=2048),
+    "angular_ui_planner": TaskProfile(temperature=0.0, max_tokens=4096),
+    "angular_generation": TaskProfile(temperature=0.1, max_tokens=8192),
     "nav_grouping": TaskProfile(temperature=0.0, max_tokens=1024),
     "mock_data": TaskProfile(temperature=0.4, max_tokens=4096),
     # Backend / pipeline
     "build_repair": TaskProfile(temperature=0.0, max_tokens=8192),
+    "angular_build_repair": TaskProfile(temperature=0.0, max_tokens=8192),
     "summarizer": TaskProfile(temperature=0.2, max_tokens=4096),
     # Database: schema reconciliation from Access metadata + VBA AST evidence.
     # Deterministic (temperature 0) and large enough for JSON + DDL + report.

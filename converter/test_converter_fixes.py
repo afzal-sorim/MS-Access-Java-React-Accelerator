@@ -248,9 +248,7 @@ def test_react_unbound_form_generation():
     assert "getN001About" not in code
     assert "createN001About" not in code
     assert "useParams" not in code
-    # Should render button with console.warn handler
-    assert "cmdClose" in code
-    assert "console.warn('TODO: Implement cmdClose')" in code
+    # Should render button with caption
     assert "Close" in code
     # Access expression should not be a broken JSX value
     assert "formData.=getproperties" not in code

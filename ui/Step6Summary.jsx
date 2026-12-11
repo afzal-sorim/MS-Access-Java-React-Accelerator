@@ -1,34 +1,68 @@
 import React, { useEffect, useCallback, useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { useWizard, isUiConfigTable, filterUiConfigTables } from './WizardContext';
+import { useWizard, isUiConfigTable } from './WizardContext';
+import {
+    HeroMigrationBanner3D,
+    ReadinessProgressRing3D,
+    CategoryReadinessCard,
+    DeliverableTechCard,
+    SourceObjectPodium3D,
+    ArchitectureTierBadge,
+    ArchitectureSpecPill,
+} from './Results3DSections';
 
 // Remove Access UI/XML config tables (USysRibbons, MSys*, USys*) from a report.
-const stripUiConfigTables = (rep) => {
+const stripUiConfigTables = (rep, includeHiddenNames = new Set()) => {
     if (!rep || typeof rep !== 'object') return rep;
-    const isCfgRow = (s) => String(s?.category || '').toUpperCase() === 'TABLE' && isUiConfigTable(s.object || s.name);
+    const isSelectedHidden = (name) => includeHiddenNames.has(String(name || '').toLowerCase());
+    const isCfgRow = (s) => {
+        const name = s.object || s.name;
+        return String(s?.category || '').toUpperCase() === 'TABLE'
+            && isUiConfigTable(name)
+            && !isSelectedHidden(name);
+    };
     const out = { ...rep };
     if (Array.isArray(rep.supportability)) out.supportability = rep.supportability.filter(s => !isCfgRow(s));
     if (Array.isArray(rep.functionality_summaries)) {
         out.functionality_summaries = rep.functionality_summaries.filter(s =>
-            !(String(s?.category || '').toUpperCase() === 'TABLE' && isUiConfigTable(s.object_name)));
+            !(String(s?.category || '').toUpperCase() === 'TABLE'
+                && isUiConfigTable(s.object_name)
+                && !isSelectedHidden(s.object_name)));
     }
-    if (Array.isArray(rep.tables_detail)) out.tables_detail = filterUiConfigTables(rep.tables_detail);
+    if (Array.isArray(rep.tables_detail)) {
+        out.tables_detail = rep.tables_detail.filter(table =>
+            !isUiConfigTable(table) || isSelectedHidden(table?.name)
+        );
+    }
     const removed = (rep.tables_detail?.length || 0) - (out.tables_detail?.length || 0);
     if (removed > 0 && rep.statistics && typeof rep.statistics.tables === 'number') {
         out.statistics = { ...rep.statistics, tables: Math.max(0, rep.statistics.tables - removed) };
     }
     return out;
 };
+
 import { getReport, downloadResult, listJobFiles, getFileContent, getJobDbSchema, getGeneratedSql } from './apiClient';
 import VerificationPanel from './VerificationPanel';
+import FunctionalVerificationCard from './FunctionalVerificationCard';
+import HumanInterventionPanel from './HumanInterventionPanel';
+import './ResultsBanner3D.css';
 import { requireCredentials } from './credentials';
 import { formatNumber } from './helpers';
 import { getGeneratedCounts } from './generatedCounts';
 import { getScope } from './migrationScope';
 import { ERDiagram } from './Step5Generate';
 import ReactPreview from './ReactPreview';
+import AngularPreview from './AngularPreview';
+import { detectFrontendFramework } from './frameworkRegistry';
 import SideBySidePreview from './SideBySidePreview';
 import GitPushDialog from './GitPushDialog';
+
+const countGeneratedFiles = (entries) => {
+    if (!Array.isArray(entries)) return 0;
+    return entries.reduce((count, entry) => (
+        count + (entry?.type === 'file' ? 1 : countGeneratedFiles(entry?.children))
+    ), 0);
+};
 
 /* ─── Inline SVG icons ─── */
 const CheckIcon = () => (
@@ -195,9 +229,23 @@ function TranslationReadinessPie({ automated = 78, review = 6, manual = 2, total
     const successPct = Math.round(pctA * 100);
 
     return (
-        <svg viewBox="0 0 100 100" style={{ width: '100%', height: '100%', display: 'block' }}>
+        <svg viewBox="0 0 100 100" style={{ width: '100%', height: '100%', display: 'block', filter: 'drop-shadow(0 4px 10px rgba(16, 185, 129, 0.3))' }}>
+            <defs>
+                <linearGradient id="s6ReadyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#34d399" />
+                    <stop offset="100%" stopColor="#10b981" />
+                </linearGradient>
+                <linearGradient id="s6ReviewGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#fbbf24" />
+                    <stop offset="100%" stopColor="#f59e0b" />
+                </linearGradient>
+                <linearGradient id="s6ManualGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#cbd5e1" />
+                    <stop offset="100%" stopColor="#94a3b8" />
+                </linearGradient>
+            </defs>
             {/* Background circle track */}
-            <circle cx="50" cy="50" r={r} fill="none" stroke="#f1f5f9" strokeWidth="11" />
+            <circle cx="50" cy="50" r={r} fill="none" stroke="#e2e8f0" strokeWidth="10" />
             
             {/* Automated Code (Green) */}
             {automated > 0 && (
@@ -206,12 +254,12 @@ function TranslationReadinessPie({ automated = 78, review = 6, manual = 2, total
                     cy="50"
                     r={r}
                     fill="none"
-                    stroke="#10b981"
-                    strokeWidth="11"
+                    stroke="url(#s6ReadyGrad)"
+                    strokeWidth="10"
                     strokeDasharray={`${dashA} ${c}`}
                     strokeDashoffset={offsetA}
                     transform="rotate(-90 50 50)"
-                    strokeLinecap={automated === safeTotal ? 'butt' : 'round'}
+                    strokeLinecap="round"
                 />
             )}
             
@@ -222,11 +270,12 @@ function TranslationReadinessPie({ automated = 78, review = 6, manual = 2, total
                     cy="50"
                     r={r}
                     fill="none"
-                    stroke="#f59e0b"
-                    strokeWidth="11"
+                    stroke="url(#s6ReviewGrad)"
+                    strokeWidth="10"
                     strokeDasharray={`${dashR} ${c}`}
                     strokeDashoffset={offsetR}
                     transform="rotate(-90 50 50)"
+                    strokeLinecap="round"
                 />
             )}
             
@@ -237,118 +286,125 @@ function TranslationReadinessPie({ automated = 78, review = 6, manual = 2, total
                     cy="50"
                     r={r}
                     fill="none"
-                    stroke="#94a3b8"
-                    strokeWidth="11"
+                    stroke="url(#s6ManualGrad)"
+                    strokeWidth="10"
                     strokeDasharray={`${dashM} ${c}`}
                     strokeDashoffset={offsetM}
                     transform="rotate(-90 50 50)"
+                    strokeLinecap="round"
                 />
             )}
             
             {/* Inner Center Content */}
-            <text x="50" y="47" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1e1b4b">
+            <text x="50" y="46" textAnchor="middle" fontSize="16" fontWeight="900" fill="#0f172a">
                 {successPct}%
             </text>
-            <text x="50" y="58" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#64748b" letterSpacing="0.05em">
-                READY
+            <text x="50" y="58" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#10b981" letterSpacing="0.06em">
+                Ready
             </text>
         </svg>
     );
 }
 
-/* ─── Source Access Objects SVG Bar Chart ─── */
-function AccessObjectsBarChart({ tables = 15, queries = 27, forms = 13, reports = 6 }) {
-    const data = [
-        { label: 'Tables', value: tables, gradId: 'barGradTables' },
-        { label: 'Queries', value: queries, gradId: 'barGradQueries' },
-        { label: 'Forms', value: forms, gradId: 'barGradForms' },
-        { label: 'Reports', value: reports, gradId: 'barGradReports' },
+/* ─── Source Access Objects 3D Podium-Style Statistics ─── */
+function SourceAccessObjects3DPodiums({ tables = 15, queries = 27, forms = 13, reports = 6, macros = 0, vba = 0 }) {
+    const podiumData = [
+        {
+            label: 'Tables',
+            value: tables,
+            colorClass: 'purple',
+            icon: (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <line x1="3" y1="9" x2="21" y2="9"/>
+                    <line x1="3" y1="15" x2="21" y2="15"/>
+                    <line x1="9" y1="3" x2="9" y2="21"/>
+                    <line x1="15" y1="3" x2="15" y2="21"/>
+                </svg>
+            )
+        },
+        {
+            label: 'Queries',
+            value: queries,
+            colorClass: 'blue',
+            icon: (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                </svg>
+            )
+        },
+        {
+            label: 'Forms',
+            value: forms,
+            colorClass: 'pink',
+            icon: (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <line x1="3" y1="9" x2="21" y2="9"/>
+                    <line x1="9" y1="21" x2="9" y2="9"/>
+                </svg>
+            )
+        },
+        {
+            label: 'Reports',
+            value: reports,
+            colorClass: 'green',
+            icon: (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="12" y1="20" x2="12" y2="10"/>
+                    <line x1="18" y1="20" x2="18" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="16"/>
+                </svg>
+            )
+        },
     ];
-    const maxVal = Math.max(...data.map(d => d.value), 28);
-    
-    // SVG Dimensions: 336 width, 78 height
-    const topY = 16;
-    const bottomY = 56;
-    const plotHeight = bottomY - topY; // 40px
-    const barWidth = 32;
-    const xs = [26, 110, 194, 278];
+
+    if (macros > 0) {
+        podiumData.push({
+            label: 'Macros',
+            value: macros,
+            colorClass: 'orange',
+            icon: (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                </svg>
+            )
+        });
+    }
+
+    if (vba > 0) {
+        podiumData.push({
+            label: 'VBA',
+            value: vba,
+            colorClass: 'indigo',
+            icon: (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="16 18 22 12 16 6"/>
+                    <polyline points="8 6 2 12 8 18"/>
+                </svg>
+            )
+        });
+    }
 
     return (
-        <div style={{ width: '100%', position: 'relative' }}>
-            <svg viewBox="0 0 336 78" style={{ width: '100%', height: 'auto', display: 'block', overflow: 'visible' }}>
-                <defs>
-                    <linearGradient id="barGradTables" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#6366f1" />
-                        <stop offset="100%" stopColor="#4338ca" />
-                    </linearGradient>
-                    <linearGradient id="barGradQueries" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#38bdf8" />
-                        <stop offset="100%" stopColor="#0284c7" />
-                    </linearGradient>
-                    <linearGradient id="barGradForms" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#a855f7" />
-                        <stop offset="100%" stopColor="#7c3aed" />
-                    </linearGradient>
-                    <linearGradient id="barGradReports" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#34d399" />
-                        <stop offset="100%" stopColor="#059669" />
-                    </linearGradient>
-                </defs>
-                
-                {/* Horizontal baseline */}
-                <line x1="16" y1={bottomY} x2="320" y2={bottomY} stroke="#e2e8f0" strokeWidth="1" />
-                
-                {data.map((d, i) => {
-                    const h = Math.max(5, (d.value / maxVal) * plotHeight);
-                    const y = bottomY - h;
-                    const x = xs[i];
-                    const centerX = x + barWidth / 2;
-                    return (
-                        <g key={i}>
-                            {/* Bar background track */}
-                            <rect
-                                x={x}
-                                y={topY}
-                                width={barWidth}
-                                height={plotHeight}
-                                rx="4"
-                                fill="#f1f5f9"
-                            />
-                            {/* Bar fill */}
-                            <rect
-                                x={x}
-                                y={y}
-                                width={barWidth}
-                                height={h}
-                                rx="4"
-                                fill={`url(#${d.gradId})`}
-                            />
-                            {/* Value on top of bar */}
-                            <text
-                                x={centerX}
-                                y={y - 4}
-                                textAnchor="middle"
-                                fontSize="9.5"
-                                fontWeight="800"
-                                fill="#1e1b4b"
-                            >
-                                {d.value}
-                            </text>
-                            {/* Label below baseline */}
-                            <text
-                                x={centerX}
-                                y={bottomY + 13}
-                                textAnchor="middle"
-                                fontSize="8.5"
-                                fontWeight="700"
-                                fill="#64748b"
-                            >
-                                {d.label}
-                            </text>
-                        </g>
-                    );
-                })}
-            </svg>
+        <div className="s6-podium-grid">
+            {podiumData.map((item) => (
+                <div key={item.label} className="s6-podium-item">
+                    <div className="s6-podium-base-wrap">
+                        <div className={`s6-podium-icon-3d ${item.colorClass}`}>
+                            {item.icon}
+                        </div>
+                        <div className={`s6-podium-stage-3d ${item.colorClass}`}>
+                            <div className="s6-podium-stage-top" />
+                            <div className="s6-podium-stage-side" />
+                        </div>
+                    </div>
+                    <div className="s6-podium-count">{item.value}</div>
+                    <div className="s6-podium-label">{item.label}</div>
+                </div>
+            ))}
         </div>
     );
 }
@@ -1223,8 +1279,13 @@ function StaticSchemaModal({ isOpen, onClose, schema, tableToJavaList = [], onOp
 /* ─── Main Step 6 Component ─── */
 export default function Step6Summary({ onReachedIntervention }) {
     const { state, actions } = useWizard();
-    const { generationResult, config, analysisJobId, analysisProgress, generationJobId, reviewData: savedReviewData, analysisResult } = state;
+    const { generationResult, generationComplete, generationProgress, error, config, analysisJobId, analysisProgress, generationJobId, reviewData: savedReviewData, analysisResult, selectedObjects } = state;
     const scope = getScope(state);
+    const selectedHiddenNames = useMemo(() => new Set(
+        (savedReviewData.tables || [])
+            .filter(table => table.isHidden && selectedObjects.has(table.id))
+            .map(table => String(table.name).toLowerCase())
+    ), [savedReviewData.tables, selectedObjects]);
     const [report, setReport] = useState(null);
     const [loading, setLoading] = useState(false);
 
@@ -1356,7 +1417,7 @@ export default function Step6Summary({ onReachedIntervention }) {
             setLoading(true);
             try {
                 const repData = await getReport(targetJobId);
-                setReport(stripUiConfigTables(repData));
+                setReport(stripUiConfigTables(repData, selectedHiddenNames));
             } catch (err) {
                 console.warn('Could not load report:', err);
             }
@@ -1370,7 +1431,7 @@ export default function Step6Summary({ onReachedIntervention }) {
             }
         };
         loadReportAndFiles();
-    }, [targetJobId]);
+    }, [targetJobId, selectedHiddenNames]);
 
     // Notify parent wizard when user scrolls down to or views the Human Intervention section
     useEffect(() => {
@@ -1616,6 +1677,51 @@ export default function Step6Summary({ onReachedIntervention }) {
     const totalFilesGenerated = generationResult?.files_generated || generated.total_files || (backendFiles + frontendFiles + 1);
 
     const totalObjCount = allFuncs.length || totalObjects || 86;
+    const hasHeroObjectResults = [
+        report?.functionality_summaries,
+        report?.supportability,
+        savedReviewData?.tables,
+        savedReviewData?.queries,
+        savedReviewData?.forms,
+        savedReviewData?.reports,
+        savedReviewData?.macros,
+        savedReviewData?.modules,
+    ].some(items => Array.isArray(items) && items.length > 0);
+    const heroTotalObjectCount = hasHeroObjectResults ? allFuncs.length : null;
+    const heroAutomatedCount = hasHeroObjectResults ? automatedCount : null;
+    const heroReadinessPct = heroTotalObjectCount > 0
+        ? Math.round((heroAutomatedCount / heroTotalObjectCount) * 100)
+        : null;
+    const explicitGeneratedFileCount = [
+        generationResult?.files_generated,
+        report?.generated?.total_files,
+        generationResult?.generated?.total_files,
+    ].find(value => (
+        value !== undefined
+        && value !== null
+        && value !== ''
+        && Number.isFinite(Number(value))
+        && Number(value) >= 0
+    ));
+    const heroGeneratedFileCount = useMemo(() => {
+        if (explicitGeneratedFileCount !== undefined) return Number(explicitGeneratedFileCount);
+        if (!jobFiles || typeof jobFiles !== 'object') return null;
+        return Object.values(jobFiles).reduce((count, entries) => count + countGeneratedFiles(entries), 0);
+    }, [explicitGeneratedFileCount, jobFiles]);
+    const hasHeroMigrationData = hasHeroObjectResults || heroGeneratedFileCount > 0;
+    const hasHeroGenerationFailure = Boolean(generationProgress?.failedSteps?.length || (error && !generationComplete));
+    const heroMigrationStatus = hasHeroGenerationFailure
+        ? hasHeroMigrationData ? 'partial' : 'failed'
+        : generationComplete
+            ? 'complete'
+            : loading
+                ? 'loading'
+                : report || jobFiles !== null
+                    ? 'partial'
+                    : generationJobId
+                        ? 'loading'
+                        : 'pending';
+
     const successRate = Math.round((automatedCount / Math.max(1, totalObjCount)) * 100);
     const estimatedLoc = Math.round(backendFiles * 135 + frontendFiles * 88 + 1200);
     const backendPct = Math.max(1, Math.round((backendFiles / Math.max(1, totalFilesGenerated)) * 100));
@@ -1625,10 +1731,59 @@ export default function Step6Summary({ onReachedIntervention }) {
     // Category readiness dynamic metrics for Card 1
     const categoryReadiness = useMemo(() => {
         const categories = [
-            { key: 'TABLE', label: 'Tables', icon: '🗄️', color: '#4f46e5' },
-            { key: 'QUERY', label: 'Queries', icon: '🔍', color: '#0284c7' },
-            { key: 'FORM', label: 'Forms', icon: '📋', color: '#8b5cf6' },
-            { key: 'REPORT', label: 'Reports', icon: '📊', color: '#059669' },
+            {
+                key: 'TABLE',
+                label: 'Tables',
+                colorClass: 'purple',
+                badgeBg: '#f3e8ff',
+                icon: (
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#7c3aed" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <line x1="3" y1="9" x2="21" y2="9"/>
+                        <line x1="3" y1="15" x2="21" y2="15"/>
+                        <line x1="9" y1="3" x2="9" y2="21"/>
+                    </svg>
+                )
+            },
+            {
+                key: 'QUERY',
+                label: 'Queries',
+                colorClass: 'blue',
+                badgeBg: '#e0f2fe',
+                icon: (
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#0284c7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                    </svg>
+                )
+            },
+            {
+                key: 'FORM',
+                label: 'Forms',
+                colorClass: 'pink',
+                badgeBg: '#fce7f3',
+                icon: (
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#db2777" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <line x1="3" y1="9" x2="21" y2="9"/>
+                        <line x1="9" y1="21" x2="9" y2="9"/>
+                    </svg>
+                )
+            },
+            {
+                key: 'REPORT',
+                label: 'Reports',
+                colorClass: 'green',
+                badgeBg: '#dcfce7',
+                icon: (
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#059669" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="12" y1="20" x2="12" y2="10"/>
+                        <line x1="18" y1="20" x2="18" y2="4"/>
+                        <line x1="6" y1="20" x2="6" y2="16"/>
+                    </svg>
+                )
+            },
         ];
 
         return categories.map(cat => {
@@ -2161,7 +2316,12 @@ export default function Step6Summary({ onReachedIntervention }) {
     const handleDownload = useCallback(async () => {
         if (targetJobId) {
             if (!(await requireCredentials('download the project ZIP'))) return;
-            downloadResult(targetJobId, config.project_name);
+            try {
+                await downloadResult(targetJobId, config.project_name);
+            } catch (err) {
+                console.error('Download failed:', err);
+                alert(err?.message || 'Failed to download project ZIP. Please check that the backend is running.');
+            }
         }
     }, [targetJobId, config.project_name]);
 
@@ -2266,327 +2426,303 @@ export default function Step6Summary({ onReachedIntervention }) {
                     <span className="s6-topic-hdr-icon"><FileTextIcon /></span>
                     <h1 className="s6-dossier-title">Results</h1>
                 </div>
-                <div className="s6-dossier-header-actions">
-                    <button
-                        className="s6-hdr-btn s6-hdr-btn--view-mappings"
-                        onClick={() => setShowMappingsModal(true)}
-                    >
-                        <LayersIcon /> View Components & Mappings
-                    </button>
-                    {scope.frontend && <button
-                        className={`s6-hdr-btn s6-hdr-btn--preview ${showPreview ? 'active' : ''}`}
-                        onClick={() => setShowPreview(prev => !prev)}
-                        title={showPreview ? 'Hide UI Preview' : 'Open the generated React app UI in browser preview'}
-                    >
-                        <span style={{ fontSize: '1em' }}>⚛️</span>
-                        {showPreview ? 'Hide UI Preview' : 'Show UI Preview'}
-                    </button>}
-                    <button
-                        className="s6-hdr-btn"
-                        onClick={() => setWorkbench('sideBySide')}
-                        disabled={!targetJobId}
-                        title="Compare each Access object with the code generated from it"
-                    >
-                        <span style={{ fontSize: '1em' }}>⇆</span> Side-by-side
-                    </button>
-                    <button
-                        className="s6-hdr-btn"
-                        onClick={() => setWorkbench('git')}
-                        disabled={!targetJobId}
-                        title="Commit and push the generated project to a git repository"
-                    >
-                        <span style={{ fontSize: '1em' }}>⎇</span> Push to Git
-                    </button>
-                    <button className="s6-hdr-btn s6-hdr-btn--primary" onClick={handleDownload}>
-                        <DownloadIcon /> Download ZIP
-                    </button>
-                </div>
             </div>
             {workbench === 'sideBySide' && <SideBySidePreview jobId={targetJobId} onClose={() => setWorkbench(null)} />}
             {workbench === 'git' && (
                 <GitPushDialog jobId={targetJobId} projectName={config?.project_name} onClose={() => setWorkbench(null)} />
             )}
 
-            {/* ── UI PREVIEW PANEL (Sandpack React Preview) ── */}
-            {/* {showPreview && (
-                <div
+            {/* ── 1.5 3D MIGRATION OVERVIEW HERO BANNER ── */}
+            <HeroMigrationBanner3D
+                readinessPct={heroReadinessPct}
+                automatedCount={heroAutomatedCount}
+                totalObjCount={heroTotalObjectCount}
+                totalFilesGenerated={heroGeneratedFileCount}
+                migrationStatus={heroMigrationStatus}
+                onViewMappings={() => setShowMappingsModal(true)}
+                showPreview={showPreview}
+                onTogglePreview={() => setShowPreview(prev => !prev)}
+                hasFrontend={Boolean(scope.frontend)}
+                onSideBySide={() => setWorkbench('sideBySide')}
+                onPushToGit={() => setWorkbench('git')}
+                onDownloadZip={handleDownload}
+                hasTargetJob={Boolean(targetJobId)}
+            />
+
+            {scope.frontend && showPreview && (
+                <section
                     className="s6-ui-preview-panel"
-                    style={{
-                        marginBottom: '1.5rem',
-                        borderRadius: '16px',
-                        overflow: 'hidden',
-                        border: '1.5px solid #c7d2fe',
-                        boxShadow: '0 8px 30px -4px rgba(99,102,241,0.18)',
-                        animation: 'fadeIn 0.25s ease-out'
-                    }}
-                > */}
-                    {/* Panel Header */}
-                    {/* <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '0.85rem 1.25rem',
-                        background: 'linear-gradient(90deg, #4f46e5 0%, #0ea5e9 100%)',
-                        color: '#fff'
-                    }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                            <span style={{ fontSize: '1.25rem' }}>⚛️</span>
-                            <div>
-                                <div style={{ fontWeight: 800, fontSize: '0.95rem', letterSpacing: '-0.01em' }}>
-                                    Live Generated UI Preview
-                                </div>
-                                <div style={{ fontSize: '0.72rem', opacity: 0.85, marginTop: '1px' }}>
-                                    Running the exact React 19 files produced by this migration job
-                                </div>
+                    aria-label="Generated UI preview"
+                    style={{ marginBottom: '1.25rem' }}
+                >
+                    {detectFrontendFramework({
+                        configFramework: config?.frontend_framework,
+                        jobFramework: generationResult?.frontend_framework,
+                    }) === 'angular' ? (
+                        <AngularPreview jobId={targetJobId} />
+                    ) : (
+                        <ReactPreview jobId={targetJobId} />
+                    )}
+                </section>
+            )}
+
+            {/* ── 2. EXECUTIVE SUMMARY CHARTS ROW (3D GLASSMORPHISM DASHBOARD) ── */}
+            <div className="r3d-grid">
+                {/* Card 1: TRANSLATION READINESS */}
+                <div className="r3d-glass-card">
+                    <div className="r3d-card-hdr">
+                        <div className="r3d-card-title-wrap">
+                            <div className="r3d-hdr-icon purple">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                                    <polyline points="2 17 12 22 22 17"/>
+                                    <polyline points="2 12 12 17 22 12"/>
+                                </svg>
                             </div>
+                            <h3 className="r3d-card-title">Translation Readiness</h3>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    const url = targetJobId
-                                        ? `${window.location.origin}/preview/${targetJobId}`
-                                        : `${window.location.origin}/preview`;
-                                    window.open(url, '_blank', 'noopener,noreferrer');
-                                }}
-                                style={{
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '0.4rem',
-                                    padding: '0.45rem 0.9rem',
-                                    borderRadius: '8px',
-                                    border: '1px solid rgba(255,255,255,0.35)',
-                                    background: 'rgba(255,255,255,0.15)',
-                                    color: '#fff',
-                                    fontSize: '0.78rem',
-                                    fontWeight: 700,
-                                    cursor: 'pointer',
-                                    backdropFilter: 'blur(4px)',
-                                    transition: 'background 0.15s ease'
-                                }}
-                                title="Open UI in new browser tab"
-                            >
-                                <span>🔗</span> Open in New Tab
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setShowPreview(false)}
-                                style={{
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    width: '32px',
-                                    height: '32px',
-                                    borderRadius: '8px',
-                                    border: '1px solid rgba(255,255,255,0.3)',
-                                    background: 'rgba(255,255,255,0.15)',
-                                    color: '#fff',
-                                    cursor: 'pointer'
-                                }}
-                                title="Close preview"
-                                aria-label="Close preview"
-                            >
-                                <XIcon />
-                            </button>
-                        </div>
-                    </div> */}
-
-                    {/* ReactPreview sandpack component */}
-                    {scope.frontend && <ReactPreview jobId={targetJobId} />}
-                {/* </div>
-            )} */}
-
-            {/* ── 2. EXECUTIVE SUMMARY CHARTS ROW (EXISTING SPACE) ── */}
-            <div className="s6-summary-charts-grid">
-                {/* Card 1: TRANSLATION READINESS (PIE / DONUT CHART) */}
-                <div className="s6-summary-chart-card">
-                    <div className="s6-chart-card-hdr">
-                        <div className="s6-chart-card-title">
-                            <span className="s6-pulse-indicator success"></span>
-                            <span>Translation Readiness</span>
-                        </div>
-                        <span className="s6-chart-card-sub" style={{ color: '#059669', borderColor: '#a7f3d0', background: '#ecfdf5' }}>
+                        <span className="r3d-status-badge green">
                             {automatedCount} of {totalObjCount} Objects
                         </span>
                     </div>
 
-                    <div className="s6-merged-card-body">
-                        {/* Top: Donut Chart + Main Metrics & Badges */}
-                        <div className="s6-readiness-top-row">
-                            <div className="s6-pie-chart-wrap">
-                                <TranslationReadinessPie
-                                    automated={automatedCount}
-                                    review={reviewCount}
-                                    manual={manualCount}
-                                    total={totalObjCount}
+                    <div className="r3d-readiness-top">
+                        <ReadinessProgressRing3D
+                            automated={automatedCount}
+                            review={reviewCount}
+                            manual={manualCount}
+                            total={totalObjCount}
+                        />
+
+                        <div className="r3d-readiness-metrics">
+                            <div className="r3d-metric-row">
+                                <span className="r3d-metric-big">{automatedCount}</span>
+                                <span className="r3d-metric-denom">/ {totalObjCount}</span>
+                                <span className="r3d-metric-sub">Components converted to modern stack</span>
+                            </div>
+
+                            <div className="r3d-hbar-track">
+                                <div
+                                    className="r3d-hbar-seg auto"
+                                    style={{ width: `${totalObjCount > 0 ? Math.round((automatedCount / totalObjCount) * 100) : 0}%` }}
+                                    title={`Auto: ${automatedCount}`}
+                                />
+                                <div
+                                    className="r3d-hbar-seg review"
+                                    style={{ width: `${totalObjCount > 0 ? Math.round((reviewCount / totalObjCount) * 100) : 0}%` }}
+                                    title={`Review: ${reviewCount}`}
+                                />
+                                <div
+                                    className="r3d-hbar-seg manual"
+                                    style={{ width: `${totalObjCount > 0 ? Math.round((manualCount / totalObjCount) * 100) : 0}%` }}
+                                    title={`Manual: ${manualCount}`}
                                 />
                             </div>
 
-                            {/* Combined Old Content + Shortened Compact Badges */}
-                            <div className="s6-pie-details-wrap">
-                                <div className="s6-metric-big-wrap">
-                                    <span className="s6-metric-big-val">{automatedCount}</span>
-                                    <span className="s6-metric-big-denom">/ {totalObjCount}</span>
-                                    <span className="s6-metric-pct-tag success">{successRate}% Ready</span>
+                            <div className="r3d-pills-row">
+                                <div className="r3d-status-pill auto" title="Automated code ready">
+                                    <span className="r3d-pill-icon">✓</span>
+                                    <span>Auto</span>
+                                    <strong>{automatedCount}</strong>
                                 </div>
-                                <div className="s6-metric-subtext">Components converted to modern stack</div>
-
-                                {/* Stacked progress distribution bar */}
-                                <div className="s6-readiness-stacked-bar">
-                                    <div className="s6-meter-seg" style={{ width: `${Math.round((automatedCount / Math.max(1, totalObjCount)) * 100)}%`, background: '#10b981' }} title={`Auto: ${automatedCount}`} />
-                                    <div className="s6-meter-seg" style={{ width: `${Math.round((reviewCount / Math.max(1, totalObjCount)) * 100)}%`, background: '#f59e0b' }} title={`Review: ${reviewCount}`} />
-                                    <div className="s6-meter-seg" style={{ width: `${Math.round((manualCount / Math.max(1, totalObjCount)) * 100)}%`, background: '#94a3b8' }} title={`Manual: ${manualCount}`} />
+                                <div className="r3d-status-pill review" title="Requires developer review">
+                                    <span className="r3d-pill-icon">!</span>
+                                    <span>Review</span>
+                                    <strong>{reviewCount}</strong>
                                 </div>
-
-                                <div className="s6-pie-compact-badges">
-                                    <div className="s6-compact-pill auto" title="Automated code ready for deployment">
-                                        <span className="s6-pie-dot" style={{ background: '#10b981' }}></span>
-                                        <span className="s6-pill-label">Auto</span>
-                                        <strong className="s6-pill-val">{automatedCount}</strong>
-                                    </div>
-                                    <div className="s6-compact-pill review" title="Requires developer review">
-                                        <span className="s6-pie-dot" style={{ background: '#f59e0b' }}></span>
-                                        <span className="s6-pill-label">Review</span>
-                                        <strong className="s6-pill-val">{reviewCount}</strong>
-                                    </div>
-                                    <div className="s6-compact-pill manual" title="Manual implementation tasks">
-                                        <span className="s6-pie-dot" style={{ background: '#94a3b8' }}></span>
-                                        <span className="s6-pill-label">Manual</span>
-                                        <strong className="s6-pill-val">{manualCount}</strong>
-                                    </div>
+                                <div className="r3d-status-pill manual" title="Manual implementation tasks">
+                                    <span className="r3d-pill-icon">⚙</span>
+                                    <span>Manual</span>
+                                    <strong>{manualCount}</strong>
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        {/* Bottom: Readiness by Category (Symmetrically fills up Card 1 matching Card 2's Bar Chart) */}
-                        <div className="s6-readiness-bottom-wrap">
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
-                                <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-                                    Conversion Readiness by Category
-                                </span>
-                                <span style={{ fontSize: '0.62rem', fontWeight: 700, color: '#059669', background: '#ecfdf5', padding: '0.08rem 0.45rem', borderRadius: '999px', border: '1px solid #a7f3d0' }}>
-                                    High Parity
-                                </span>
-                            </div>
-
-                            <div className="s6-category-readiness-grid">
-                                {categoryReadiness.map(cat => (
-                                    <div key={cat.key} className="s6-cat-readiness-tile">
-                                        <div className="s6-cat-tile-top">
-                                            <span style={{ fontSize: '0.85rem' }}>{cat.icon}</span>
-                                            <span className="s6-cat-tile-label">{cat.label}</span>
-                                            <strong className="s6-cat-tile-pct" style={{ color: cat.pct >= 90 ? '#059669' : (cat.pct >= 60 ? '#4338ca' : '#d97706') }}>
-                                                {cat.pct}%
-                                            </strong>
-                                        </div>
-                                        <div className="s6-cat-tile-bar-bg">
-                                            <div
-                                                className="s6-cat-tile-bar-fill"
-                                                style={{
-                                                    width: `${cat.pct}%`,
-                                                    background: cat.pct >= 90 ? '#10b981' : (cat.pct >= 60 ? '#6366f1' : '#f59e0b')
-                                                }}
-                                            />
-                                        </div>
-                                        <div className="s6-cat-tile-sub">
-                                            {cat.autoCount} of {cat.total} ready
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
+                    <div className="r3d-cat-container">
+                        <div className="r3d-cat-hdr">
+                            <span className="r3d-cat-hdr-title">Conversion Readiness by Category</span>
+                            <span className="r3d-status-badge green" style={{ fontSize: '0.64rem', padding: '0.12rem 0.55rem' }}>
+                                {successRate >= 85 ? 'High Parity' : successRate >= 50 ? 'Partial Parity' : 'Needs Review'}
+                            </span>
+                        </div>
+                        <div className="r3d-cat-grid">
+                            {categoryReadiness.map(cat => (
+                                <CategoryReadinessCard key={cat.key} category={cat} />
+                            ))}
                         </div>
                     </div>
                 </div>
 
-                {/* Card 2: CODEBASE DELIVERABLES & SOURCE OBJECTS (MERGED CARD WITH BAR CHART) */}
-                <div className="s6-summary-chart-card">
-                    <div className="s6-chart-card-hdr">
-                        <div className="s6-chart-card-title">
-                            <FolderIcon />
-                            <span>Codebase Deliverables & Source Objects</span>
+                {/* Card 2: CODEBASE DELIVERABLES & SOURCE OBJECTS */}
+                <div className="r3d-glass-card">
+                    <div className="r3d-card-hdr">
+                        <div className="r3d-card-title-wrap">
+                            <div className="r3d-hdr-icon indigo">
+                                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                                </svg>
+                            </div>
+                            <h3 className="r3d-card-title">Codebase Deliverables & Source Objects</h3>
                         </div>
-                        <span className="s6-chart-card-sub" style={{ color: '#4338ca', borderColor: '#c7d2fe', background: '#eef2ff' }}>
+                        <span className="r3d-status-badge purple">
                             {formatNumber(totalFilesGenerated)} Generated Files
                         </span>
                     </div>
 
-                    <div className="s6-merged-card-body">
-                        {/* 3-Tier Deliverable Mini Cards */}
-                        <div className="s6-tier-cards-row" style={{ marginTop: 0 }}>
-                            <div className="s6-tier-mini-card backend">
-                                <div className="s6-tier-mini-top">
-                                    <span className="s6-tier-mini-icon">☕</span>
-                                    <span className="s6-tier-mini-title">Backend</span>
-                                </div>
-                                <div className="s6-tier-mini-count">{backendFiles} <small>files</small></div>
-                                <div className="s6-tier-mini-sub">Spring Boot 4.1</div>
-                            </div>
+                    <div className="r3d-tech-row">
+                        <DeliverableTechCard
+                            variant="backend"
+                            title="Backend"
+                            count={backendFiles}
+                            unit="files"
+                            techLabel={config?.spring_boot_version ? `Spring Boot ${config.spring_boot_version}` : 'Spring Boot 4.1'}
+                            icon={(
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M2 17l10 5 10-5M2 12l10 5 10-5M12 2L2 7l10 5 10-5" />
+                                </svg>
+                            )}
+                        />
+                        <DeliverableTechCard
+                            variant="frontend"
+                            title="Frontend"
+                            count={frontendFiles}
+                            unit="files"
+                            techLabel="React 19 + Vite"
+                            icon={(
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="2.2">
+                                    <circle cx="12" cy="12" r="2.5" fill="#fff" />
+                                    <ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(30 12 12)" />
+                                    <ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(-30 12 12)" />
+                                </svg>
+                            )}
+                        />
+                        <DeliverableTechCard
+                            variant="database"
+                            title="Database"
+                            count={Math.max(0, totalFilesGenerated - backendFiles - frontendFiles) || 1}
+                            unit={Math.max(0, totalFilesGenerated - backendFiles - frontendFiles) === 1 ? 'script' : 'scripts'}
+                            techLabel="PostgreSQL DDL"
+                            icon={(
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" strokeWidth="2.4">
+                                    <ellipse cx="12" cy="6" rx="8" ry="3" />
+                                    <path d="M4 6v6c0 1.65 3.58 3 8 3s8-1.35 8-3V6" />
+                                    <path d="M4 12v6c0 1.65 3.58 3 8 3s8-1.35 8-3v-6" />
+                                </svg>
+                            )}
+                        />
+                    </div>
 
-                            <div className="s6-tier-mini-card frontend">
-                                <div className="s6-tier-mini-top">
-                                    <span className="s6-tier-mini-icon">⚛️</span>
-                                    <span className="s6-tier-mini-title">Frontend</span>
-                                </div>
-                                <div className="s6-tier-mini-count">{frontendFiles} <small>files</small></div>
-                                <div className="s6-tier-mini-sub">React 19 + Vite</div>
-                            </div>
-
-                            <div className="s6-tier-mini-card database">
-                                <div className="s6-tier-mini-top">
-                                    <span className="s6-tier-mini-icon">🗄️</span>
-                                    <span className="s6-tier-mini-title">Database</span>
-                                </div>
-                                <div className="s6-tier-mini-count">1 <small>script</small></div>
-                                <div className="s6-tier-mini-sub">PostgreSQL DDL</div>
-                            </div>
+                    <div className="r3d-podium-section">
+                        <div className="r3d-podium-hdr">
+                            <span className="r3d-podium-hdr-title">Source Access Objects</span>
+                            <span className="r3d-podium-hdr-total">{totalObjCount} Total Migrated</span>
                         </div>
-
-                        {/* Source Access Objects Bar Chart */}
-                        <div className="s6-bar-chart-wrap">
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.15rem' }}>
-                                <span style={{ fontSize: '0.65rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-                                    Source Access Objects
-                                </span>
-                                <span style={{ fontSize: '0.64rem', fontWeight: 700, color: '#64748b' }}>
-                                    {totalObjCount} Total Migrated
-                                </span>
-                            </div>
-                            <AccessObjectsBarChart
-                                tables={stats.tables || 15}
-                                queries={stats.queries || 27}
-                                forms={stats.forms || 13}
-                                reports={stats.reports || 6}
+                        <div className="r3d-podiums-grid">
+                            <SourceObjectPodium3D
+                                label="Tables"
+                                value={stats.tables ?? 0}
+                                colorClass="purple"
+                                icon={(
+                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                        <line x1="3" y1="9" x2="21" y2="9"/>
+                                        <line x1="3" y1="15" x2="21" y2="15"/>
+                                        <line x1="9" y1="3" x2="9" y2="21"/>
+                                    </svg>
+                                )}
                             />
+                            <SourceObjectPodium3D
+                                label="Queries"
+                                value={stats.queries ?? 0}
+                                colorClass="blue"
+                                icon={(
+                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                        <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                                        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                                        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                                    </svg>
+                                )}
+                            />
+                            <SourceObjectPodium3D
+                                label="Forms"
+                                value={stats.forms ?? 0}
+                                colorClass="pink"
+                                icon={(
+                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                        <line x1="3" y1="9" x2="21" y2="9"/>
+                                        <line x1="9" y1="21" x2="9" y2="9"/>
+                                    </svg>
+                                )}
+                            />
+                            <SourceObjectPodium3D
+                                label="Reports"
+                                value={stats.reports ?? 0}
+                                colorClass="green"
+                                icon={(
+                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                        <line x1="12" y1="20" x2="12" y2="10"/>
+                                        <line x1="18" y1="20" x2="18" y2="4"/>
+                                        <line x1="6" y1="20" x2="6" y2="16"/>
+                                    </svg>
+                                )}
+                            />
+                            {(stats.macros ?? 0) > 0 && (
+                                <SourceObjectPodium3D
+                                    label="Macros"
+                                    value={stats.macros}
+                                    colorClass="amber"
+                                    icon={(
+                                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                                        </svg>
+                                    )}
+                                />
+                            )}
+                            {(stats.vbaModules ?? 0) > 0 && (
+                                <SourceObjectPodium3D
+                                    label="VBA Modules"
+                                    value={stats.vbaModules}
+                                    colorClass="indigo"
+                                    icon={(
+                                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                            <polyline points="16 18 22 12 16 6"/>
+                                            <polyline points="8 6 2 12 8 18"/>
+                                        </svg>
+                                    )}
+                                />
+                            )}
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* ── 3. UNIFIED TARGET ARCHITECTURE TABLE (COMBINED EXECUTIVE ARCHITECTURE & STACK TIERS) ── */}
-            <div className="s6-unified-arch-box">
-                <div className="s6-unified-arch-hdr">
-                    <div className="s6-unified-arch-hdr-left">
-                        <div className="s6-arch-hdr-icon-box">
+            {/* ── 3. UNIFIED TARGET ARCHITECTURE TABLE (3D GLASSMORPHISM) ── */}
+            <div className="r3d-arch-box">
+                <div className="r3d-arch-hdr">
+                    <div className="r3d-arch-hdr-left">
+                        <div className="r3d-arch-hdr-icon">
                             <ServerIcon />
                         </div>
                         <div>
-                            <h3 className="s6-unified-arch-title">TARGET ENTERPRISE ARCHITECTURE</h3>
-                            <p className="s6-unified-arch-sub">Java 25 & React 19 layered modern architecture</p>
+                            <h3 className="r3d-arch-title">Target Enterprise Architecture</h3>
+                            <p className="r3d-arch-sub">
+                                Java {config?.java_version || '25'} &amp; React {config?.react_version || '19'} layered modern architecture
+                            </p>
                         </div>
                     </div>
 
-                    <div className="s6-unified-arch-hdr-right">
-                        <div className="s6-arch-meta-pill">
-                            <span className="s6-arch-meta-lbl">Package:</span>
-                            <code>{config?.base_package || 'com.generated.app'}</code>
-                            <CopyButton text={config?.base_package || 'com.generated.app'} />
-                        </div>
+                    <div className="r3d-arch-pkg-pill">
+                        <span>Package:</span>
+                        <code>{config?.base_package || 'com.generated.app'}</code>
+                        <CopyButton text={config?.base_package || 'com.generated.app'} />
                     </div>
                 </div>
 
                 {/* Unified Single Table for Frontend, Backend, and Database */}
-                <div className="s6-arch-table-wrap">
-                    <table className="s6-arch-table">
+                <div className="r3d-arch-table-wrap">
+                    <table className="r3d-arch-table">
                         <thead>
                             <tr>
                                 <th style={{ width: '14%' }}>Tier / Layer</th>
@@ -2608,8 +2744,20 @@ export default function Step6Summary({ onReachedIntervention }) {
                                     </div>
                                 </td>
                                 <td>
-                                    <div className="s6-arch-tech-name">React 19 SPA</div>
-                                    <div className="s6-arch-tech-sub">Vite 6 Fast HMR · Responsive UI</div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                                        <svg viewBox="-11.5 -10.23174 23 20.46348" width="24" height="24" fill="none">
+                                            <circle cx="0" cy="0" r="2.05" fill="#00d8ff"/>
+                                            <g stroke="#00d8ff" strokeWidth="1" fill="none">
+                                                <ellipse rx="11" ry="4.2"/>
+                                                <ellipse rx="11" ry="4.2" transform="rotate(60)"/>
+                                                <ellipse rx="11" ry="4.2" transform="rotate(120)"/>
+                                            </g>
+                                        </svg>
+                                        <div>
+                                            <div className="s6-arch-tech-name">React 19 SPA</div>
+                                            <div className="s6-arch-tech-sub">Vite 6 Fast HMR · Responsive UI</div>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td>
                                     <div className="s6-port-badge">
@@ -2682,8 +2830,16 @@ export default function Step6Summary({ onReachedIntervention }) {
                                     </div>
                                 </td>
                                 <td>
-                                    <div className="s6-arch-tech-name">Spring Boot 4.1</div>
-                                    <div className="s6-arch-tech-sub">Java 25 LTS · Layered REST API</div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                                        <svg viewBox="0 0 24 24" width="24" height="24">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="#2e7d32"/>
+                                            <path d="M12 5c-3.87 0-7 3.13-7 7s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm-1 11.5v-9l6 4.5-6 4.5z" fill="#ffffff"/>
+                                        </svg>
+                                        <div>
+                                            <div className="s6-arch-tech-name">Spring Boot 4.1</div>
+                                            <div className="s6-arch-tech-sub">Java 25 LTS · Layered REST API</div>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td>
                                     <div className="s6-port-badge">
@@ -2756,8 +2912,15 @@ export default function Step6Summary({ onReachedIntervention }) {
                                     </div>
                                 </td>
                                 <td>
-                                    <div className="s6-arch-tech-name">PostgreSQL 18</div>
-                                    <div className="s6-arch-tech-sub">Single Unified Schema · Relational DDL</div>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                                        <svg viewBox="0 0 24 24" width="24" height="24">
+                                            <path fill="#336791" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14.5c0 .28-.22.5-.5.5s-.5-.22-.5-.5v-4c0-.28.22-.5.5-.5s.5.22.5.5v4zm3-2c0 .28-.22.5-.5.5s-.5-.22-.5-.5v-2c0-.28.22-.5.5-.5s.5.22.5.5v2z"/>
+                                        </svg>
+                                        <div>
+                                            <div className="s6-arch-tech-name">PostgreSQL 18</div>
+                                            <div className="s6-arch-tech-sub">Single Unified Schema · Relational DDL</div>
+                                        </div>
+                                    </div>
                                 </td>
                                 <td>
                                     <div className="s6-port-badge">
@@ -2877,108 +3040,29 @@ export default function Step6Summary({ onReachedIntervention }) {
                 </div>
             </div>
 
-            {targetJobId && <VerificationPanel jobId={targetJobId} />}
+            {/* ── 4. RESULTS BANNER ── */}
+            <div className="r3d-banner-shell">
+                <div className="r3d-left-col">
+                    {targetJobId && <FunctionalVerificationCard jobId={targetJobId} />}
 
-            {/* ── 4. HUMAN INTERVENTION (FULL WIDTH & PROMINENT) ── */}
-            <div id="s6-human-intervention" className="s6-section-box s6-human-intervention-box s6-human-intervention-box--full">
-                <div className="s6-box-header">
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', flexWrap: 'wrap', gap: '0.75rem' }}>
-                        <div>
-                            <div className="s6-box-title-row">
-                                <span className="s6-topic-hdr-icon amber"><ToolIcon /></span>
-                                <h3>Human intervention</h3>
-                                <span className="s6-open-badge">{interventionItems.length} open</span>
-                            </div>
-                            <p className="s6-box-subtitle">Focused tasks and review items remaining before production deployment.</p>
-                            <div style={{ display: 'flex', gap: '10px', marginTop: '10px', flexWrap: 'wrap' }}>
-                                {filesToRemove.length > 0 && (
-                                    <button 
-                                        type="button" 
-                                        onClick={handleRemoveFiles}
-                                        disabled={isRemovingFiles}
-                                        style={{ padding: '6px 12px', background: '#ef4444', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                                    >
-                                        <span>🗑️</span> {isRemovingFiles ? 'Removing...' : `Remove Selected Files (${filesToRemove.length})`}
-                                    </button>
-                                )}
-                                {removedFiles.length > 0 && (
-                                    <>
-                                        <button 
-                                            type="button" 
-                                            onClick={() => setShowRemovedModal(true)}
-                                            style={{ padding: '6px 12px', background: '#e2e8f0', color: '#334155', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                                        >
-                                            <span>👀</span> View Removed Files ({removedFiles.length})
-                                        </button>
-                                        <button 
-                                            type="button" 
-                                            onClick={handleDownloadRemoved}
-                                            style={{ padding: '6px 12px', background: '#e2e8f0', color: '#334155', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                                        >
-                                            <span>📦</span> Download Removed Files (ZIP)
-                                        </button>
-                                        <button 
-                                            type="button" 
-                                            onClick={handleDownloadRefined}
-                                            style={{ padding: '6px 12px', background: '#4f46e5', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-                                        >
-                                            <span>⬇️</span> Refined Download Zip
-                                        </button>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Priority Filter Bar for Human Intervention */}
-                        <div className="s6-filter-bar-compact">
-                            <div className="s6-filter-tabs">
-                                <button
-                                    type="button"
-                                    className={`s6-tab-btn ${interventionFilter === 'ALL' ? 'active' : ''}`}
-                                    onClick={() => setInterventionFilter('ALL')}
-                                >
-                                    All ({interventionItems.length})
-                                </button>
-                                {highCount > 0 && (
-                                    <button
-                                        type="button"
-                                        className={`s6-tab-btn ${interventionFilter === 'HIGH' ? 'active' : ''}`}
-                                        onClick={() => setInterventionFilter('HIGH')}
-                                    >
-                                        High Priority ({highCount})
-                                    </button>
-                                )}
-                                {medCount > 0 && (
-                                    <button
-                                        type="button"
-                                        className={`s6-tab-btn ${interventionFilter === 'MEDIUM' ? 'active' : ''}`}
-                                        onClick={() => setInterventionFilter('MEDIUM')}
-                                    >
-                                        Medium Priority ({medCount})
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="s6-intervention-scroll-wrap" style={{ marginTop: '0.75rem' }}>
-                    <div className="s6-intervention-stack">
-                        {filteredInterventionItems.length > 0 ? (
-                            filteredInterventionItems.map((item, i) => (
-                                <InterventionItemCard
-                                    key={item.id || i}
-                                    item={item}
-                                    onPreviewFile={handleOpenFilePreview}
-                                    filesToRemove={filesToRemove}
-                                    removedFiles={removedFiles}
-                                    onToggleRemove={toggleFileRemoval}
-                                />
-                            ))
-                        ) : (
-                            <div className="s6-empty-text">No tasks in this priority category</div>
-                        )}
-                    </div>
+                    <HumanInterventionPanel
+                        interventionItems={interventionItems}
+                        filteredInterventionItems={filteredInterventionItems}
+                        interventionFilter={interventionFilter}
+                        onFilterChange={setInterventionFilter}
+                        highCount={highCount}
+                        medCount={medCount}
+                        lowCount={interventionItems.filter(i => (i.severity || '').toLowerCase() === 'low').length}
+                        onPreviewFile={handleOpenFilePreview}
+                        filesToRemove={filesToRemove}
+                        removedFiles={removedFiles}
+                        onToggleRemove={toggleFileRemoval}
+                        isRemovingFiles={isRemovingFiles}
+                        onRemoveFiles={handleRemoveFiles}
+                        onShowRemovedModal={() => setShowRemovedModal(true)}
+                        onDownloadRemoved={handleDownloadRemoved}
+                        onDownloadRefined={handleDownloadRefined}
+                    />
                 </div>
             </div>
 

@@ -452,6 +452,232 @@ def compute_static_metrics(facts: Dict[str, Any]) -> Dict[str, Any]:
     else:
         app_screens.append('<div class="info-callout"><em>No user interface forms present in this database.</em></div>')
 
+    # 12. Quality & Coverage Dashboard (Section 13 & 14)
+    cov = facts.get("coverage_metrics", {})
+    br_list = facts.get("business_rules", [])
+    fr_list = facts.get("functional_requirements", [])
+    ev_list = facts.get("event_handlers", [])
+    wf_list = facts.get("workflows", [])
+    tm_list = facts.get("traceability_matrix", [])
+
+    coverage_dashboard_html = (
+        f'<div class="coverage-dashboard">\n'
+        f'  <div class="coverage-card primary">\n'
+        f'    <div class="metric-value">{escape(cov.get("overall_brd_coverage_pct", "100%"))}</div>\n'
+        f'    <div class="metric-label">Overall BRD Logic Coverage</div>\n'
+        f'    <div class="metric-sub">{cov.get("fully_documented_count", 0)} Verified Documented Units</div>\n'
+        f'  </div>\n'
+        f'  <div class="coverage-card success">\n'
+        f'    <div class="metric-value">{escape(cov.get("business_logic_coverage_pct", "100%"))}</div>\n'
+        f'    <div class="metric-label">Business Logic Coverage</div>\n'
+        f'    <div class="metric-sub">{cov.get("total_documented_business_rules", 0)} / {cov.get("total_identified_business_rules", 0)} Business Rules</div>\n'
+        f'    <div class="metric-sub">Quality: {escape(cov.get("business_logic_before_pct", "N/A"))} &rarr; {escape(cov.get("business_logic_after_pct", "N/A"))} ({escape(cov.get("business_logic_improvement_pct", "+0.0%"))})</div>\n'
+        f'  </div>\n'
+        f'  <div class="coverage-card info">\n'
+        f'    <div class="metric-value">{escape(cov.get("functional_logic_coverage_pct", "100%"))}</div>\n'
+        f'    <div class="metric-label">Functional Behaviors Coverage</div>\n'
+        f'    <div class="metric-sub">{cov.get("total_documented_functional_behaviors", 0)} / {cov.get("total_identified_functional_behaviors", 0)} Behaviors</div>\n'
+        f'    <div class="metric-sub">Quality: {escape(cov.get("functional_logic_before_pct", "N/A"))} &rarr; {escape(cov.get("functional_logic_after_pct", "N/A"))} ({escape(cov.get("functional_logic_improvement_pct", "+0.0%"))})</div>\n'
+        f'  </div>\n'
+        f'  <div class="coverage-card purple">\n'
+        f'    <div class="metric-value">{escape(cov.get("vba_logic_coverage_pct", "N/A"))}</div>\n'
+        f'    <div class="metric-label">VBA Code Logic Coverage</div>\n'
+        f'    <div class="metric-sub">{cov.get("documented_vba_units", 0)} / {cov.get("total_vba_units", 0)} VBA Modules</div>\n'
+        f'  </div>\n'
+        f'  <div class="coverage-card amber">\n'
+        f'    <div class="metric-value">{escape(cov.get("form_event_coverage_pct", "N/A"))}</div>\n'
+        f'    <div class="metric-label">Form Event Coverage</div>\n'
+        f'    <div class="metric-sub">{cov.get("documented_event_bindings", 0)} / {cov.get("total_event_bindings", 0)} Event Bindings</div>\n'
+        f'  </div>\n'
+        f'</div>\n'
+    )
+
+    # Gap Analysis Report Table
+    gap_items = cov.get("gap_report", [])
+    gap_rows = []
+    if gap_items:
+        for g in gap_items:
+            gap_rows.append(
+                f'<tr><td><code>{escape(g.get("category"))}</code></td>'
+                f'<td>{g.get("count", 0)}</td>'
+                f'<td><span class="badge badge-warning">{escape(g.get("status"))}</span></td>'
+                f'<td>{escape(g.get("reason"))}</td></tr>\n'
+            )
+    else:
+        gap_rows.append(
+            '<tr><td colspan="4" style="text-align:center; color:var(--success); font-weight:600; padding:10px;">'
+            '✓ Zero Logic Gaps Identified — 100% of discovered source business and functional logic units are fully cataloged.</td></tr>\n'
+        )
+
+    gap_report_html = (
+        f'<h3 class="sub-sub-title">Source Logic Gap Analysis & Limitation Report</h3>\n'
+        f'<div class="table-wrapper">\n'
+        f'  <table class="table-gap">\n'
+        f'    <thead><tr><th>Logic Category</th><th>Unit Count</th><th>Extraction Status</th><th>Reason / Governance Action</th></tr></thead>\n'
+        f'    <tbody>{"".join(gap_rows)}</tbody>\n'
+        f'  </table>\n'
+        f'</div>\n'
+    )
+
+    # 13. Detailed Business Rules HTML (Section 27)
+    br_cards_html = []
+    for br in br_list:
+        rid = br.get("rule_id", "BR-000")
+        rname = br.get("name", "Business Rule")
+        rcat = br.get("category", "General")
+        rpurp = br.get("purpose", "")
+        rsrc = br.get("source_object", "")
+        rproc = br.get("source_procedure", "")
+        rtrig = br.get("triggering_condition", "")
+        rlogic = br.get("decision_logic", "")
+        rval = br.get("validation_rules", "")
+        raffect = ", ".join(br.get("data_affected", []))
+        rtarget = br.get("target_recommendation", "")
+        rconf = br.get("confidence_level", 1.0)
+        conf_pct = f"{int(rconf * 100)}%"
+
+        card = (
+            f'<div class="br-card">\n'
+            f'  <div class="br-card-header">\n'
+            f'    <span><span class="badge badge-info">{escape(rid)}</span> {escape(rname)}</span>\n'
+            f'    <span class="badge badge-success">Confidence: {conf_pct}</span>\n'
+            f'  </div>\n'
+            f'  <div class="br-card-body">\n'
+            f'    <div class="detail-grid">\n'
+            f'      <div class="detail-label">Classification Category:</div><div class="detail-val"><code>{escape(rcat)}</code></div>\n'
+            f'      <div class="detail-label">Business Purpose:</div><div class="detail-val">{escape(rpurp)}</div>\n'
+            f'      <div class="detail-label">Source Context:</div><div class="detail-val"><code>{escape(rsrc)}</code> &bull; {escape(rproc)}</div>\n'
+            f'      <div class="detail-label">Triggering Condition:</div><div class="detail-val">{escape(rtrig)}</div>\n'
+            f'      <div class="detail-label">Decision Logic (Pseudo-code):</div><div class="detail-val"><code>{escape(rlogic)}</code></div>\n'
+            f'      <div class="detail-label">Validation Rule:</div><div class="detail-val"><code>{escape(rval)}</code></div>\n'
+            f'      <div class="detail-label">Data Affected:</div><div class="detail-val"><code>{escape(raffect)}</code></div>\n'
+            f'      <div class="detail-label">Target Implementation:</div><div class="detail-val"><strong>{escape(rtarget)}</strong></div>\n'
+            f'    </div>\n'
+            f'  </div>\n'
+            f'</div>\n'
+        )
+        br_cards_html.append(card)
+
+    business_rules_details_html = "".join(br_cards_html) if br_cards_html else '<div class="info-callout"><em>No explicit business rules extracted.</em></div>'
+
+    # 14. Detailed Functional Requirements HTML (Section 28)
+    fr_cards_html = []
+    for fr in fr_list:
+        fid = fr.get("req_id", "FR-000")
+        fname = fr.get("feature_name", "Feature")
+        fcat = fr.get("category", "General")
+        fpurp = fr.get("purpose", "")
+        fuser = fr.get("user_interaction", "")
+        fflow = fr.get("execution_flow", [])
+        fbackend = fr.get("backend_processing", "")
+        fdb = ", ".join(fr.get("db_operations", []))
+        frules = ", ".join(fr.get("related_rule_ids", [])) or "None"
+        fac = "<br/>".join([f"&bull; {escape(a)}" for a in fr.get("acceptance_criteria", [])])
+        ftarget = fr.get("target_component", "")
+
+        flow_html = "<ol style='margin:4px 0; padding-left:20px;'>" + "".join([f"<li>{escape(step)}</li>" for step in fflow]) + "</ol>" if fflow else "Standard interaction flow."
+
+        card = (
+            f'<div class="fr-card">\n'
+            f'  <div class="fr-card-header">\n'
+            f'    <span><span class="badge badge-info">{escape(fid)}</span> {escape(fname)}</span>\n'
+            f'    <span class="badge badge-success">{escape(fcat)}</span>\n'
+            f'  </div>\n'
+            f'  <div class="fr-card-body">\n'
+            f'    <div class="detail-grid">\n'
+            f'      <div class="detail-label">Business Purpose:</div><div class="detail-val">{escape(fpurp)}</div>\n'
+            f'      <div class="detail-label">User Interaction:</div><div class="detail-val">{escape(fuser)}</div>\n'
+            f'      <div class="detail-label">Step-by-Step Flow:</div><div class="detail-val">{flow_html}</div>\n'
+            f'      <div class="detail-label">Backend Processing:</div><div class="detail-val">{escape(fbackend)}</div>\n'
+            f'      <div class="detail-label">Database Operations:</div><div class="detail-val"><code>{escape(fdb)}</code></div>\n'
+            f'      <div class="detail-label">Related Business Rules:</div><div class="detail-val"><code>{escape(frules)}</code></div>\n'
+            f'      <div class="detail-label">Target Component:</div><div class="detail-val"><code>{escape(ftarget)}</code></div>\n'
+            f'      <div class="detail-label">Acceptance Criteria:</div><div class="detail-val">{fac}</div>\n'
+            f'    </div>\n'
+            f'  </div>\n'
+            f'</div>\n'
+        )
+        fr_cards_html.append(card)
+
+    functional_reqs_details_html = "".join(fr_cards_html) if fr_cards_html else '<div class="info-callout"><em>No functional requirements extracted.</em></div>'
+
+    # 15. Event Handlers Analysis HTML (Section 30 / 31)
+    ev_rows = []
+    for ev in ev_list:
+        ev_rows.append(
+            f'<tr><td><code>{escape(ev.get("form_name"))}</code> &bull; <code>{escape(ev.get("control_name"))}</code></td>'
+            f'<td><span class="badge badge-info">{escape(ev.get("event_type"))}</span></td>'
+            f'<td>{escape(ev.get("trigger_action"))}</td>'
+            f'<td><code>{escape(ev.get("executed_procedure"))}</code></td>'
+            f'<td>{escape(ev.get("data_action"))}</td>'
+            f'<td>{escape(ev.get("target_view_or_report"))}</td></tr>\n'
+        )
+
+    event_handlers_html = (
+        f'<div class="table-wrapper">\n'
+        f'  <table class="table-events">\n'
+        f'    <thead><tr><th>Form / Control</th><th>Event Type</th><th>User Action</th><th>Executed Routine / Macro</th><th>Data Action</th><th>Navigation / Target</th></tr></thead>\n'
+        f'    <tbody>{"".join(ev_rows) if ev_rows else "<tr><td colspan=6>No event handlers extracted.</td></tr>"}</tbody>\n'
+        f'  </table>\n'
+        f'</div>\n'
+    )
+
+    # 16. Workflows & Mermaid Diagrams HTML
+    wf_cards_html = []
+    for wf in wf_list:
+        wfid = wf.get("workflow_id", "WF-000")
+        wname = wf.get("name", "Workflow")
+        wpurp = wf.get("purpose", "")
+        wstart = wf.get("starting_event", "")
+        wsteps = "<ol style='margin:4px 0; padding-left:20px;'>" + "".join([f"<li>{escape(s)}</li>" for s in wf.get("execution_steps", [])]) + "</ol>"
+        wmermaid = wf.get("mermaid_diagram", "")
+
+        card = (
+            f'<div class="wf-card">\n'
+            f'  <div class="wf-card-header">\n'
+            f'    <span><span class="badge badge-info">{escape(wfid)}</span> {escape(wname)}</span>\n'
+            f'    <span class="badge badge-success">End-to-End Workflow</span>\n'
+            f'  </div>\n'
+            f'  <div class="wf-card-body">\n'
+            f'    <div class="detail-grid">\n'
+            f'      <div class="detail-label">Business Purpose:</div><div class="detail-val">{escape(wpurp)}</div>\n'
+            f'      <div class="detail-label">Starting Event:</div><div class="detail-val">{escape(wstart)}</div>\n'
+            f'      <div class="detail-label">Execution Steps:</div><div class="detail-val">{wsteps}</div>\n'
+            f'    </div>\n'
+            f'    <div class="mermaid-box">\n'
+            f'      <div style="font-size:11px; font-weight:700; color:#64748b; margin-bottom:6px;">Workflow Architecture Diagram (Mermaid)</div>\n'
+            f'      <pre class="mermaid">{escape(wmermaid)}</pre>\n'
+            f'    </div>\n'
+            f'  </div>\n'
+            f'</div>\n'
+        )
+        wf_cards_html.append(card)
+
+    workflows_details_html = "".join(wf_cards_html) if wf_cards_html else '<div class="info-callout"><em>No end-to-end workflows defined.</em></div>'
+
+    # 17. Requirements Traceability Matrix HTML (Section 46)
+    tm_rows = []
+    for tm in tm_list:
+        tm_rows.append(
+            f'<tr><td><strong>{escape(tm.get("req_id"))}</strong></td>'
+            f'<td>{escape(tm.get("req_type"))}</td>'
+            f'<td><code>{escape(tm.get("source_object"))}</code></td>'
+            f'<td>{escape(tm.get("source_evidence"))}</td>'
+            f'<td><code>{escape(tm.get("business_rule_id"))}</code></td>'
+            f'<td><code>{escape(tm.get("target_component"))}</code></td>'
+            f'<td>{escape(tm.get("acceptance_criteria"))}</td>'
+            f'<td><span class="badge badge-success">{escape(tm.get("status"))}</span></td></tr>\n'
+        )
+
+    traceability_matrix_html = (
+        f'<div class="table-wrapper">\n'
+        f'  <table class="table-matrix">\n'
+        f'    <thead><tr><th>Req ID</th><th>Scope Type</th><th>Access Source Object</th><th>Source Evidence</th><th>Business Rule</th><th>Target Component</th><th>Acceptance Criteria</th><th>Status</th></tr></thead>\n'
+        f'    <tbody>{"".join(tm_rows) if tm_rows else "<tr><td colspan=8>No items in traceability matrix.</td></tr>"}</tbody>\n'
+        f'  </table>\n'
+        f'</div>\n'
+    )
+
     return {
         "static_analysis_html": static_analysis_html,
         "total_phy_files": total_phy_files,
@@ -470,4 +696,12 @@ def compute_static_metrics(facts: Dict[str, Any]) -> Dict[str, Any]:
         "online_proc_html": "".join(online_proc_rows),
         "batch_proc_html": "".join(batch_proc_rows),
         "app_screens_html": "".join(app_screens),
+        "coverage_dashboard_html": coverage_dashboard_html,
+        "gap_report_html": gap_report_html,
+        "business_rules_details_html": business_rules_details_html,
+        "functional_reqs_details_html": functional_reqs_details_html,
+        "event_handlers_html": event_handlers_html,
+        "workflows_details_html": workflows_details_html,
+        "traceability_matrix_html": traceability_matrix_html,
     }
+

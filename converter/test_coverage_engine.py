@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-APP = Path(__file__).resolve().parents[1] / "app"
+APP = Path(__file__).resolve().parent / "app"
 
 
 def _load(name: str, rel: str):
@@ -170,3 +170,59 @@ def test_database_constraints_measured_from_source_metadata(tmp_path):
         'CREATE TABLE "things" ("id" BIGSERIAL PRIMARY KEY, "qty" INTEGER);', encoding="utf-8")
     bl2 = engine.compute_coverage(tmp_path)["layers"]["database"]["bl"]
     assert bl2["counts"]["implemented"] == 0
+
+
+def test_angular_coverage_uses_angular_routes_and_controls(tmp_path):
+    project = _project(tmp_path, REAL)
+    ir_path = project / "application_ir.json"
+    ir = json.loads(ir_path.read_text(encoding="utf-8"))
+    ir["forms"] = [{
+        "name": "InvoiceEntry",
+        "record_source": "Things",
+        "controls": [{
+            "name": "Customer Name",
+            "control_source": "CustomerName",
+            "events": {"OnClick": "SaveInvoice"},
+        }],
+        "events": {},
+    }]
+    ir_path.write_text(json.dumps(ir), encoding="utf-8")
+
+    frontend = project / "frontend"
+    component_path = frontend / "src" / "app" / "features" / "forms" / "invoiceentry.form.component.ts"
+    component_path.parent.mkdir(parents=True)
+    component_path.write_text(
+        "@Component({ standalone: true }) export class InvoiceEntryFormComponent { "
+        "form!: FormGroup; template = '<form formControlName=\"CustomerName\"></form>'; }",
+        encoding="utf-8",
+    )
+    routes = frontend / "src" / "app" / "app.routes.ts"
+    routes.parent.mkdir(parents=True, exist_ok=True)
+    routes.write_text("{ path: 'forms/invoiceentry', component: InvoiceEntryFormComponent }", encoding="utf-8")
+    (frontend / "package.json").write_text(
+        json.dumps({"dependencies": {"@angular/core": "version"}}), encoding="utf-8")
+    (frontend / "angular-ui-mapping.json").write_text(json.dumps({
+        "forms": [{
+            "source_form_id": "InvoiceEntry",
+            "source_name": "InvoiceEntry",
+            "component_path": "src/app/features/forms/invoiceentry.form.component.ts",
+            "route": "/forms/invoiceentry",
+            "control_mappings": [{
+                "source_control_id": "Customer Name",
+                "source_name": "Customer Name",
+                "target_binding": "CustomerName",
+            }],
+            "source_events": ["OnClick"],
+            "unimplemented_events": ["OnClick"],
+        }],
+    }), encoding="utf-8")
+
+    cov = engine.compute_coverage(project)
+    metrics = cov["layers"]["frontend"]["angular_metrics"]
+
+    assert cov["target_counts"]["frontend_framework"] == "angular"
+    assert cov["target_counts"]["react_pages"] == 0
+    assert metrics["form_migration"]["implemented_pct"] == 100.0
+    assert metrics["control_migration"]["implemented_pct"] == 100.0
+    assert metrics["event_migration"]["implemented_pct"] == 0.0
+    assert "Angular migration evidence" in engine.render_markdown(cov)

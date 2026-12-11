@@ -587,6 +587,34 @@ export default function Step1SelectApplication() {
                 })}
             </div>
 
+            {scope.frontend && (
+                <div style={{ marginTop: '1.25rem', padding: '1rem', background: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
+                    <div style={{ fontSize: '.85rem', fontWeight: 700, color: '#0B2A5B', marginBottom: '.75rem' }}>Choose Frontend Framework</div>
+                    <div style={{ display: 'flex', gap: '.75rem' }}>
+                        {[
+                            { id: 'react', label: 'React', desc: 'React 19 + Vite' },
+                            { id: 'angular', label: 'Angular', desc: 'Angular 19 Standalone' }
+                        ].map(fw => {
+                            const isSelected = (state.config?.frontend_framework || 'react') === fw.id;
+                            return (
+                                <div key={fw.id}
+                                     onClick={() => actions.updateConfig({ ...(state.config || {}), frontend_framework: fw.id })}
+                                     style={{
+                                         flex: 1, padding: '.9rem 1rem', borderRadius: '8px', cursor: 'pointer',
+                                         border: isSelected ? '2px solid #2563EB' : '1px solid #CBD5E1',
+                                         background: isSelected ? '#EFF6FF' : '#FFFFFF',
+                                         transition: 'all 0.15s ease', position: 'relative'
+                                     }}>
+                                    {isSelected && <span style={{ position: 'absolute', top: 8, right: 8, width: 18, height: 18, background: '#2563EB', color: '#fff', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: 700 }}>✓</span>}
+                                    <div style={{ fontSize: '.9rem', fontWeight: 700, color: '#0B2A5B' }}>{fw.label}</div>
+                                    <div style={{ fontSize: '.75rem', color: '#64748B', marginTop: '.2rem' }}>{fw.desc}</div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+
             {sourceMode === 'upload' && (
                 <>
                     <div style={{ height:1, background:'#DBEAFE', margin:'1.1rem 0' }}/>

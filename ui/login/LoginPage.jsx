@@ -3,6 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './LoginPage.css';
 import Access2JavaLogo from './Access2JavaLogo';
+import MigrationHero from './MigrationHero';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -15,6 +16,14 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    setParallax({ x, y });
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -38,7 +47,9 @@ export default function LoginPage() {
     const clientId = provider === 'google' ? GOOGLE_ID : GITHUB_ID;
     if (!clientId || clientId.startsWith('YOUR_') || clientId.includes('placeholder')) {
       const from = location.state?.from?.pathname || '/wizard';
-      navigate(from, { replace: true });
+      void socialLogin(provider, 'demo-code').then(() => {
+        navigate(from, { replace: true });
+      });
       return;
     }
 
@@ -50,13 +61,13 @@ export default function LoginPage() {
         setError('Google sign-in is not configured. Set GOOGLE_CLIENT_ID in converter/.env or VITE_GOOGLE_CLIENT_ID in ui/.env, then restart Vite.');
         return;
       }
-      url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${GOOGLE_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=openid%20email%20profile`;
+      url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${GOOGLE_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=openid%20email%20profile&state=${provider}`;
     } else if (provider === 'github') {
       if (!GITHUB_ID?.trim()) {
         setError('GitHub sign-in is not configured. Set GITHUB_CLIENT_ID in converter/.env or VITE_GITHUB_CLIENT_ID in ui/.env, then restart Vite.');
         return;
       }
-      url = `https://github.com/login/oauth/authorize?client_id=${GITHUB_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=user:email`;
+      url = `https://github.com/login/oauth/authorize?client_id=${GITHUB_ID}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=user:email&state=${provider}`;
     }
 
     if (url) {
@@ -191,45 +202,112 @@ export default function LoginPage() {
 
 
   return (
-    <div className="lp-root">
+    <div
+      className="lp-root"
+      onMouseMove={handleMouseMove}
+      style={{
+        '--mx': parallax.x.toFixed(3),
+        '--my': parallax.y.toFixed(3),
+      }}
+    >
       <div className="lp-bg-decor lp-bg-blob-1"></div>
       <div className="lp-bg-decor lp-bg-blob-2"></div>
       <div className="lp-bg-decor lp-bg-blob-3"></div>
+      <div className="lp-bg-dots"></div>
+
+      {/* Floating 3D Isometric Cubes */}
+      <div className="lp-cube lp-cube-1" aria-hidden="true"></div>
+      <div className="lp-cube lp-cube-2" aria-hidden="true"></div>
+      <div className="lp-cube lp-cube-3" aria-hidden="true"></div>
 
       <div className="lp-left">
         <div className="lp-logo">
           <Access2JavaLogo size="md" />
         </div>
 
-        <div className="lp-hero">
-          <h1 className="lp-headline">
-            Migrate MS Access Applications<br/>
-            to Modern. Smart. Future-Ready.
-          </h1>
-          <p className="lp-hero-desc">
-            Access2Java helps you automatically analyze, convert and migrate your MS Access applications to Java, React and PostgreSQL with accuracy and confidence.
-          </p>
+        <div className="lp-hero-wrap">
+          <div className="lp-hero">
+            <div className="lp-platform-badge">
+              <span className="lp-badge-bolt">⚡</span>
+              <span>Modern Migration Platform</span>
+            </div>
+            <h1 className="lp-headline">
+              Migrate MS Access Applications<br/>
+              to <span className="lp-headline-gradient">Modern. Smart. Future-Ready.</span>
+            </h1>
+            <p className="lp-hero-desc">
+              Access2Java helps you automatically analyze, convert and migrate your MS Access applications to Java, React and PostgreSQL with accuracy and confidence.
+            </p>
+          </div>
+
+          {/* 3D Enterprise Migration Hero Illustration */}
+          <MigrationHero />
         </div>
 
         <div className="lp-migration-container" style={{ margin: '0.5rem 0 1rem 0', padding: '0.25rem 0' }}>
           <svg className="lp-migration-bg" viewBox="0 0 800 100" preserveAspectRatio="none">
-            {/* Simple connection paths between centers of the 4 cards */}
-            <path fill="none" stroke="#4338CA" strokeWidth="1" opacity="0.1" d="M100,50 C200,50 200,20 300,20 S400,80 500,80 S600,50 700,50" />
-            <path fill="none" stroke="#4338CA" strokeWidth="1" opacity="0.1" d="M100,50 C200,50 200,80 300,80 S400,20 500,20 S600,50 700,50" />
-            <path className="lp-flow-pulse" fill="none" stroke="#4338CA" strokeWidth="1.5" opacity="0.3" d="M100,50 C200,50 200,20 300,20 S400,80 500,80 S600,50 700,50" />
+            <defs>
+              <linearGradient id="lpDnaGradA" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#5636E8" stopOpacity="0.35" />
+                <stop offset="50%" stopColor="#7847FF" stopOpacity="0.85" />
+                <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.55" />
+              </linearGradient>
+              <linearGradient id="lpDnaGradB" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.35" />
+                <stop offset="50%" stopColor="#5636E8" stopOpacity="0.75" />
+                <stop offset="100%" stopColor="#7847FF" stopOpacity="0.55" />
+              </linearGradient>
+            </defs>
+            {/* DNA Base-Pair Rungs */}
+            <g stroke="#7847FF" strokeWidth="1.2" opacity="0.28">
+              <line x1="160" y1="36" x2="160" y2="64" />
+              <line x1="230" y1="22" x2="230" y2="78" />
+              <line x1="300" y1="16" x2="300" y2="84" />
+              <line x1="370" y1="30" x2="370" y2="70" />
+              <line x1="430" y1="70" x2="430" y2="30" />
+              <line x1="500" y1="84" x2="500" y2="16" />
+              <line x1="570" y1="78" x2="570" y2="22" />
+              <line x1="640" y1="64" x2="640" y2="36" />
+            </g>
+            {/* DNA Strand A */}
+            <path fill="none" stroke="url(#lpDnaGradA)" strokeWidth="2.4" d="M100,50 C175,15 225,15 300,50 C375,85 425,85 500,50 C575,15 625,15 700,50" />
+            <path className="lp-flow-pulse" fill="none" stroke="#7847FF" strokeWidth="2.4" opacity="0.7" d="M100,50 C175,15 225,15 300,50 C375,85 425,85 500,50 C575,15 625,15 700,50" />
+            {/* DNA Strand B (Mirrored Helix) */}
+            <path fill="none" stroke="url(#lpDnaGradB)" strokeWidth="2.4" d="M100,50 C175,85 225,85 300,50 C375,15 425,15 500,50 C575,85 625,85 700,50" />
+            <path className="lp-flow-pulse" fill="none" stroke="#38BDF8" strokeWidth="2.2" opacity="0.65" d="M100,50 C175,85 225,85 300,50 C375,15 425,15 500,50 C575,85 625,85 700,50" />
+            {/* Glowing Particles along both DNA strands */}
+            <circle r="4" fill="#38BDF8" filter="drop-shadow(0 0 6px #38BDF8)">
+              <animateMotion dur="3.6s" repeatCount="indefinite" path="M100,50 C175,15 225,15 300,50 C375,85 425,85 500,50 C575,15 625,15 700,50" />
+            </circle>
+            <circle r="3.5" fill="#7847FF" filter="drop-shadow(0 0 6px #7847FF)">
+              <animateMotion dur="3.6s" begin="1.8s" repeatCount="indefinite" path="M100,50 C175,85 225,85 300,50 C375,15 425,15 500,50 C575,85 625,85 700,50" />
+            </circle>
           </svg>
 
           <div className="lp-migration-cards">
             {migrationFlow.map((tech, i) => (
-              <div className="lp-migration-card" key={i}>
-                <div className="lp-migration-icon">
-                  {tech.icon}
+              <React.Fragment key={i}>
+                <div className="lp-migration-node">
+                  <div className="lp-migration-card">
+                    <div className="lp-migration-icon">
+                      {tech.icon}
+                    </div>
+                    <div style={{ textAlign: 'center' }}>
+                      <div className="lp-migration-name">{tech.name}</div>
+                      <div className="lp-migration-label">{tech.label}</div>
+                    </div>
+                  </div>
+                  <div className="lp-migration-pedestal"></div>
                 </div>
-                <div style={{ textAlign: 'center' }}>
-                  <div className="lp-migration-name">{tech.name}</div>
-                  <div className="lp-migration-label">{tech.label}</div>
-                </div>
-              </div>
+                {i < migrationFlow.length - 1 && (
+                  <div className="lp-migration-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="5" y1="12" x2="19" y2="12"/>
+                      <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                  </div>
+                )}
+              </React.Fragment>
             ))}
           </div>
         </div>
@@ -309,10 +387,17 @@ export default function LoginPage() {
 
       <div className="lp-right">
         <div className="lp-card">
-          <div className="lp-avatar">
-            <svg viewBox="0 0 24 24" width="34" height="34" fill="#4338CA">
-              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-            </svg>
+          <div className="lp-avatar-wrap">
+            <span className="lp-avatar-orb lp-avatar-orb-1" aria-hidden="true"></span>
+            <span className="lp-avatar-orb lp-avatar-orb-2" aria-hidden="true"></span>
+            <div className="lp-avatar">
+              <svg viewBox="0 0 24 24" width="36" height="36">
+                <path fill="#a4373a" d="M12,5.5 C16.4,5.5 20,6.5 20,7.8 V16.2 C20,17.5 16.4,18.5 12,18.5 V5.5 Z"/>
+                <path fill="#ffffff" d="M12,6.5 C15.9,6.5 19,7.1 19,7.8 C19,8.5 15.9,9.1 12,9.1 C8.1,9.1 5,8.5 5,7.8 C5,7.1 8.1,6.5 12,6.5 Z M12,9.8 C15.9,9.8 19,10.4 19,11.1 C19,11.8 15.9,12.4 12,12.4 C8.1,12.4 5,11.8 5,11.1 C5,10.4 8.1,9.8 12,9.8 Z M12,13.1 C15.9,13.1 19,13.7 19,14.4 C19,15.1 15.9,15.7 12,15.7 C8.1,15.7 5,15.1 5,14.4 C5,13.7 8.1,13.1 12,13.1 Z"/>
+                <path fill="#a4373a" d="M11.5,4L2.5,5.8V18.2L11.5,20V4Z"/>
+                <path fill="#ffffff" d="M8.3,16L7.4,12.5H5.8L4.9,16H3.6L6,8.2H7.2L9.6,16H8.3ZM6,11.5H7.1L6.6,9.1L6,11.5Z"/>
+              </svg>
+            </div>
           </div>
 
           <h2 className="lp-card-title">Welcome Back!</h2>
@@ -386,7 +471,12 @@ export default function LoginPage() {
             </div>
 
             <button type="submit" className="lp-btn-login" disabled={isLoading}>
-              {isLoading ? 'Signing in...' : 'Login'}
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                <polyline points="10 17 15 12 10 7"/>
+                <line x1="15" y1="12" x2="3" y2="12"/>
+              </svg>
+              <span>{isLoading ? 'Signing in...' : 'Login'}</span>
             </button>
           </form>
 
@@ -414,6 +504,37 @@ export default function LoginPage() {
           <div className="lp-no-account" style={{ marginTop: '0.75rem' }}>
             Don't have an account?&nbsp;
             <Link to="/signup" className="lp-signup-link">Sign Up</Link>
+          </div>
+        </div>
+
+        <div className="lp-payment-strip" aria-label="Free Trial and Payment Gateways">
+          <div className="lp-trial-banner">
+            <span className="lp-trial-badge">FREE TRIAL</span>
+            <span className="lp-trial-text">
+              First register &amp; sign in free • Upgrade to <strong>Pay &amp; Use</strong>
+            </span>
+          </div>
+          <div className="lp-trial-limits">
+            <span className="lp-limit-pill">Max 20 Tables</span>
+            <span className="lp-limit-pill">Max 20 Files / Size Limit</span>
+          </div>
+          <div className="lp-payment-header">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <span>Secure Payment Gateways</span>
+          </div>
+          <div className="lp-payment-badges">
+            <span className="lp-pay-badge lp-pay-visa">VISA</span>
+            <span className="lp-pay-badge lp-pay-mc">
+              <span className="lp-mc-dot lp-mc-red" />
+              <span className="lp-mc-dot lp-mc-amber" />
+              Mastercard
+            </span>
+            <span className="lp-pay-badge lp-pay-stripe">stripe</span>
+            <span className="lp-pay-badge lp-pay-razor">Razorpay</span>
+            <span className="lp-pay-badge lp-pay-upi">UPI</span>
           </div>
         </div>
       </div>

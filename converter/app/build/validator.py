@@ -225,6 +225,56 @@ class BuildValidator:
         if not self.frontend_dir.exists():
             return BuildResult(status=BuildStatus.SKIPPED, output="Frontend directory not found")
 
+        from converter.app.services.angular_sandbox import (
+            angular_build_command,
+            angular_install_command,
+            is_angular_project,
+        )
+
+        try:
+            is_angular = is_angular_project(self.frontend_dir)
+        except (OSError, ValueError) as exc:
+            return BuildResult(
+                status=BuildStatus.FAILED,
+                output=f"Unable to inspect frontend package.json: {exc}",
+                errors=[BuildError(
+                    category=ErrorCategory.GENERATED_CODE_ERROR,
+                    message=f"Unable to inspect frontend package.json: {exc}",
+                )],
+            )
+
+        if is_angular:
+            output_parts = []
+            try:
+                commands = (
+                    ("Angular dependency installation", angular_install_command(self.frontend_dir)),
+                    ("Angular production build", angular_build_command(self.frontend_dir)),
+                )
+            except (OSError, RuntimeError, ValueError) as exc:
+                return BuildResult(
+                    status=BuildStatus.FAILED,
+                    output=f"Unable to prepare isolated Angular build: {exc}",
+                    errors=[BuildError(
+                        category=ErrorCategory.ENVIRONMENT_ERROR,
+                        message=f"Unable to prepare isolated Angular build: {exc}",
+                    )],
+                )
+
+            for step_name, command in commands:
+                result = self._run_command(command, cwd=self.frontend_dir, timeout=600)
+                output_parts.append(f"=== {step_name} ===\n{result.output}")
+                if result.status == BuildStatus.FAILED:
+                    result.output = "\n".join(output_parts)
+                    result.errors = self._classify_npm_errors(result.output)
+                    if not result.errors:
+                        result.errors = [BuildError(
+                            category=ErrorCategory.ENVIRONMENT_ERROR,
+                            message=f"{step_name} failed in the isolated Docker container",
+                            raw_output=result.output,
+                        )]
+                    return result
+            return BuildResult(status=BuildStatus.SUCCESS, output="\n".join(output_parts))
+
         # Install dependencies
         install_result = self._run_command(
             ["npm", "ci"],

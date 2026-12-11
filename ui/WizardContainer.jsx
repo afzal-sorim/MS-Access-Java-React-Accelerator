@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useWizard } from './WizardContext';
 import { WIZARD_STEPS } from './constants';
 import { parseAccessFile } from './accessParser';
@@ -9,7 +9,6 @@ import Step2Analyze from './Step2Analyze';
 import Step3Configure from './Step3Configure';
 import Step5Generate from './Step5Generate';
 import Step6Summary from './Step6Summary';
-import Access2JavaLoader from './Access2JavaLoader';
 import { 
     ChevronRight, ChevronDown, Database, Sparkles, PanelLeftClose, PanelLeftOpen, CheckCircle2, ShieldCheck, Cpu,
     Table, Layout, FileText, PlaySquare, Code, Share2, GitFork, BookOpen, Layers, History
@@ -18,37 +17,36 @@ import HistoryPanel from './HistoryPanel';
 import LlmUsagePopup from './LlmUsagePopup';
 import ErrorBoundary from './ErrorBoundary';
 
-/* ── Per-step SVG icons ─────────────────────────────────────────── */
+const RESULT_PROGRESS_MIN_MS = 500;
+
+/* ── Per-step 3D SVG icons matching Workflow Pipeline specification ── */
 const STEP_ICONS = [
-    /* 1 – Folder */
+    /* Step 1: Connect — Database icon */
     <svg key="1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        <ellipse cx="12" cy="5" rx="9" ry="3"/>
+        <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+        <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
     </svg>,
-    /* 2 – Search */
+    /* Step 2: Discovery — Search icon */
     <svg key="2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
     </svg>,
-    /* 3 – Gear */
-    <svg key="3" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    /* Step 3: Strategy — Layered architecture icon */
+    <svg key="3" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+        <polyline points="2 17 12 22 22 17"/>
+        <polyline points="2 12 12 17 22 12"/>
+    </svg>,
+    /* Step 4: Modernization — Settings icon */
+    <svg key="4" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="3"/>
         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
     </svg>,
-    /* 4 – Clipboard */
-    <svg key="4" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
-        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
-        <line x1="9" y1="12" x2="15" y2="12"/>
-        <line x1="9" y1="16" x2="15" y2="16"/>
-    </svg>,
-    /* 5 – Sparkle/wand */
-    <svg key="5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 3L13.5 8.5L19 10L13.5 11.5L12 17L10.5 11.5L5 10L10.5 8.5Z"/>
-        <path d="M5 3L5.8 5.2L8 6L5.8 6.8L5 9L4.2 6.8L2 6L4.2 5.2Z"/>
-        <path d="M19 14L19.8 16.2L22 17L19.8 17.8L19 20L18.2 17.8L16 17L18.2 16.2Z"/>
-    </svg>,
-    /* 6 – Check */
-    <svg key="6" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="20 6 9 17 4 12"/>
+    /* Step 5: Result — Code icon </ > */
+    <svg key="5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="16 18 22 12 16 6"/>
+        <polyline points="8 6 2 12 8 18"/>
     </svg>,
 ];
 
@@ -58,7 +56,6 @@ const STEP_SUBTITLES = [
     'Target Stack Config',
     'Review & Map Entities',
     'Code Generation',
-    'Build & Artifacts'
 ];
 
 const CheckIcon = () => (
@@ -70,6 +67,7 @@ const CheckIcon = () => (
 export default function WizardContainer() {
     const { state, actions } = useWizard();
     const { currentStep } = state;
+    const [resultDelayElapsed, setResultDelayElapsed] = useState(false);
     // Sidebar is OPEN by default. Toggles ONLY when clicking the toggle button (hover animation removed).
     const [isCollapsed, setIsCollapsed] = useState(false);
     const isExpanded = !isCollapsed;
@@ -81,16 +79,25 @@ export default function WizardContainer() {
     // Track whether user has viewed/reached Human Intervention on Step 5 before enabling Start New Conversion
     const [canStartNewConversion, setCanStartNewConversion] = useState(false);
 
-    // Track dummy loader state for Step 4 -> 5 transition
-    const [isGeneratingLoaderVisible, setIsGeneratingLoaderVisible] = useState(false);
+    useEffect(() => {
+        if (currentStep !== 5) {
+            setResultDelayElapsed(false);
+            return undefined;
+        }
+        setResultDelayElapsed(false);
+        const timer = window.setTimeout(() => setResultDelayElapsed(true), RESULT_PROGRESS_MIN_MS);
+        return () => window.clearTimeout(timer);
+    }, [currentStep]);
 
     const renderStepContent = () => {
         switch (currentStep) {
             case 1: return <Step1SelectApplication />;
             case 2: return <Step2Analyze />;
             case 3: return <Step3Configure />;
-            case 4: return <Step5Generate />;
-            case 5: return <Step6Summary onReachedIntervention={() => setCanStartNewConversion(true)} />;
+            case 4: return <Step5Generate viewMode="review" />;
+            case 5: return state.generationComplete && resultDelayElapsed
+                ? <Step6Summary onReachedIntervention={() => setCanStartNewConversion(true)} />
+                : <Step5Generate viewMode="progress" resultDelayElapsed={resultDelayElapsed} />;
             default: return <Step1SelectApplication />;
         }
     };
@@ -100,7 +107,7 @@ export default function WizardContainer() {
             case 1: return !!state.selectedFile || !!state.localSource;
             case 2: return state.analysisComplete;
             case 3: return true;
-            case 4: return state.generationComplete;
+            case 4: return true;
             default: return false;
         }
     };
@@ -117,19 +124,11 @@ export default function WizardContainer() {
                 actions.setAnalysisStartTime(scanStartTime);
             }
             actions.nextStep();
-        } else if (currentStep === 4) {
-            // Dummy loader for 4 minutes (240000ms)
-            setIsGeneratingLoaderVisible(true);
-            setTimeout(() => {
-                setIsGeneratingLoaderVisible(false);
-                actions.nextStep();
-            }, 2400);
         } else {
             actions.nextStep();
         }
     };
 
-    const dbName = state.selectedFile?.name || state.fileMetadata?.name || state.localSource?.path?.split(/[/\\]/).pop() || null;
     const progressPercent = Math.round(((currentStep - 1) / (WIZARD_STEPS.length - 1)) * 100);
 
     // Show next button only when appropriate (never on the loading state)
@@ -140,6 +139,7 @@ export default function WizardContainer() {
     const discoverySubItems = [
         { label: 'Overview', icon: Layers, count: null },
         { label: 'Tables', icon: Table, count: state.analysisProgress?.tables?.count ?? state.analysisProgress?.tables?.items?.length ?? 0 },
+        { label: 'Hidden Tables', icon: ShieldCheck, count: state.analysisProgress?.hiddenTables?.count ?? state.analysisResult?.statistics?.hidden_tables ?? 0 },
         { label: 'Queries', icon: Database, count: state.analysisProgress?.queries?.count ?? state.analysisProgress?.queries?.items?.length ?? 0 },
         { label: 'Forms', icon: Layout, count: state.analysisProgress?.forms?.count ?? state.analysisProgress?.forms?.items?.length ?? 0 },
         { label: 'Reports', icon: FileText, count: state.analysisProgress?.reports?.count ?? state.analysisProgress?.reports?.items?.length ?? 0 },
@@ -558,41 +558,51 @@ export default function WizardContainer() {
                 }}
             >
             {/* ── Conversion history (re-run any previous conversion) ── */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '0.5rem', marginBottom: '-0.75rem', position: 'relative', zIndex: 50 }}>
-                <LlmUsagePopup inline />
-                <button
-                    type="button"
-                    onClick={() => setShowHistory(true)}
-                    title="Previous conversions — download or re-run"
-                    style={{
-                        display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
-                        background: '#fff', color: '#3730A3', border: '1px solid #C7D2FE',
-                        borderRadius: 10, padding: '0.4rem 0.8rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer',
-                    }}
-                >
-                    <History size={15} /> History
-                </button>
-            </div>
+            {currentStep < 5 && (
+                <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '0.5rem', marginBottom: '-0.75rem', position: 'relative', zIndex: 50 }}>
+                    <LlmUsagePopup inline />
+                    <button
+                        type="button"
+                        onClick={() => setShowHistory(true)}
+                        title="Previous conversions — download or re-run"
+                        style={{
+                            display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
+                            background: '#fff', color: '#3730A3', border: '1px solid #C7D2FE',
+                            borderRadius: 10, padding: '0.4rem 0.8rem', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer',
+                        }}
+                    >
+                        <History size={15} /> History
+                    </button>
+                </div>
+            )}
             {showHistory && (
                 <ErrorBoundary onClose={() => setShowHistory(false)}>
                     <HistoryPanel config={state.config} onClose={() => setShowHistory(false)} />
                 </ErrorBoundary>
             )}
 
-            {/* ── Step Content Card ── */}
-            <div className="card-3d-lift wizard-step-card" style={{
-                background: '#fff',
-                borderRadius: 20,
-                boxShadow: '0 4px 16px rgba(55,48,163,0.09)',
-                border: '1px solid #C7D2FE',
-                padding: '1rem 2rem',
-            }}>
-                {renderStepContent()}
-            </div>
+            {/* ── Step Content ── */}
+            {currentStep === 5 ? (
+                <ErrorBoundary inline>
+                    {renderStepContent()}
+                </ErrorBoundary>
+            ) : (
+                <div className="card-3d-lift wizard-step-card" style={{
+                    background: '#fff',
+                    borderRadius: 20,
+                    boxShadow: '0 4px 16px rgba(55,48,163,0.09)',
+                    border: '1px solid #C7D2FE',
+                    padding: '1rem 2rem',
+                }}>
+                    <ErrorBoundary inline>
+                        {renderStepContent()}
+                    </ErrorBoundary>
+                </div>
+            )}
 
-            {/* ── Bottom navigation: only Next / Start New Conversion (No arrow icons) ── */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', paddingBottom: '0.75rem' }}>
-                {currentStep < 5 && (
+            {/* ── Bottom navigation: only Next (Start New Conversion is rendered inside Step6Summary) ── */}
+            {currentStep < 5 && (
+                <div style={{ display: 'flex', justifyContent: 'flex-end', paddingBottom: '0.75rem' }}>
                     <button
                         onClick={handleNext}
                         disabled={!canProceed()}
@@ -618,42 +628,8 @@ export default function WizardContainer() {
                     >
                         Next
                     </button>
-                )}
-
-                {currentStep === 5 && (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            if (canStartNewConversion) {
-                                actions.resetWizard();
-                            }
-                        }}
-                        disabled={!canStartNewConversion}
-                        style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '0.75rem 2.25rem',
-                            borderRadius: 12,
-                            background: canStartNewConversion
-                                ? 'linear-gradient(135deg, #3730A3 0%, #4F46E5 100%)'
-                                : '#e2e8f0',
-                            color: canStartNewConversion ? '#ffffff' : '#94a3b8',
-                            fontWeight: 700,
-                            fontSize: '0.9375rem',
-                            border: 'none',
-                            boxShadow: canStartNewConversion ? '0 6px 22px rgba(55,48,163,0.30)' : 'none',
-                            cursor: canStartNewConversion ? 'pointer' : 'not-allowed',
-                            opacity: canStartNewConversion ? 1 : 0.65,
-                            transition: 'all 0.25s ease',
-                            letterSpacing: '0.01em',
-                        }}
-                        title={canStartNewConversion ? 'Start a new conversion' : 'Scroll down to review Human Intervention to enable'}
-                    >
-                        Start New Conversion
-                    </button>
-                )}
-            </div>
+                </div>
+            )}
 
             </main>
 
@@ -665,20 +641,6 @@ export default function WizardContainer() {
                 </div>
             )}
 
-            {/* ── Transition Dummy Loader ── */}
-            <Access2JavaLoader 
-                isVisible={isGeneratingLoaderVisible} 
-                fullScreen
-                estimatedTimeSeconds={240} 
-                customStages={[
-                    { label: 'Initializing code generation engine...', targetPct: 15 },
-                    { label: 'Mapping database schemas to Java Entities...', targetPct: 35 },
-                    { label: 'Translating Access queries to JPQL...', targetPct: 55 },
-                    { label: 'Generating React components from Forms...', targetPct: 75 },
-                    { label: 'Converting VBA macros to Spring Services...', targetPct: 90 },
-                    { label: 'Finalizing application bundle...', targetPct: 100 }
-                ]}
-            />
         </div>
     );
 }

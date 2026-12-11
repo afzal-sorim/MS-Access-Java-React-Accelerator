@@ -1,217 +1,352 @@
-import React, { memo, useEffect, useRef, useState } from 'react';
-import { Timer } from 'lucide-react';
-import './Access2JavaLoader.css';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Clock } from 'lucide-react';
+
+const getDefaultStages = (frontendFramework) => {
+  const isAngular = String(frontendFramework || '').trim().toLowerCase() === 'angular';
+  return [
+    { num: 1, title: 'Engine Init', description: 'Initializing code generation engine...', minPct: 0, maxPct: 15 },
+    { num: 2, title: 'Access AST', description: 'Parsing Access database objects and VBA AST...', minPct: 15, maxPct: 33 },
+    { num: 3, title: 'Spring API', description: 'Generating Spring Boot backend controllers & services...', minPct: 33, maxPct: 52 },
+    { num: 4, title: isAngular ? 'Angular UI' : 'React UI', description: isAngular ? 'Generating Angular 19 standalone components & routing...' : 'Generating React 19 pages, forms & components...', minPct: 52, maxPct: 72 },
+    { num: 5, title: 'SQL & JPA', description: 'Generating PostgreSQL database schema & JPA entities...', minPct: 72, maxPct: 90 },
+    { num: 6, title: 'Verification', description: 'Validating build & running strict type checks...', minPct: 90, maxPct: 100 },
+  ];
+};
 
 export default function Access2JavaLoader({ isVisible = true, ...props }) {
-  // Hooks must not run conditionally: render the inner component only when visible.
   if (!isVisible) return null;
   return <Access2JavaLoaderInner {...props} />;
 }
 
-function Access2JavaLoaderInner({ 
+function Access2JavaLoaderInner({
   databaseName = 'Database.accdb',
-  scannedData = null,
+  jobId = '5a30d050',
   isComplete = false,
-  onDurationRecorded = null,
   customStages = null,
-  estimatedTimeSeconds = null,
-  fullScreen = false
+  frontendFramework = 'react',
+  progressPercent = null,
+  statusText = null,
+  elapsedLabel = null,
+  completionMessage = 'Modernization complete. Solution Explorer is ready.',
+  fullScreen = false,
 }) {
-  const [percentage, setPercentage] = useState(estimatedTimeSeconds ? 0 : 12);
+  const [percentage, setPercentage] = useState(
+    typeof progressPercent === 'number' && progressPercent > 0 ? progressPercent : 1
+  );
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const startTimeRef = useRef(Date.now());
 
-  const dynamicStages = [
-    {
-      label: `Reading database binary catalog (${databaseName})...`,
-      targetPct: 20
-    },
-    {
-      label: `Extracting relational tables & schema definitions...`,
-      targetPct: 40
-    },
-    {
-      label: `Parsing SQL queries & join expressions...`,
-      targetPct: 60
-    },
-    {
-      label: `Analyzing UI forms & report layouts...`,
-      targetPct: 75
-    },
-    {
-      label: `Inspecting VBA business logic & procedures...`,
-      targetPct: 88
-    },
-    {
-      label: `Building dependency graph & finalizing discovery...`,
-      targetPct: 100
+  const stageItems = useMemo(() => {
+    if (customStages) {
+      return customStages.map((st, i) => ({
+        num: i + 1,
+        title: st.shortTitle || st.label.split(/[&,.]/)[0].trim(),
+        minPct: (i / customStages.length) * 100,
+        maxPct: ((i + 1) / customStages.length) * 100,
+        description: st.label,
+      }));
     }
-  ];
-
-  const activeStages = customStages || dynamicStages;
-
-  const elapsedSecondsRef = useRef(0);
-
-  useEffect(() => {
-    elapsedSecondsRef.current = elapsedSeconds;
-  }, [elapsedSeconds]);
-
-  const onDurationRecordedRef = useRef(onDurationRecorded);
-  useEffect(() => {
-    onDurationRecordedRef.current = onDurationRecorded;
-  }, [onDurationRecorded]);
-
-  // When loader unmounts, accurately pass elapsed loader time once
-  useEffect(() => {
-    return () => {
-      if (typeof onDurationRecordedRef.current === 'function' && elapsedSecondsRef.current > 0) {
-        const secs = elapsedSecondsRef.current;
-        const h = String(Math.floor(secs / 3600)).padStart(2, '0');
-        const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
-        const s = String(secs % 60).padStart(2, '0');
-        onDurationRecordedRef.current(`${h}:${m}:${s}`);
-      }
-    };
-  }, []);
+    const defs = getDefaultStages(frontendFramework);
+    return defs.map((st, i) => ({
+      num: i + 1,
+      title: st.title,
+      minPct: st.minPct,
+      maxPct: st.maxPct,
+      description: st.description,
+    }));
+  }, [customStages, frontendFramework]);
 
   useEffect(() => {
-    const startTime = Date.now();
-    const interval = setInterval(() => {
-      const elapsedMs = Date.now() - startTime;
-      const elapsedSec = Math.floor(elapsedMs / 1000);
-      setElapsedSeconds(elapsedSec);
+    if (isComplete) {
+      setPercentage(100);
+      setCurrentStepIdx(stageItems.length - 1);
+    } else if (typeof progressPercent === 'number' && progressPercent > 0) {
+      setPercentage(Math.min(100, Math.max(1, Math.round(progressPercent))));
+    } else {
+      setPercentage(85);
+    }
+  }, [isComplete, progressPercent, stageItems.length]);
 
-      if (isComplete) {
-        setPercentage(100);
-        setCurrentStepIdx(activeStages.length - 1);
-      } else {
-        let progressVal;
-        if (estimatedTimeSeconds) {
-            progressVal = Math.min(99, (elapsedSec / estimatedTimeSeconds) * 100);
-        } else {
-            progressVal = 12 + 83 * (1 - Math.exp(-elapsedSec / 16));
-        }
-        
-        const newPct = Math.min(estimatedTimeSeconds ? 99 : 95, Math.round(progressVal));
-        setPercentage(newPct);
+  useEffect(() => {
+    let idx = 0;
+    for (let i = 0; i < stageItems.length; i++) {
+      if (percentage >= stageItems[i].minPct) idx = i;
+    }
+    setCurrentStepIdx(Math.min(idx, stageItems.length - 1));
+  }, [percentage, stageItems]);
 
-        // Calculate current step index based on progress and activeStages
-        let stepIdx = 0;
-        for (let i = 0; i < activeStages.length; i++) {
-            if (newPct >= (activeStages[i].targetPct || ((i + 1) / activeStages.length * 100))) {
-                stepIdx = i;
-            }
-        }
-        setCurrentStepIdx(Math.min(stepIdx, activeStages.length - 1));
-      }
-    }, 100);
+  const currentStage = stageItems[currentStepIdx] || stageItems[0];
+  const pct = Math.min(100, Math.max(0, Math.round(percentage)));
 
-    return () => clearInterval(interval);
-  }, [isComplete, activeStages.length, estimatedTimeSeconds]);
+  // Semicircle arc geometry (radius = 120, circumference of semicircle = pi * 120)
+  const radius = 120;
+  const arcLength = Math.PI * radius;
+  const dashOffset = arcLength * (1 - pct / 100);
 
-  const currentStage = activeStages[currentStepIdx] || activeStages[0];
-
-  const formatTimer = (secs) => {
-    const mm = String(Math.floor(secs / 60)).padStart(2, '0');
-    const ss = String(secs % 60).padStart(2, '0');
-    return `${mm}:${ss}`;
-  };
+  // Morph opacities tied to 0% -> 100%
+  const dbOpacity = Math.max(0, 1 - pct / 55);
+  const orbitOpacity = pct > 10 && pct < 92 ? Math.sin(((pct - 10) / 82) * Math.PI) : 0;
+  const cupOpacity = Math.min(1, Math.max(0, (pct - 45) / 50));
 
   return (
-    <div className={`a2j-loader-overlay${fullScreen ? ' a2j-loader-overlay-fullscreen' : ''}`}>
-      <div className="a2j-loader-container">
-        {/* Animated 3D Logo Rings */}
-        <div className="a2j-loader-rings">
-          <div className="a2j-loader-halo" />
+    <div
+      style={{
+        width: '100%',
+        minHeight: fullScreen ? '100vh' : 'calc(100vh - 130px)',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        background:
+          'radial-gradient(circle at 15% 15%, rgba(249, 115, 22, 0.08) 0%, transparent 40%), radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.1) 0%, transparent 45%), linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)',
+        borderRadius: fullScreen ? '0' : '22px',
+        border: fullScreen ? 'none' : '1px solid #e2e8f0',
+        padding: '1.75rem 2.25rem',
+        boxSizing: 'border-box',
+        fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
+        boxShadow: '0 20px 50px rgba(15, 23, 42, 0.06)',
+      }}
+    >
+      <style>{`
+        @keyframes a2jOrbitSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes a2jSteamRise {
+          0% { transform: translateY(4px); opacity: 0.25; }
+          50% { transform: translateY(-3px); opacity: 0.95; }
+          100% { transform: translateY(-8px); opacity: 0.15; }
+        }
+      `}</style>
 
-          <svg width="140" height="140" viewBox="0 0 150 150" className="a2j-loader-ring-svg">
+      {/* 1. Card Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <span
+            style={{
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              fontSize: '11px',
+              fontWeight: 700,
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
+              color: '#64748B',
+            }}
+          >
+            PIPELINE TELEMETRY
+          </span>
+          <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#475569' }}>
+            • {databaseName} ({String(jobId).slice(0, 8)})
+          </span>
+        </div>
+
+        <span
+          style={{
+            padding: '0.35rem 0.9rem',
+            borderRadius: '9999px',
+            background: '#EEF2FF',
+            border: '1px solid #C7D2FE',
+            color: '#4F46E5',
+            fontSize: '0.78rem',
+            fontWeight: 700,
+          }}
+        >
+          {isComplete ? `Stage ${stageItems.length} of ${stageItems.length}` : `Stage ${currentStepIdx + 1} of ${stageItems.length}`}
+        </span>
+      </div>
+
+      {/* 2 & 3. Semicircle Radial Progress Gauge + Center Morphing Icon */}
+      <div
+        style={{
+          flex: '1 1 auto',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '1rem 0',
+        }}
+      >
+        <div style={{ position: 'relative', width: '100%', maxWidth: '360px' }}>
+          <svg viewBox="0 0 300 175" style={{ width: '100%', height: 'auto', overflow: 'visible' }}>
             <defs>
-              <linearGradient id="a2jArcGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#991B1B" />
-                <stop offset="45%" stopColor="#D97706" />
-                <stop offset="100%" stopColor="#3730A3" />
+              <linearGradient id="a2jArcGrad" x1="0%" y1="100%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#F97316" />
+                <stop offset="50%" stopColor="#4F46E5" />
+                <stop offset="100%" stopColor="#06B6D4" />
               </linearGradient>
+              <radialGradient id="a2jCenterGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="#EEF2FF" stopOpacity="0.95" />
+                <stop offset="65%" stopColor="#E0E7FF" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              </radialGradient>
             </defs>
-            <circle cx="75" cy="75" r="60" fill="none" stroke="#eef1f6" strokeWidth="2.5" />
-            <g className="a2j-loader-ring-outer">
-              <circle
-                cx="75" cy="75" r="60" fill="none"
-                stroke="url(#a2jArcGradient)" strokeWidth="3.5" strokeLinecap="round"
-                strokeDasharray="150 227"
-              />
-              <circle cx="75" cy="15" r="5.5" fill="#991B1B" />
-            </g>
-            <g className="a2j-loader-ring-inner" opacity={0.28}>
-              <circle
-                cx="75" cy="75" r="47" fill="none"
-                stroke="#3730A3" strokeWidth="1.5" strokeDasharray="3 8"
-              />
+
+            {/* Soft radial-glow circular backdrop */}
+            <circle cx="150" cy="128" r="70" fill="url(#a2jCenterGlow)" />
+
+            {/* Background Track */}
+            <path
+              d="M 30 148 A 120 120 0 0 1 270 148"
+              fill="none"
+              stroke="#E2E8F0"
+              strokeWidth="14"
+              strokeLinecap="round"
+            />
+
+            {/* Active Progress Arc */}
+            <path
+              d="M 30 148 A 120 120 0 0 1 270 148"
+              fill="none"
+              stroke="url(#a2jArcGrad)"
+              strokeWidth="14"
+              strokeLinecap="round"
+              strokeDasharray={arcLength}
+              strokeDashoffset={dashOffset}
+              style={{ transition: 'stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }}
+            />
+
+            {/* Endpoint Labels */}
+            <text x="30" y="170" textAnchor="middle" fill="#F97316" fontSize="12" fontWeight="800" fontFamily="monospace">
+              0%
+            </text>
+            <text x="270" y="170" textAnchor="middle" fill="#0891B2" fontSize="12" fontWeight="800" fontFamily="monospace">
+              100%
+            </text>
+
+            {/* Center Morphing Icon Group */}
+            <g transform="translate(150, 122)">
+              {/* Orbital Transformation Ring (peaks around 50%) */}
+              <g style={{ opacity: orbitOpacity, transition: 'opacity 0.6s ease' }}>
+                <g style={{ transformOrigin: '0px 0px', animation: 'a2jOrbitSpin 6s linear infinite' }}>
+                  <ellipse cx="0" cy="0" rx="44" ry="18" fill="none" stroke="#4F46E5" strokeWidth="2" strokeDasharray="8 6" />
+                  <circle cx="44" cy="0" r="3.5" fill="#06B6D4" />
+                  <circle cx="-44" cy="0" r="3.5" fill="#F97316" />
+                </g>
+              </g>
+
+              {/* 0%: Stacked 3-tier Amber/Orange MS Access DB Cylinder */}
+              <g style={{ opacity: dbOpacity, transition: 'opacity 0.6s ease' }}>
+                <ellipse cx="0" cy="-16" rx="22" ry="7" fill="#F59E0B" />
+                <path d="M-22 -16 v10 c0 3.8 9.8 7 22 7 s22 -3.2 22 -7 v-10" fill="#F97316" />
+                <ellipse cx="0" cy="-6" rx="22" ry="7" fill="#FBBF24" />
+                <path d="M-22 -2 v10 c0 3.8 9.8 7 22 7 s22 -3.2 22 -7 v-10" fill="#EA580C" />
+                <ellipse cx="0" cy="8" rx="22" ry="7" fill="#F59E0B" />
+                <path d="M-22 12 v10 c0 3.8 9.8 7 22 7 s22 -3.2 22 -7 v-10" fill="#C2410C" />
+              </g>
+
+              {/* 100%: Royal-Blue Java Coffee Cup + Two-Tone Saucer + 3 Wavy Steam Lines */}
+              <g style={{ opacity: cupOpacity, transition: 'opacity 0.6s ease' }}>
+                {/* 3 Gently Rising Wavy Steam Lines */}
+                <path
+                  d="M-10 -22 Q-14 -30 -8 -36 T-10 -46"
+                  fill="none"
+                  stroke="#F97316"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  style={{ animation: 'a2jSteamRise 4s ease-in-out infinite' }}
+                />
+                <path
+                  d="M0 -24 Q4 -32 -2 -38 T0 -48"
+                  fill="none"
+                  stroke="#06B6D4"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  style={{ animation: 'a2jSteamRise 4s ease-in-out 0.7s infinite' }}
+                />
+                <path
+                  d="M10 -22 Q14 -30 8 -36 T10 -46"
+                  fill="none"
+                  stroke="#64748B"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  style={{ animation: 'a2jSteamRise 4s ease-in-out 1.4s infinite' }}
+                />
+
+                {/* Cup Body & Right Handle */}
+                <path d="M-18 -14 H18 V4 C18 14 10 20 0 20 C-10 20 -18 14 -18 4 Z" fill="#2563EB" />
+                <path d="M18 -10 H24 C28 -10 30 -6 30 -2 C30 2 28 6 24 6 H18" fill="none" stroke="#2563EB" strokeWidth="4" strokeLinecap="round" />
+
+                {/* Two-Tone Cyan & Orange Saucer */}
+                <ellipse cx="0" cy="23" rx="28" ry="5" fill="#06B6D4" />
+                <ellipse cx="0" cy="25" rx="22" ry="3.5" fill="#F97316" />
+              </g>
             </g>
           </svg>
-
-          {/* Centered Java Teacup Icon (Exactly matching reference logo) */}
-          <div className="a2j-loader-center-content" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg 
-              width="44" 
-              height="44" 
-              viewBox="0 0 128 128" 
-              style={{ 
-                display: 'block', 
-                overflow: 'visible',
-                filter: 'drop-shadow(0 2px 6px rgba(55, 48, 163, 0.15))' 
-              }}
-            >
-              {/* Saucer / Base Arcs (Java Blue) */}
-              <path fill="#5382A1" d="M47.617 98.12s-4.767 2.774 3.397 3.71c9.892 1.13 14.947.968 25.845-1.092 0 0 2.871 1.795 6.873 3.351-24.439 10.47-55.308-.607-36.115-5.969zm-2.988-13.665s-5.348 3.959 2.823 4.805c10.567 1.091 18.91 1.18 33.354-1.6 0 0 1.993 2.025 5.132 3.131-29.542 8.64-62.446.68-41.309-6.336z"/>
-              {/* Right Steam Flame (Java Orange) */}
-              <path fill="#E76F00" d="M69.802 61.271c6.025 6.935-1.58 13.17-1.58 13.17s15.289-7.891 8.269-17.777c-6.559-9.215-11.587-13.792 15.635-29.58 0 .001-42.731 10.67-22.324 34.187z"/>
-              {/* Cup Rim & Handle (Java Blue) */}
-              <path fill="#5382A1" d="M102.123 108.229s3.529 2.91-3.888 5.159c-14.102 4.272-58.706 5.56-71.094.171-4.451-1.938 3.899-4.625 6.526-5.192 2.739-.593 4.303-.485 4.303-.485-4.953-3.487-32.013 6.85-13.743 9.815 49.821 8.076 90.817-3.637 77.896-9.468zM49.912 70.294s-22.686 5.389-8.033 7.348c6.188.828 18.518.638 30.011-.326 9.39-.789 18.813-2.474 18.813-2.474s-3.308 1.419-5.704 3.053c-23.042 6.061-67.544 3.238-54.731-2.958 10.832-5.239 19.644-4.643 19.644-4.643zm40.697 22.747c23.421-12.167 12.591-23.86 5.032-22.285-1.848.385-2.677.72-2.677.72s.688-1.079 2-1.543c14.953-5.255 26.451 15.503-4.823 23.725 0-.002.359-.327.468-.617z"/>
-              {/* Main Left Steam Flame (Java Orange) */}
-              <path fill="#E76F00" d="M76.491 1.587S89.459 14.563 64.188 34.51c-20.266 16.006-4.621 25.13-.007 35.559-11.831-10.673-20.509-20.07-14.688-28.815C58.041 28.42 81.722 22.195 76.491 1.587z"/>
-              {/* Bottom Saucer Curve (Java Blue) */}
-              <path fill="#5382A1" d="M52.214 126.021c22.476 1.437 57-.8 57.817-11.436 0 0-1.571 4.032-18.577 7.231-19.186 3.612-42.854 3.191-56.887.874 0 .001 2.875 2.381 17.647 3.331z"/>
-            </svg>
-          </div>
         </div>
 
-        {/* Wordmark Title */}
-        <div className="a2j-loader-wordmark">
-          <div className="a2j-loader-title">
-            <span className="a2j-loader-title-red">access</span>
-            <span className="a2j-loader-title-orange">2</span>
-            <span className="a2j-loader-title-indigo">Java</span>
-          </div>
-          <div className="a2j-loader-underline" />
-          <div className="a2j-loader-tagline">MIGRATE. MODERNIZE. FUTURE-READY.</div>
+        {/* Status Message */}
+        <p style={{ margin: '0.75rem 0 1rem 0', fontSize: '0.95rem', fontWeight: 600, color: '#334155', textAlign: 'center' }}>
+          {isComplete ? completionMessage : (statusText || currentStage.description)}
+        </p>
+
+        {/* 4. Bottom Telemetry Pill Row */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', marginBottom: '1.5rem' }}>
+          <span
+            style={{
+              padding: '0.38rem 0.95rem',
+              borderRadius: '9999px',
+              background: '#EEF2FF',
+              border: '1px solid #C7D2FE',
+              color: '#4F46E5',
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              fontSize: '0.85rem',
+              fontWeight: 700,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {pct}%
+          </span>
         </div>
 
-        {/* Dynamic Continuous Progress Bar with Live Percentage Counter */}
-        <div className="a2j-loader-progress-section">
-          <div className="a2j-loader-progress-labels">
-            <span className="a2j-loader-stage-indicator">Stage {currentStepIdx + 1} of {activeStages.length}</span>
-            <span className="a2j-loader-percentage-indicator">{percentage}%</span>
-          </div>
-
-          <div className="a2j-loader-progress-track">
-            <div 
-              className="a2j-loader-progress-fill" 
-              style={{ width: `${percentage}%` }}
-            >
-              <div className="a2j-loader-progress-shimmer" />
-            </div>
-          </div>
-        </div>
-
-        {/* Dynamic Status Message */}
-        <div className="a2j-loader-status-text" role="status" aria-live="polite">
-          {currentStage.label}
-        </div>
-
-        {/* Elapsed Timer Pill */}
-        <div className="a2j-loader-timer-pill">
-          <Timer size={14} aria-hidden="true" />
-          <span>{formatTimer(elapsedSeconds)}</span>
+        {/* 5. Animated Stage Stepper Cards (enabled as the curve progresses) */}
+        <div
+          style={{
+            width: '100%',
+            maxWidth: '760px',
+            display: 'grid',
+            gridTemplateColumns: `repeat(${Math.min(stageItems.length, 6)}, minmax(0, 1fr))`,
+            gap: '0.6rem',
+          }}
+        >
+          {stageItems.map((st, idx) => {
+            const isDone = isComplete || pct >= st.maxPct;
+            const isActive = !isComplete && !isDone && pct >= st.minPct;
+            return (
+              <div
+                key={st.num}
+                style={{
+                  padding: '0.65rem 0.45rem',
+                  borderRadius: '14px',
+                  textAlign: 'center',
+                  background: isActive
+                    ? 'linear-gradient(135deg, #4F46E5, #7C3AED)'
+                    : isDone
+                    ? '#EEF2FF'
+                    : '#FFFFFF',
+                  border: isActive
+                    ? '1px solid #6366F1'
+                    : isDone
+                    ? '1px solid #C7D2FE'
+                    : '1px solid #E2E8F0',
+                  color: isActive ? '#FFFFFF' : isDone ? '#4338CA' : '#64748B',
+                  boxShadow: isActive
+                    ? '0 10px 22px rgba(79, 70, 229, 0.3)'
+                    : isDone
+                    ? '0 4px 12px rgba(79, 70, 229, 0.1)'
+                    : '0 2px 6px rgba(15, 23, 42, 0.03)',
+                  transform: isActive ? 'translateY(-3px) scale(1.03)' : 'translateY(0) scale(1)',
+                  opacity: isActive || isDone ? 1 : 0.65,
+                  transition: 'all 0.4s cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              >
+                <div style={{ fontSize: '0.7rem', fontWeight: 800, marginBottom: '0.15rem', opacity: isActive ? 0.95 : 0.8 }}>
+                  {isDone ? '✓' : `0${st.num}`}
+                </div>
+                <div style={{ fontSize: '0.74rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {st.title}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

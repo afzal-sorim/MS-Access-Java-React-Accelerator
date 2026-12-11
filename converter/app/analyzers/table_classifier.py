@@ -136,6 +136,8 @@ def count_migratable_tables(tables) -> int:
     n = 0
     for t in tables or []:
         name = t.get("name") if isinstance(t, dict) else t
+        if isinstance(t, dict) and (t.get("is_hidden") or t.get("is_system")):
+            continue
         if not is_excluded_table(name):
             n += 1
     return n
@@ -195,13 +197,21 @@ def _llm_review(profiles: list[dict]) -> Optional[dict[str, Optional[str]]]:
     return res
 
 
-def classify_tables_detailed(app_ir, table_data: Optional[dict] = None
+def classify_tables_detailed(app_ir, table_data: Optional[dict] = None,
+                             include_hidden_tables: Optional[set[str]] = None
                              ) -> tuple[dict[str, str], dict[str, str]]:
     """Return ``(excluded, review_flags)`` -- both ``{table: reason}``."""
     table_data = table_data or {}
+    include_hidden = {str(name).casefold() for name in (include_hidden_tables or set())}
     excluded: dict[str, str] = {}
     profiles = []
     for t in app_ir.tables:
+        if getattr(t, "is_hidden", False):
+            if t.name.casefold() not in include_hidden:
+                excluded[t.name] = "Hidden Access table; not selected for migration"
+                continue
+            profiles.append(_profile(t, table_data.get(t.name) or [], app_ir))
+            continue
         if not _forced_include(t.name):
             reason = _policy_reason(t.name)
             if reason:

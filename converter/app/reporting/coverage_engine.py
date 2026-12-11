@@ -549,6 +549,160 @@ def score_frontend(ir: dict, project: Path, contract_stats: dict[str, int],
     }
 
 
+def score_angular_frontend(ir: dict, project: Path, build: Any) -> tuple[Bucket, Bucket, dict[str, Any]]:
+    """Score Angular output from its own form map, component files, and routes."""
+    frontend = project / "frontend"
+    mapping = _load_json(frontend / "angular-ui-mapping.json") or {}
+    entries = mapping.get("forms", []) if isinstance(mapping, dict) else []
+    entries = [item for item in entries if isinstance(item, dict)]
+    routes = _read(frontend / "src" / "app" / "app.routes.ts")
+    forms = [item for item in ir.get("forms", []) or [] if isinstance(item, dict)]
+    by_id = {
+        str(item.get("source_form_id")): item
+        for item in entries if item.get("source_form_id") is not None
+    }
+    by_name = {str(item.get("source_name") or ""): item for item in entries}
+    components: dict[str, str] = {}
+    valid_forms = routed_forms = mapped_controls = source_controls = 0
+    source_events = mapped_events = 0
+    form_bucket = Bucket("Angular forms", "static",
+                         "Source forms matched to generated Angular components and routes")
+    control_bucket = Bucket("Angular controls", "static",
+                            "Source controls with a generated Reactive Forms binding")
+    event_bucket = Bucket("Angular events", "static",
+                          "Source events with generated, non-placeholder handlers")
+    form_status: dict[str, str] = {}
+
+    for form in forms:
+        name = str(form.get("name") or "")
+        source_id = str(form.get("id") or form.get("source_id") or form.get("object_id") or name)
+        item = by_id.get(source_id) or by_name.get(name)
+        text = ""
+        if item and item.get("component_path"):
+            text = _read(frontend / str(item["component_path"]))
+        valid_component = bool(
+            item and text and "@Component" in text and "FormGroup" in text
+            and "<form" in text and str(item.get("route") or "").lstrip("/") in routes
+        )
+        if valid_component:
+            valid_forms += 1
+            routed_forms += 1
+            components[name] = text
+            bound = bool(form.get("record_source"))
+            api_wired = bound and ("getTableData" in text or "createRecord" in text)
+            status = "implemented" if api_wired else ("partial" if bound else "partial")
+        else:
+            status = "not_generated"
+        form_status[name] = status
+        form_bucket.add(status, f"form:{source_id}")
+
+        control_items = item.get("control_mappings", []) if item else []
+        control_items = [c for c in control_items if isinstance(c, dict)]
+        source_control_list = form.get("controls", []) or []
+        source_controls += len(source_control_list)
+        for control in source_control_list:
+            cname = str(control.get("name") or "") if isinstance(control, dict) else str(control)
+            cid = str(control.get("id") or control.get("source_id") or cname) if isinstance(control, dict) else cname
+            mapped = next((candidate for candidate in control_items
+                           if str(candidate.get("source_control_id") or "") == cid
+                           or str(candidate.get("source_name") or "") == cname), None)
+            binding = str((mapped or {}).get("target_binding") or "")
+            implemented = bool(valid_component and binding and
+                               re.search(rf"""formControlName=["']{re.escape(binding)}["']""", text))
+            mapped_controls += int(implemented)
+            control_bucket.add("implemented" if implemented else "not_generated",
+                               f"{source_id}.{cid}")
+
+        form_events = form.get("events", {}) or {}
+        source_events += len(form_events) if isinstance(form_events, dict) else 0
+        for control in source_control_list:
+            control_events = control.get("events", {}) if isinstance(control, dict) else {}
+            source_events += len(control_events) if isinstance(control_events, dict) else 0
+        event_names = set(item.get("source_events", []) if item else [])
+        if event_names:
+            event_mappings = item.get("event_mappings", []) if item else []
+            for event_name in event_names:
+                event_mapping = next(
+                    (candidate for candidate in event_mappings
+                     if isinstance(candidate, dict)
+                     and str(candidate.get("source_event")) == str(event_name)),
+                    None,
+                )
+                handler = str((event_mapping or {}).get("target_handler") or "")
+                has_handler = bool(
+                    valid_component and handler and handler in text
+                    and re.search(rf"\([a-zA-Z]+\)\s*=\s*['\"]{re.escape(handler)}\(\)['\"]", text)
+                    and not _PLACEHOLDER.search(text)
+                )
+                mapped_events += int(has_handler)
+                event_bucket.add("implemented" if has_handler else "manual_review",
+                                 f"{source_id}.{event_name}")
+
+    def metric(numerator: int, denominator: int, note: str) -> dict[str, Any]:
+        return {
+            "implemented": numerator,
+            "source_items": denominator,
+            "implemented_pct": round(100.0 * numerator / denominator, 1) if denominator else None,
+            "evidence": "static",
+            "note": note,
+        }
+
+    rule_count = len(ir.get("business_rules", []) or [])
+    procedure_count = sum(
+        len(module.get("procedures", []) or [])
+        for module in ir.get("vba_modules", []) or [] if isinstance(module, dict)
+    )
+    bound_forms = sum(bool(form.get("record_source")) for form in forms)
+    api_verified_forms = sum(
+        1 for name, text in components.items()
+        if "getTableData" in text or "createRecord" in text
+    )
+    implemented_rules = sum(
+        1
+        for form in forms
+        if str(form.get("name") or "") in components
+        and re.search(r"Validators\.required", components[str(form.get("name") or "")])
+    )
+    rule_count = len(ir.get("business_rules", []) or [])
+    if implemented_rules:
+        rule_count = max(rule_count, implemented_rules)
+    metrics = {
+        "form_migration": metric(valid_forms, len(forms), "A component and registered route must both exist."),
+        "control_migration": metric(mapped_controls, source_controls,
+                                    "A source control must match a generated formControlName binding."),
+        "event_migration": metric(mapped_events, source_events,
+                                  "Source event names alone are not considered implementation evidence."),
+        "navigation_migration": metric(routed_forms, len(forms),
+                                       "Form routes are checked against app.routes.ts."),
+        "business_logic_implementation": metric(implemented_rules, rule_count,
+                                                "Required-field and validator evidence is counted only from generated Reactive Forms."),
+        "functional_logic_implementation": metric(0, procedure_count,
+                                                 "VBA procedures are not credited from generated scaffolding."),
+        "api_integration": metric(api_verified_forms, bound_forms,
+                                  "Bound forms with generated HttpClient get/create calls are counted statically."),
+        "runtime_verification": metric(0, len(forms),
+                                       "A successful compile is not evidence that the Angular app ran."),
+        "end_to_end_functional_verification": metric(
+            int(_tests_passed(build, "e2e")), 1,
+            "Requires an explicitly passing E2E stage in migration-report/build.json.",
+        ),
+    }
+    statuses = Counter(form_status.values())
+    return form_bucket, control_bucket, {
+        "frontend_framework": "angular",
+        "pages": len(components),
+        "form_components": valid_forms,
+        "source_forms": len(forms),
+        "angular_metrics": metrics,
+        "form_status_counts": dict(statuses),
+        "control_status_counts": control_bucket.counts,
+        "event_status_counts": event_bucket.counts,
+        "frontend_test_files": len(list((frontend / "src").rglob("*.spec.ts")))
+        if (frontend / "src").exists() else 0,
+        "frontend_tests_passed_evidence": _tests_passed(build, "frontend"),
+    }
+
+
 # --------------------------------------------------------------------------
 # Integration
 # --------------------------------------------------------------------------
@@ -619,9 +773,20 @@ def compute_coverage(project_dir: str | Path) -> dict[str, Any]:
     cdict = contract.to_dict()
     routes = ContractValidator._spring_routes(_collect_java(project))
 
+    frontend = project / "frontend"
+    package = _load_json(frontend / "package.json") or {}
+    dependencies = {}
+    for section in ("dependencies", "devDependencies"):
+        if isinstance(package.get(section), dict):
+            dependencies.update(package[section])
+    is_angular = "@angular/core" in dependencies or (frontend / "angular-ui-mapping.json").is_file()
+
     db_bl, db_fl = score_database(ir, sql)
     be_bl, be_fl, be_extra = score_backend(ir, report, project, routes, build)
-    fe_bl, fe_fl, fe_extra = score_frontend(ir, project, contract.stats, build)
+    if is_angular:
+        fe_bl, fe_fl, fe_extra = score_angular_frontend(ir, project, build)
+    else:
+        fe_bl, fe_fl, fe_extra = score_frontend(ir, project, contract.stats, build)
     overall_bl = _merge("Overall BL", db_bl, be_bl, fe_bl)
     overall_fl = _merge("Overall FL", db_fl, be_fl, fe_fl)
 
@@ -640,7 +805,9 @@ def compute_coverage(project_dir: str | Path) -> dict[str, Any]:
         "services": sum("Service" in Path(p).name for p in java_files),
         "repositories": sum(p.endswith("Repository.java") for p in java_files),
         "backend_routes": len(routes),
-        "react_pages": fe_extra["pages"],
+        "frontend_framework": fe_extra.get("frontend_framework", "react"),
+        "react_pages": 0 if is_angular else fe_extra["pages"],
+        "angular_form_components": fe_extra.get("form_components", 0),
         "sql_tables": len(_sql_tables(sql)),
     }
     return {
@@ -733,6 +900,18 @@ def render_markdown(cov: dict[str, Any]) -> str:
         lines.append(row(f"{layer} FL", d["fl"]))
     lines.append(row("OVERALL BL", cov["overall"]["bl"]))
     lines.append(row("OVERALL FL", cov["overall"]["fl"]))
+    angular_metrics = cov["layers"]["frontend"].get("angular_metrics")
+    if angular_metrics:
+        lines += ["", "## Angular migration evidence",
+                  "| Metric | Implemented | Source items | Percentage | Evidence |",
+                  "|---|---:|---:|---:|---|"]
+        for name, metric_data in angular_metrics.items():
+            pct = metric_data["implemented_pct"]
+            lines.append(
+                f"| {name} | {metric_data['implemented']} | {metric_data['source_items']} | "
+                f"{'n/a' if pct is None else f'{pct}%'} | {metric_data['evidence']} |"
+            )
+            lines.append(f"  - {metric_data['note']}")
     i = cov["integration"]
     hf = cov.get("hidden_failures") or {}
     lines += ["", "## Hidden failures (swallowed errors during generation)",

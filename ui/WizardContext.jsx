@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useRef, useMemo } from 'react';
 
-// Access UI/XML config tables (e.g. USysRibbons holding ribbon XML) and system
-// tables are not business data — hide them from discovery lists and counts.
+// Access UI/XML config and system tables stay out of migration-ready lists.
+// System tables are shown separately in Discovery as a read-only inventory.
 // Mirrors converter/app/analyzers/table_classifier.py _DEFAULT_EXCLUDE.
 const UI_CONFIG_TABLE_PATTERNS = [/^usysribbons$/i, /^msys/i, /^usys/i, /ribbon/i];
 const tableNameOf = (t) => (typeof t === 'string' ? t : (t?.name || t?.table_name || t?.TBL_NME || ''));
@@ -10,6 +10,8 @@ export const isUiConfigTable = (t) => {
     return !!name && UI_CONFIG_TABLE_PATTERNS.some((re) => re.test(name));
 };
 export const filterUiConfigTables = (arr) => (Array.isArray(arr) ? arr.filter((t) => !isUiConfigTable(t)) : arr);
+export const isHiddenTable = (t) => isUiConfigTable(t) || Boolean(t && typeof t === 'object' && (t.is_hidden || t.isHidden));
+export const filterHiddenTables = (arr) => (Array.isArray(arr) ? arr.filter((t) => !isHiddenTable(t)) : arr);
 
 function formatDuration(totalSeconds) {
     const s = Math.max(0, Math.floor(totalSeconds));
@@ -67,6 +69,7 @@ const initialState = {
         queries: { status: 'pending', count: 0 },
         forms: { status: 'pending', count: 0 },
         reports: { status: 'pending', count: 0 },
+        hiddenTables: { status: 'pending', count: 0, items: [] },
         vba: { status: 'pending', count: 0 },
         macros: { status: 'pending', count: 0 },
         dependencies: { status: 'pending', count: 0 },
@@ -114,6 +117,7 @@ const initialState = {
 
     // Step 5: Generation
     generationJobId: null,
+    generationJobConfig: null,
     generationProgress: {
         currentStep: 'initializing',
         completedSteps: [],
@@ -316,7 +320,7 @@ function wizardReducer(state, action) {
             const payload = { ...action.payload };
             if (payload.tables && Array.isArray(payload.tables.items)) {
                 const before = payload.tables.items.length;
-                const items = filterUiConfigTables(payload.tables.items);
+                const items = filterHiddenTables(payload.tables.items);
                 const removed = before - items.length;
                 const baseCount = typeof payload.tables.count === 'number' ? payload.tables.count : before;
                 payload.tables = { ...payload.tables, items, count: Math.max(0, baseCount - removed) };
@@ -366,7 +370,7 @@ function wizardReducer(state, action) {
             let result = action.payload;
             if (result && Array.isArray(result.tables)) {
                 const before = result.tables.length;
-                const tables = filterUiConfigTables(result.tables);
+                const tables = filterHiddenTables(result.tables);
                 const removed = before - tables.length;
                 result = { ...result, tables };
                 if (removed > 0 && result.statistics && typeof result.statistics.tables === 'number') {
@@ -491,22 +495,51 @@ function wizardReducer(state, action) {
             } else {
                 newSelected.add(action.payload);
             }
-            return { ...state, selectedObjects: newSelected };
+            return {
+                ...state,
+                selectedObjects: newSelected,
+                generationComplete: false,
+                generationResult: null,
+            };
         }
 
         case ActionTypes.SELECT_ALL_OBJECTS: {
             const newSelected = new Set(state.selectedObjects);
             action.payload.forEach(obj => newSelected.add(obj.id));
-            return { ...state, selectedObjects: newSelected };
+            if (newSelected.size === state.selectedObjects.size) {
+                return state;
+            }
+            return {
+                ...state,
+                selectedObjects: newSelected,
+                generationComplete: false,
+                generationResult: null,
+            };
         }
 
         case ActionTypes.DESELECT_ALL_OBJECTS: {
             if (action.payload && action.payload.length > 0) {
                 const newSelected = new Set(state.selectedObjects);
                 action.payload.forEach(id => newSelected.delete(id));
-                return { ...state, selectedObjects: newSelected };
+                if (newSelected.size === state.selectedObjects.size) {
+                    return state;
+                }
+                return {
+                    ...state,
+                    selectedObjects: newSelected,
+                    generationComplete: false,
+                    generationResult: null,
+                };
             }
-            return { ...state, selectedObjects: new Set() };
+            if (state.selectedObjects.size === 0) {
+                return state;
+            }
+            return {
+                ...state,
+                selectedObjects: new Set(),
+                generationComplete: false,
+                generationResult: null,
+            };
         }
 
         case ActionTypes.UPDATE_OBJECT_MAPPING: {
@@ -523,7 +556,8 @@ function wizardReducer(state, action) {
         case ActionTypes.SET_GENERATION_JOB:
             return {
                 ...state,
-                generationJobId: action.payload,
+                generationJobId: typeof action.payload === 'object' ? action.payload.jobId : action.payload,
+                generationJobConfig: typeof action.payload === 'object' ? action.payload.config : state.generationJobConfig,
                 generationComplete: false,
                 generationProgress: {
                     currentStep: 'initializing',
@@ -631,7 +665,10 @@ export function WizardProvider({ children }) {
         updateObjectMapping: (tab, objectId, mapping) =>
             dispatch({ type: ActionTypes.UPDATE_OBJECT_MAPPING, payload: { tab, objectId, mapping } }),
 
-        setGenerationJob: (jobId) => dispatch({ type: ActionTypes.SET_GENERATION_JOB, payload: jobId }),
+        setGenerationJob: (jobId, config) => dispatch({
+            type: ActionTypes.SET_GENERATION_JOB,
+            payload: { jobId, config },
+        }),
         updateGenerationProgress: (progress) => dispatch({ type: ActionTypes.UPDATE_GENERATION_PROGRESS, payload: progress }),
         addGenerationDetail: (detail) => dispatch({ type: ActionTypes.ADD_GENERATION_DETAIL, payload: detail }),
         setGenerationComplete: (complete) => dispatch({ type: ActionTypes.SET_GENERATION_COMPLETE, payload: complete }),

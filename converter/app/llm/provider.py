@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import os
 import threading
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -222,6 +223,12 @@ class OllamaProvider(LLMProvider):
             json_mode,
         )
 
+        fallback_models_env = os.environ.get("OLLAMA_FALLBACK_MODELS", "deepseek-r1:1.5b,qwen2.5-coder:3b,qwen2.5-coder:7b,llama3.2:latest")
+        fallback_list = [m.strip() for m in fallback_models_env.split(",") if m.strip()]
+        fallback_models = [self.config.model] + fallback_list
+        seen = set()
+        models_to_try = [m for m in fallback_models if not (m in seen or seen.add(m))]
+
         client = self._get_client()
 
         payload = {
@@ -240,22 +247,38 @@ class OllamaProvider(LLMProvider):
         if json_mode:
             payload["format"] = "json"
 
-        response = client.post(
-            f"{self.base_url}/api/generate",
-            json=payload,
-        )
-        response.raise_for_status()
+        data = None
+        used_model = self.config.model
+        last_error = None
 
-        data = response.json()
+        for model_name in models_to_try:
+            payload["model"] = model_name
+            try:
+                logger.info("Attempting Ollama request with model '%s' (BaseURL: %s)", model_name, self.base_url)
+                response = client.post(
+                    f"{self.base_url}/api/generate",
+                    json=payload,
+                )
+                response.raise_for_status()
+                data = response.json()
+                used_model = model_name
+                break
+            except Exception as e:
+                logger.warning("Ollama model '%s' failed (trying next fallback): %s", model_name, e)
+                last_error = e
+
+        if data is None:
+            raise last_error or RuntimeError("All Ollama fallback models failed.")
+
         tokens = data.get("eval_count", 0) + data.get("prompt_eval_count", 0)
         result = LLMResponse(
             content=data.get("response", ""),
-            model=self.config.model,
+            model=used_model,
             tokens_used=tokens,
             raw_response=data,
         )
 
-        logger.info("Received response from Ollama LLM: Model='%s' | TokensUsed=%d", self.config.model, tokens)
+        logger.info("Received response from Ollama LLM: Model='%s' | TokensUsed=%d", used_model, tokens)
         self._store_cache(cache_key, result)
         return result
 

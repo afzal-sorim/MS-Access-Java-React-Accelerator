@@ -34,6 +34,9 @@ export default defineConfig(({ mode }) => {
           timeout: 120000,
           proxyTimeout: 120000,
           bypass: (req) => {
+            if (req.url && req.url.startsWith('/api/')) {
+              return undefined;
+            }
             if (/\.(js|jsx|ts|tsx|css|json|png|jpg|ico|svg)(\?.*)?$/i.test(req.url)) {
               return req.url;
             }

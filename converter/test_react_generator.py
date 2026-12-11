@@ -187,6 +187,19 @@ def test_task_profile_applied_and_restored():
     assert provider._effective_max_tokens() == 999
 
 
+def test_angular_task_profiles_are_deterministic():
+    angular_planner = tuning.resolve_profile("angular_ui_planner")
+    angular_repair = tuning.resolve_profile("angular_build_repair")
+    angular_generation = tuning.resolve_profile("angular_generation")
+
+    assert angular_planner is not None
+    assert angular_planner.temperature == 0.0
+    assert angular_repair is not None
+    assert angular_repair.temperature == 0.0
+    assert angular_generation is not None
+    assert angular_generation.temperature == 0.1
+
+
 def test_task_profile_env_override(monkeypatch):
     monkeypatch.setenv("LLM_TEMP_SUMMARIZER", "0.5")
     monkeypatch.setenv("LLM_MAX_TOKENS_SUMMARIZER", "1234")

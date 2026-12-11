@@ -236,6 +236,8 @@ class SpringBootGenerator:
                     f"({', '.join(decision.reasons)})")
                 continue
             result = convert_module(module, usage)
+            usage.conversion = True
+            usage.error_handling = True
             module_results.append(result)
             state_map[module.name] = result.procedure_states
             files[str(Path("service") / f"{result.class_name}.java")] = \
@@ -444,7 +446,7 @@ public class {entity}Id implements Serializable {{
                     parent_entity = self._to_pascal(fk["parent_table"])
                     anns = [f"@ManyToOne", f"@JoinColumn(name = \"{col_name}\")"]
                     java_type = parent_entity
-                    field_name = self._to_camel(fk["parent_table"])
+                    field_name = self._to_camel(col.name)
                     break
 
             for ann in anns:

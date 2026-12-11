@@ -11,6 +11,7 @@ const DiscoveryDetailView = ({ activeTab, onBack, progress, result }) => {
     const [selectedForm, setSelectedForm] = useState(null);
     const [selectedReport, setSelectedReport] = useState(null);
     const pageSize = 10;
+    const isHiddenTab = activeTab === 'Hidden Tables' || activeTab === 'System Tables';
 
     // Reset to page 1 whenever activeTab or search filter changes
     useEffect(() => {
@@ -64,6 +65,21 @@ const DiscoveryDetailView = ({ activeTab, onBack, progress, result }) => {
                     };
                 })
                 .filter(t => t.name.toLowerCase().includes(query));
+        }
+
+        if (isHiddenTab) {
+            const sourceList = result?.hidden_tables?.length ? result.hidden_tables
+                : result?.system_tables?.length ? result.system_tables
+                    : progress?.hiddenTables?.items?.length ? progress.hiddenTables.items
+                        : progress?.systemTables?.items || [];
+            return sourceList
+                .map((table, idx) => ({
+                    id: idx + 1,
+                    name: typeof table === 'string' ? table : table.name,
+                    reason: typeof table === 'string' ? 'Access internal system table' : (table.excluded_reason || 'Access internal system table'),
+                    type: typeof table === 'string' || table.is_system ? 'System table' : 'Hidden table',
+                }))
+                .filter(table => table.name?.toLowerCase().includes(query));
         }
 
         // 2. Queries Inventory (100% Dynamic - exactly matches Overview count)
@@ -327,11 +343,13 @@ const DiscoveryDetailView = ({ activeTab, onBack, progress, result }) => {
             return dict.filter(dd => dd.table.toLowerCase().includes(query) || dd.field.toLowerCase().includes(query));
         }
         return [];
-    }, [activeTab, searchTerm, progress, result]);
+    }, [activeTab, searchTerm, progress, result, isHiddenTab]);
 
     const getHeaderIcon = () => {
         switch (activeTab) {
             case 'Tables': return Table;
+            case 'Hidden Tables':
+            case 'System Tables': return ShieldAlert;
             case 'Queries': return Database;
             case 'Forms': return Layout;
             case 'Reports': return FileText;
@@ -412,6 +430,12 @@ const DiscoveryDetailView = ({ activeTab, onBack, progress, result }) => {
 
             {/* Main Content Table Card */}
             <div style={{ padding: '1.25rem', backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(55,48,163,0.04)' }}>
+                {isHiddenTab && (
+                    <div role="note" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem', padding: '0.75rem 1rem', borderRadius: '10px', backgroundColor: '#fffbeb', color: '#92400e', fontSize: '0.8125rem' }}>
+                        <ShieldAlert size={16} />
+                        Hidden tables are shown separately in Discovery and are unchecked by default in Modernization. Select only the hidden tables you want to migrate.
+                    </div>
+                )}
                 {items.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '3rem', color: '#64748B' }}>
                         <Search size={36} style={{ margin: '0 auto 1rem', opacity: 0.4 }} />
@@ -432,6 +456,13 @@ const DiscoveryDetailView = ({ activeTab, onBack, progress, result }) => {
                                             <th style={{ padding: '0.75rem 1rem' }}>Primary Key</th>
                                             <th style={{ padding: '0.75rem 1rem' }}>Record Count</th>
                                             <th style={{ padding: '0.75rem 1rem' }}>Migration Status</th>
+                                        </>
+                                    )}
+                                    {isHiddenTab && (
+                                        <>
+                                            <th style={{ padding: '0.75rem 1rem' }}>Hidden Table</th>
+                                            <th style={{ padding: '0.75rem 1rem' }}>Classification</th>
+                                            <th style={{ padding: '0.75rem 1rem' }}>Migration</th>
                                         </>
                                     )}
                                     {activeTab === 'Queries' && (
@@ -527,6 +558,23 @@ const DiscoveryDetailView = ({ activeTab, onBack, progress, result }) => {
                                                 <td style={{ padding: '0.75rem 1rem' }}>
                                                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', color: '#10b981', backgroundColor: '#ecfdf5', padding: '0.2rem 0.6rem', borderRadius: '12px', fontSize: '0.6875rem', fontWeight: 700 }}>
                                                         <CheckCircle2 size={12} /> {item.status}
+                                                    </span>
+                                                </td>
+                                            </>
+                                        )}
+
+                                        {isHiddenTab && (
+                                            <>
+                                                <td style={{ padding: '0.75rem 1rem', fontWeight: 700, color: '#15133A' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                                        <ShieldAlert size={15} color="#b45309" />
+                                                        <span>{item.name}</span>
+                                                    </div>
+                                                </td>
+                                                <td style={{ padding: '0.75rem 1rem', color: '#64748b' }}>{item.type} · {item.reason}</td>
+                                                <td style={{ padding: '0.75rem 1rem' }}>
+                                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem', color: '#92400e', backgroundColor: '#fffbeb', padding: '0.2rem 0.6rem', borderRadius: '12px', fontSize: '0.6875rem', fontWeight: 700 }}>
+                                                        Opt-in
                                                     </span>
                                                 </td>
                                             </>

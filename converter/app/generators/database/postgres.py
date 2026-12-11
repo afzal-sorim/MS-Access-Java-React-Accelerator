@@ -179,6 +179,15 @@ class PostgresSchemaGenerator:
                 if idx.primary and idx.columns:
                     self._pk_map[table.name] = list(idx.columns)
                     break
+            if table.name not in self._pk_map:
+                auto_cols = [c.name for c in table.columns if getattr(c, "auto_number", False)]
+                if auto_cols:
+                    self._pk_map[table.name] = [auto_cols[0]]
+                else:
+                    tname_clean = table.name[3:].lower() if table.name.lower().startswith("tbl") else table.name.lower()
+                    id_cols = [c.name for c in table.columns if c.name.lower() in ("id", f"{tname_clean}id", f"{table.name.lower()}id") or c.name.lower().endswith("id")]
+                    if id_cols:
+                        self._pk_map[table.name] = [id_cols[0]]
 
         # Build foreign key map from relationships
         for rel in self.app.relationships:

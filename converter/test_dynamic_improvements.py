@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 
 from converter.app.access.object_classifier import (
+    DB_HIDDEN_OBJECT_FLAG,
     DB_SYSTEM_OBJECT_FLAG,
     MSYS_TYPE_LOCAL_TABLE,
     MSYS_TYPE_MACRO,
@@ -14,8 +15,16 @@ from converter.app.access.object_classifier import (
     is_system_or_temp_table,
     merge_discovered_names,
 )
+from converter.app.access.extractor import AccessExtractor
+from converter.app.analyzers.table_classifier import (
+    classify_tables_detailed,
+    count_migratable_tables,
+    is_excluded_table,
+    migration_view,
+)
 from converter.app.generators.database.preview_seed import generate_preview_seed_data
 from converter.app.generators.react.entrypoint_reconciler import reconcile_react_entrypoint
+from converter.app.ir.models import ApplicationIR, TableIR, TableRole
 
 
 def test_system_and_user_table_filtering():
@@ -24,6 +33,87 @@ def test_system_and_user_table_filtering():
     assert is_system_or_temp_table("UserItems", attributes=DB_SYSTEM_OBJECT_FLAG)[0] is True
     assert is_system_or_temp_table("UserItems", attributes=0)[0] is False
     assert is_system_or_temp_table("EmptySchemaTable")[0] is False
+
+
+def test_system_tables_are_discovered_without_becoming_migration_tables(tmp_path):
+    class TableDef:
+        def __init__(self, name, attributes=0):
+            self.Name = name
+            self.Attributes = attributes
+
+    class TableDefs:
+        def __init__(self, tables):
+            self.tables = tables
+            self.Count = len(tables)
+
+        def __call__(self, index):
+            return self.tables[index]
+
+    class Database:
+        def __init__(self):
+            self.TableDefs = TableDefs([
+                TableDef("MSysObjects", DB_SYSTEM_OBJECT_FLAG),
+                TableDef("USysRibbons"),
+                TableDef("~temporary", DB_SYSTEM_OBJECT_FLAG),
+            ])
+
+    extractor = AccessExtractor("input.accdb", tmp_path, extract_data=False)
+    assert extractor._extract_tables(Database()) == []
+    assert [table["name"] for table in extractor.hidden_tables] == ["MSysObjects", "USysRibbons"]
+    assert all(table["is_hidden"] for table in extractor.hidden_tables)
+    assert [table["name"] for table in extractor.system_tables] == ["MSysObjects", "USysRibbons"]
+    assert all(is_excluded_table(table["name"]) for table in extractor.system_tables)
+
+
+def test_access_hidden_user_tables_are_discovered_separately(tmp_path):
+    class TableDef:
+        def __init__(self, name, attributes=0):
+            self.Name = name
+            self.Attributes = attributes
+            self.Fields = type("Fields", (), {"Count": 0})()
+            self.Indexes = type("Indexes", (), {"Count": 0})()
+
+    class TableDefs:
+        def __init__(self, tables):
+            self.tables = tables
+            self.Count = len(tables)
+
+        def __call__(self, index):
+            return self.tables[index]
+
+    class Database:
+        def __init__(self):
+            self.TableDefs = TableDefs([TableDef("Visible"), TableDef("HiddenOrders", DB_HIDDEN_OBJECT_FLAG)])
+
+    extractor = AccessExtractor("input.accdb", tmp_path, extract_data=False)
+    tables = extractor._extract_tables(Database())
+    assert [table["name"] for table in tables] == ["Visible"]
+    assert [table["name"] for table in extractor.hidden_tables] == ["HiddenOrders"]
+    assert extractor.hidden_tables[0]["is_hidden"] is True
+    assert extractor.hidden_tables[0]["is_system"] is False
+
+
+def test_hidden_tables_require_explicit_migration_selection():
+    hidden = TableIR(name="MSysObjects", is_hidden=True, is_system=True, role=TableRole.SYSTEM)
+    user_hidden = TableIR(name="HiddenOrders", is_hidden=True, role=TableRole.ENTITY)
+    app_ir = ApplicationIR(tables=[hidden, user_hidden])
+
+    excluded, _ = classify_tables_detailed(app_ir)
+    assert "MSysObjects" in excluded
+    assert "HiddenOrders" in excluded
+    assert migration_view(app_ir, excluded).tables == []
+
+    selected_exclusions, _ = classify_tables_detailed(
+        app_ir,
+        include_hidden_tables={"msysobjects", "hiddenorders"},
+    )
+    migrated = migration_view(app_ir, selected_exclusions)
+    assert {table.name for table in migrated.tables} == {"MSysObjects", "HiddenOrders"}
+    assert migrated.tables[0].role == TableRole.INTERNAL
+    assert count_migratable_tables([
+        {"name": "Visible"},
+        {"name": "HiddenOrders", "is_hidden": True},
+    ]) == 1
 
 
 def test_merge_discovered_names_deduplicates_case_insensitively():

@@ -14,6 +14,17 @@
       "reactRouterDom": "7.18.2",
       "vite": "8.2.1",
       "vitePluginReact": "6.0.5",
+      "angular": {
+        "core": "22.3.2",
+        "cli": "22.3.0",
+        "buildAngular": "22.3.0",
+        "compilerCli": "22.3.2",
+        "typescript": "6.0.3",
+        "rxjs": "7.8.2",
+        "tslib": "2.9.1",
+        "zoneJs": "0.16.3",
+        "verified": "2026-12-09"
+      },
       "node": { "lts": "24", "tested": "24.16.0", "engines": ">=24 <25" },
       "npm": { "tested": "11.13.0" }
     },

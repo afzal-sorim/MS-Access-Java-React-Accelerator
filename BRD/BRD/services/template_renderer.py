@@ -260,6 +260,9 @@ def render_brd_template(
         f'<ul>{"".join(stakeholders_list)}</ul>'
         f'<h2 class="sub-title">2.5 Success Criteria</h2>'
         f'<ul>{"".join(success_criteria_list)}</ul>'
+        f'<h2 class="sub-title">2.6 BRD Quality & Logic Coverage Dashboard</h2>\n'
+        f'{metrics.get("coverage_dashboard_html", "")}\n'
+        f'{metrics.get("gap_report_html", "")}\n'
     )
     add_section("SECTION_2_EXECUTIVE_SUMMARY", "Executive Summary", c2)
 
@@ -963,40 +966,34 @@ def render_brd_template(
     add_section("SECTION_26_CORE_TABLES", "Core Business Tables", c26 if has_database else "", condition=has_database, skip_reason="Database target not selected for this migration.")
 
     # -------------------------------------------------------------
-    # 27. BUSINESS RULES (Derived from VBA & Queries)
+    # 27. BUSINESS RULES (Detailed 18-Attribute Rules Catalog)
     # -------------------------------------------------------------
-    c27_rows = []
-    # 1. Rules from VBA procedures
-    for v in vba_sorted:
-        vname = v.get("name")
-        for p in v.get("procedures", []):
-            pname = p.get("name")
-            pdesc = p.get("behavioral_description")
-            if pdesc and len(pdesc) > 20:
-                c27_rows.append(
-                    f'<tr><td>Logic Rule</td><td>{esc(vname)}.{esc(pname)}</td>'
-                    f'<td>{esc(pdesc)}</td><td>VBA Subroutine/Function</td></tr>'
-                )
-    # 2. Rules from Mutation Queries
-    for q in queries_sorted:
-        qname = q.get("name")
-        qsql = q.get("sql", "")
-        if any(k in qsql.upper() for k in ("INSERT ", "UPDATE ", "DELETE ", "INTO ")):
-            c27_rows.append(
-                f'<tr><td>Data Rule</td><td>{esc(qname)}</td>'
-                f'<td>Mutation query affecting underlying recordsets. Type: {esc(q.get("type", "Action"))}</td><td>SQL Query</td></tr>'
-            )
-
-    c27_body = "".join(c27_rows) if c27_rows else '<tr><td colspan="4">No complex business rules identified.</td></tr>'
     c27 = (
-        f'<p>Inventory of discovered business rules, validation logic, and data mutation behaviors extracted from VBA modules and SQL action queries.</p>\n'
-        f'<div class="table-wrapper"><table class="table-rules"><thead><tr>'
-        f'<th>Rule Category</th><th>Source Object</th><th>Logic Description</th><th>Implementation</th>'
-        f'</tr></thead><tbody>'
-        f'{c27_body}'
-        f'</tbody></table></div>'
+        f'<p>Comprehensive catalog of business rules, validation logic, decision constraints, and calculations extracted directly from source tables, VBA modules, macros, and SQL queries.</p>\n'
+        f'{metrics.get("business_rules_details_html", "")}\n'
     )
-    add_section("SECTION_27_BUSINESS_RULES", "Business Rules", c27 if has_backend else "", condition=has_backend, skip_reason="Backend target not selected for this migration.")
+    add_section("SECTION_27_BUSINESS_RULES", "Business Rules Specifications", c27)
+
+    # -------------------------------------------------------------
+    # 28. FUNCTIONAL REQUIREMENTS & END-TO-END WORKFLOWS
+    # -------------------------------------------------------------
+    c28 = (
+        f'<p>Detailed functional requirements and end-to-end operational workflows for all forms, queries, and business services.</p>\n'
+        f'<h2 class="sub-title">28.1 Detailed Functional Requirements Catalogue</h2>\n'
+        f'{metrics.get("functional_reqs_details_html", "")}\n'
+        f'<h2 class="sub-title">28.2 End-to-End Operational Workflows & Architecture Diagrams</h2>\n'
+        f'{metrics.get("workflows_details_html", "")}\n'
+    )
+    add_section("SECTION_28_FUNCTIONAL_REQUIREMENTS", "Functional Requirements & Workflows", c28)
+
+    # -------------------------------------------------------------
+    # 30. UI REQUIREMENTS & FORM EVENT HANDLERS
+    # -------------------------------------------------------------
+    c30 = (
+        f'<p>Form and control event handler specification cataloging OnClick, OnLoad, BeforeUpdate, AfterUpdate, and custom event procedures.</p>\n'
+        f'{metrics.get("event_handlers_html", "")}\n'
+    )
+    add_section("SECTION_30_UI_REQUIREMENTS", "UI Event Handlers & Interaction Specifications", c30 if has_frontend else "", condition=has_frontend, skip_reason="Frontend target not selected for this migration.")
 
     # -------------------------------------------------------------
     # 31. INDIVIDUAL FORM INVENTORY
@@ -1113,94 +1110,9 @@ def render_brd_template(
     # -------------------------------------------------------------
     # 46. REQUIREMENTS TRACEABILITY MATRIX (Full Coverage)
     # -------------------------------------------------------------
-    c46_rows = []
-    req_idx = 1
-
-    # 1. Database scope: Tables (and Queries if no backend)
-    if has_database:
-        for tbl in tables_sorted:
-            tname = tbl.get("name", "Table")
-            clean_name = re.sub(r"[^a-zA-Z0-9]", "", tname)
-            if has_backend:
-                target_comp = f"<code>{esc(clean_name)}Entity.java</code>"
-                verif = "JPA Mapping & Repository"
-                scope_name = "Data Entity Persistence"
-            else:
-                target_comp = f"<code>public.{esc(tname.lower())} (DDL)</code>"
-                verif = "PostgreSQL DDL / Schema Validation"
-                scope_name = "Relational Schema Table"
-            c46_rows.append(
-                f'<tr><td>REQ-{req_idx:03d}</td><td>{scope_name}</td><td><code>{esc(tname)}</code></td>'
-                f'<td>{target_comp}</td><td>{verif}</td></tr>\n'
-            )
-            req_idx += 1
-
-        if not has_backend and queries_sorted:
-            for q in queries_sorted:
-                qname = q.get("name", "Query")
-                c46_rows.append(
-                    f'<tr><td>REQ-{req_idx:03d}</td><td>Database SQL View</td><td><code>{esc(qname)}</code></td>'
-                    f'<td><code>public.{esc(qname.lower())} (VIEW)</code></td><td>PostgreSQL View Execution</td></tr>\n'
-                )
-                req_idx += 1
-
-    # 2. Backend scope: Queries, VBA Modules, Macros
-    if has_backend:
-        for q in queries_sorted:
-            qname = q.get("name", "Query")
-            clean_q = re.sub(r"[^a-zA-Z0-9]", "", qname)
-            c46_rows.append(
-                f'<tr><td>REQ-{req_idx:03d}</td><td>Data Access Repository</td><td><code>{esc(qname)}</code></td>'
-                f'<td><code>{esc(clean_q)}Repository.java</code></td><td>Spring Data Query Execution</td></tr>\n'
-            )
-            req_idx += 1
-
-        for v in vba_sorted:
-            vname = v.get("name", "Module")
-            clean_v = re.sub(r"[^a-zA-Z0-9]", "", vname)
-            c46_rows.append(
-                f'<tr><td>REQ-{req_idx:03d}</td><td>Business Logic Service</td><td><code>{esc(vname)}</code></td>'
-                f'<td><code>{esc(clean_v)}Service.java</code></td><td>Service Unit Tests & Integration</td></tr>\n'
-            )
-            req_idx += 1
-
-        for m in macros:
-            mname = m.get("name", "Macro")
-            clean_m = re.sub(r"[^a-zA-Z0-9]", "", mname)
-            c46_rows.append(
-                f'<tr><td>REQ-{req_idx:03d}</td><td>Workflow Automation</td><td><code>{esc(mname)}</code></td>'
-                f'<td><code>{esc(clean_m)}Workflow.java</code></td><td>Workflow Execution Test</td></tr>\n'
-            )
-            req_idx += 1
-
-    # 3. Frontend scope: Forms, Reports
-    if has_frontend:
-        for f in forms_sorted:
-            fname = f.get("name", "Form")
-            clean_f = re.sub(r"[^a-zA-Z0-9]", "", fname)
-            c46_rows.append(
-                f'<tr><td>REQ-{req_idx:03d}</td><td>Interactive Form Screen</td><td><code>{esc(fname)}</code></td>'
-                f'<td><code>{esc(clean_f)}View.jsx</code></td><td>React Component Rendering & Form Validation</td></tr>\n'
-            )
-            req_idx += 1
-
-        for r in reports_sorted:
-            rname = r.get("name", "Report")
-            clean_r = re.sub(r"[^a-zA-Z0-9]", "", rname)
-            c46_rows.append(
-                f'<tr><td>REQ-{req_idx:03d}</td><td>Structured Document Report</td><td><code>{esc(rname)}</code></td>'
-                f'<td><code>{esc(clean_r)}Report.jsx</code></td><td>React Document Rendering & Print Preview</td></tr>\n'
-            )
-            req_idx += 1
-
-    if not c46_rows:
-        c46_rows.append('<tr><td colspan="5">No components in scope for traceability.</td></tr>')
-
     c46 = (
-        f'<p>Complete Requirements Traceability Matrix mapping every in-scope entity to its target application component (Target scope: <strong>{esc(target_scope_str)}</strong>).</p>\n'
-        f'<div class="table-wrapper"><table class="table-matrix"><colgroup><col style="width:15%;"><col style="width:25%;"><col style="width:25%;"><col style="width:20%;"><col style="width:15%;"></colgroup>'
-        f'<thead><tr><th>Req ID</th><th>Functional Scope</th><th>Access Source Object</th><th>Target Component</th><th>Verification</th></tr></thead>'
-        f'<tbody>{"".join(c46_rows)}</tbody></table></div>'
+        f'<p>Complete Requirements Traceability Matrix mapping every in-scope entity, business rule, and functional requirement to its target application component (Target scope: <strong>{esc(target_scope_str)}</strong>).</p>\n'
+        f'{metrics.get("traceability_matrix_html", "")}\n'
     )
     add_section("SECTION_46_TRACEABILITY_MATRIX", "Requirements Traceability Matrix", c46)
 
@@ -1209,16 +1121,19 @@ def render_brd_template(
     # -------------------------------------------------------------
     ac_items = []
     if has_database:
-        ac_items.append(f'<li><strong>Data Fidelity:</strong> All {tables_count} tables must be migrated to PostgreSQL with 100% schema and record match.</li>')
+        ac_items.append(f'<li><strong>Data & Relational Schema Acceptance:</strong> All {tables_count} tables must be migrated to PostgreSQL with 100% schema structure fidelity and primary key/foreign key referential integrity.</li>')
+        ac_items.append(f'<li><strong>PostgreSQL Constraints:</strong> GIVEN a non-null constraint on a table field, WHEN a null record is inserted, THEN PostgreSQL must reject the transaction with a ConstraintViolation.</li>')
     if has_backend:
-        ac_items.append(f'<li><strong>Logic Fidelity:</strong> All {vba_count} VBA modules must have corresponding Java Spring Boot service logic.</li>')
-        ac_items.append('<li><strong>Performance:</strong> Data retrieval queries must execute within 200ms in the target Spring Boot environment.</li>')
+        ac_items.append(f'<li><strong>Business Service Acceptance:</strong> All {vba_count} VBA modules and {queries_count} SQL queries must have corresponding Spring Boot service and repository methods.</li>')
+        ac_items.append('<li><strong>Performance Acceptance:</strong> Data retrieval queries must execute within 200ms in the target Spring Boot environment.</li>')
+        ac_items.append('<li><strong>Exception Handling Acceptance:</strong> GIVEN invalid input or constraint failure, WHEN a service method is invoked, THEN a Spring ValidationException or ResponseStatusException must be thrown with clear error details.</li>')
     if has_frontend:
-        ac_items.append(f'<li><strong>UI Fidelity:</strong> All {forms_count} forms must be accessible as responsive views in the React frontend.</li>')
+        ac_items.append(f'<li><strong>UI & Form Event Acceptance:</strong> All {forms_count} forms must be accessible as responsive views in the React frontend, and interactive event handlers (OnClick, BeforeUpdate, etc.) must function properly.</li>')
+        ac_items.append('<li><strong>Field-Level Validation Acceptance:</strong> GIVEN invalid user input on a React form field, WHEN submitting, THEN client-side validation errors must highlight the affected field before API submission.</li>')
     if not ac_items:
         ac_items.append('<li><strong>Scope Acceptance:</strong> All selected artifacts must be verified against source specifications.</li>')
     c47 = (
-        f'<p>The following criteria must be met for the migrated system to be accepted based on the selected targets (<strong>{esc(target_scope_str)}</strong>):</p>'
+        f'<p>The following measurable, Given/When/Then acceptance criteria must be met for the modernized application (Target scope: <strong>{esc(target_scope_str)}</strong>):</p>'
         f'<ul>{"".join(ac_items)}</ul>'
     )
     add_section("SECTION_47_ACCEPTANCE_CRITERIA", "Acceptance Criteria", c47)

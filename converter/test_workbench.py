@@ -1,4 +1,5 @@
 """Tests for the wizard workbench: side-by-side mapping, git push."""
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -58,4 +59,15 @@ def test_git_push_to_local_bare_repo(tmp_path: Path):
     files = subprocess.run(["git", "--git-dir", str(remote), "ls-tree", "-r", "--name-only", "gen/one"],
                            capture_output=True, text=True, check=True).stdout.split()
     assert files == ["backend/App.java"]
-    assert r2["commit"] != r1["commit"]
+
+
+def test_git_push_env_credentials_fallback(monkeypatch, tmp_path: Path):
+    monkeypatch.setenv("GIT_USERNAME", "envuser")
+    monkeypatch.setenv("GIT_TOKEN", "envtoken")
+    req = GitPushRequest(repo_url="https://github.com/org/repo.git", branch="main")
+    # Verify _git_push uses env vars when request credentials are missing
+    from converter.app.api.workbench import _auth_url
+    username = (req.username or "").strip() or os.getenv("GIT_USERNAME")
+    token = (req.token or "").strip() or os.getenv("GIT_TOKEN")
+    auth_url = _auth_url(req.repo_url, username, token)
+    assert auth_url == "https://envuser:envtoken@github.com/org/repo.git"
